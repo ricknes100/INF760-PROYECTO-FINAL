@@ -3,7 +3,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head } from '@inertiajs/vue3';
 import { useAuth } from '@/Composables/useAuth';
 
-const { user, can, hasRole } = useAuth()
+const { user } = useAuth()
 </script>
 
 <template>
@@ -22,9 +22,6 @@ const { user, can, hasRole } = useAuth()
                 <div class="overflow-hidden bg-white shadow-sm sm:rounded-lg">
                     <div class="p-6 text-gray-900">
                         <p>Bienvenido, {{ user.name }} ({{ user.role }})</p>
-                        <button v-if="can('users.create')">+ Nuevo Usuario</button>
-                        <button v-if="can('users.delete')">Eliminar</button>
-                        <div v-if="hasRole('admin')">Panel solo para admins</div>
                     </div>
                 </div>
             </div>
