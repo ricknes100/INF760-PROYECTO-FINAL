@@ -13,11 +13,11 @@ return new class extends Migration
     {
         Schema::create('people', function (Blueprint $table) {
             $table->string('ci', 10)->primary();
-            $table->string('nombre', 20);
-            $table->string('ap_paterno', 20);
-            $table->string('ap_materno', 20);
-            $table->string('telefono', 10);
-            $table->string('foto')->nullable();
+            $table->string('name', 20);
+            $table->string('first_surname', 20);
+            $table->string('second_surname', 20);
+            $table->string('phone', 10);
+            $table->string('photo')->nullable();
             $table->timestamps();
         });
     }
