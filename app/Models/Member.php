@@ -4,11 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Member extends Model
 {
      protected $fillable = [
-        'person_ci',
+        'person_id',
         'user_id',
         'license_id',
         'birth_date',
@@ -23,7 +24,7 @@ class Member extends Model
 
     public function person(): BelongsTo
     {
-        return $this->belongsTo(Person::class, 'person_ci', 'ci');
+        return $this->belongsTo(Person::class, 'person_id', 'ci');
     }
 
     public function user(): BelongsTo
@@ -31,8 +32,8 @@ class Member extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function license(): BelongsTo
+    public function license(): HasOne
     {
-        return $this->belongsTo(License::class, 'license_id', 'license_number');
+        return $this->hasOne(License::class, 'license_number', 'license_id');
     }
 }

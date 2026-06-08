@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Person extends Model
 {
@@ -10,5 +11,23 @@ class Person extends Model
     public $incrementing = false;
     protected $keyType = 'string';
 
-    protected $fillable = ['ci', 'nombre', 'ap_paterno', 'ap_materno', 'telefono', 'foto'];
+    protected $fillable = [
+        'ci', 
+        'name',
+        'first_surname',
+        'second_surname',
+        'phone',
+        'photo'
+    ];
+
+    public function member(): HasOne
+    {
+        return $this->hasOne(Member::class);
+    }
+
+    protected $appends = ['full_name'];
+    public function getFullNameAttribute(): string
+    {
+        return "{$this->first_surname} {$this->second_surname} {$this->name}";
+    }
 }

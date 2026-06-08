@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\MemberController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
@@ -19,6 +20,23 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+Route::middleware(['auth', 'permission:members.create'])->group(function () {
+    Route::post('/members', [MemberController::class, 'store'])->name('members.store');
+});
+
+Route::middleware(['auth', 'permission:members.view'])->group(function () {
+    Route::get('/members', [MemberController::class, 'index'])->name('members.index');
+    Route::get('/members/{member}', [MemberController::class, 'show'])->name('members.show');
+});
+
+Route::middleware(['auth', 'permission:members.edit'])->group(function () {
+    Route::put('/members/{member}', [MemberController::class, 'update'])->name('members.update');
+});
+
+Route::middleware(['auth', 'permission:members.delete'])->group(function () {
+    Route::delete('/members/{member}', [MemberController::class, 'destroy'])->name('members.destroy');
 });
 
 require __DIR__.'/auth.php';

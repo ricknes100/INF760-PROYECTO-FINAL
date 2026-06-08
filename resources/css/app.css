@@ -1,5 +1,147 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    html {
+        font-family: Montserrat, system-ui, sans-serif;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+        font-weight: bold;
+    }
+
+    p {
+        font-size: 0.938rem;
+        line-height: 2rem;
+    }
+
+    label {
+        display: block;
+        font-weight: 600;
+        font-size: 0.938rem;
+        margin-bottom: 0.25rem;
+    }
+
+    input[type='password'] {
+        font-family: sans-serif;
+        letter-spacing: 0.125em;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    textarea {
+        resize: none;
+    }
+
+    table {
+        font-size: 0.938rem;
+        width: 100%;
+    }
+
+    thead th {
+        font-weight: 600;
+    }
+
+    th, td {
+        text-align: start;
+        padding: .75rem;
+    }
+
+}
+
+@layer components {
+    .content {
+        @apply bg-white;
+    }
+
+    .input {
+        @apply block w-full rounded-md border-0 py-2.5 px-4 text-black shadow-sm ring-1 ring-inset ring-gray-400 focus:ring-2 focus:ring-inset focus:ring-primary focus:outline-none max-md:text-sm text-[15px] placeholder-gray-500;
+    }
+
+    .invalid-feedback {
+        @apply focus:ring-danger focus:ring-1 ring-danger;
+    }
+
+    .btn {
+        @apply flex items-center gap-x-2 px-4 py-2.5 text-center text-[15px] rounded-full font-medium shadow-md focus:outline-none focus:ring-2 focus:ring-opacity-75 disabled:bg-black/10 disabled:text-gray-700;
+    }
+
+    .btn-sm {
+        @apply text-sm px-4 py-1.5;
+    }
+
+    .btn-primary {
+        @apply bg-primary text-white focus:ring-primary;
+    }
+
+    .btn-secondary {
+        @apply bg-secondary text-black focus:ring-secondary;
+    }
+
+    .btn-outline-primary {
+        @apply bg-white border border-primary shadow-none text-primary focus:ring-0 hover:bg-primary hover:text-white;
+    }
+
+    .btn-outline-dark {
+        @apply bg-white border border-slate-500 shadow-none text-slate-900 focus:ring-0 hover:bg-slate-100;
+    }
+
+    .btn-light {
+        @apply bg-white border border-light text-slate-700 shadow-none focus:ring-0;
+    }
+
+    .btn-icon {
+        @apply hover:bg-primary/10 p-2 rounded-full fill-primary;
+    }
+
+    .nav-item {
+        @apply py-4 font-medium text-slate-600 flex gap-x-2 items-center hover:bg-primary/10 hover:text-primary hover:fill-primary fill-slate-600 rounded-md;
+    }
+
+    .active {
+        @apply bg-white text-primary hover:bg-white fill-primary;
+    }
+
+    .badge {
+        @apply px-4 py-1 rounded-full font-semibold text-[13px];
+    }
+
+    .badge-success {
+        @apply bg-success/25 text-success;
+    }
+
+    .badge-danger{
+        @apply bg-danger/25 text-danger;
+    }
+
+    .badge-info{
+        @apply bg-primary/25 text-primary;
+    }
+
+    .text-error {
+        @apply text-xs text-danger font-medium;
+    }
+
+    .alert {
+        @apply p-2;
+    }
+
+    .alert-danger {
+        @apply bg-danger/10 p-2 text-center rounded-md;
+    }
+
+    .alert-info {
+        @apply bg-primary/20 rounded-lg fill-primary;
+    }
+
+    .radio-btn {
+        @apply w-[160px] rounded-lg py-2.5 text-sm leading-5 text-slate-700 text-center cursor-pointer ring-white/60 ring-offset-primary focus:outline-none focus:ring-0;
+    }
+}
