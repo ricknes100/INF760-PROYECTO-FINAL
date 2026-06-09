@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\LineController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Foundation\Application;
@@ -37,6 +38,10 @@ Route::middleware(['auth', 'permission:members.edit'])->group(function () {
 
 Route::middleware(['auth', 'permission:members.delete'])->group(function () {
     Route::delete('/members/{member}', [MemberController::class, 'destroy'])->name('members.destroy');
+});
+
+Route::middleware(['auth', 'permission:lines.view'])->group(function () {
+    Route::get('/lines', [LineController::class, 'index'])->name('lines.index');
 });
 
 require __DIR__.'/auth.php';

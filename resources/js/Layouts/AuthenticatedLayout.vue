@@ -5,7 +5,7 @@ import DropdownLink from '@/Components/DropdownLink.vue';
 import NavLink from '@/Components/NavLink.vue';
 import { Link } from '@inertiajs/vue3';
 
-import { Dashboard, Community } from '@boxicons/vue';
+import { Dashboard, Community, SchoolBus } from '@boxicons/vue';
 </script>
 
 <template>
@@ -26,6 +26,10 @@ import { Dashboard, Community } from '@boxicons/vue';
                     <NavLink :href="route('members.index')" :active="route().current('members.*')">
                         <Community />
                         <span>Afiliados</span>
+                    </NavLink>
+                    <NavLink :href="route('lines.index')" :active="route().current('lines.*')">
+                        <SchoolBus />
+                        <span>Líneas</span>
                     </NavLink>
                 </aside>
                 <div class="w-full">
