@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->enum('direction', ['ida', 'vuelta']);
+            $table->string('color', 10)->default('000');
             $table->boolean('active')->default(true);
             $table->timestamps();
         });

@@ -15,7 +15,7 @@ const props = defineProps({
 const classes = computed(() =>
     props.active
         ? 'bg-primary rounded-2xl inline-flex gap-x-4 items-center px-4 py-3 leading-5 text-white transition duration-150 ease-in-out'
-        : 'inline-flex rounded-2xl gap-x-4 items-center px-4 py-3 leading-5 text-gray-700 hover:bg-primary/20 hover:text-primary transition duration-150 ease-in-out',
+        : 'inline-flex rounded-2xl gap-x-4 items-center px-4 py-3 leading-5 text-gray-600 hover:bg-primary/20 hover:text-primary transition duration-150 ease-in-out',
 );
 </script>
 

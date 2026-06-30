@@ -1,8 +1,10 @@
 <?php
 
+use App\Http\Controllers\ChargeController;
 use App\Http\Controllers\LineController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\StopController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -42,6 +44,14 @@ Route::middleware(['auth', 'permission:members.delete'])->group(function () {
 
 Route::middleware(['auth', 'permission:lines.view'])->group(function () {
     Route::get('/lines', [LineController::class, 'index'])->name('lines.index');
+});
+
+Route::middleware(['auth', 'permission:charges.view'])->group(function () {
+    Route::get('/charges', [ChargeController::class, 'index'])->name('charges.index');
+});
+
+Route::middleware(['auth', 'permission:stops.view'])->group(function () {
+    Route::get('/stops', [StopController::class, 'index'])->name('stops.index');
 });
 
 require __DIR__.'/auth.php';

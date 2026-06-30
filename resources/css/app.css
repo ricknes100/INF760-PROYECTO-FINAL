@@ -62,7 +62,7 @@
     }
 
     .input {
-        @apply block w-full rounded-md border-0 py-2.5 px-4 text-black shadow-sm ring-1 ring-inset ring-gray-400 focus:ring-2 focus:ring-inset focus:ring-primary focus:outline-none max-md:text-sm text-[15px] placeholder-gray-500;
+        @apply block w-full rounded-md border-0 py-2.5 px-4 text-black shadow-sm ring-1 ring-inset ring-gray-400 focus:ring-2 focus:ring-inset focus:ring-primary focus:outline-none max-md:text-sm text-[15px] placeholder-gray-500 disabled:text-gray-600 disabled:bg-gray-100;
     }
 
     .invalid-feedback {
@@ -85,6 +85,10 @@
         @apply bg-secondary text-black focus:ring-secondary;
     }
 
+    .btn-danger{
+        @apply bg-danger text-white focus:ring-danger;
+    }
+
     .btn-outline-primary {
         @apply bg-white border border-primary shadow-none text-primary focus:ring-0 hover:bg-primary hover:text-white;
     }
@@ -101,6 +105,10 @@
         @apply hover:bg-primary/10 p-2 rounded-full fill-primary;
     }
 
+    .btn-color {
+        @apply w-8 h-8 rounded-xl border-2 hover:scale-110 transition-transform;
+    }
+
     .nav-item {
         @apply py-4 font-medium text-slate-600 flex gap-x-2 items-center hover:bg-primary/10 hover:text-primary hover:fill-primary fill-slate-600 rounded-md;
     }
@@ -110,7 +118,7 @@
     }
 
     .badge {
-        @apply px-4 py-1 rounded-full font-semibold text-[13px];
+        @apply px-4 py-0.5 rounded-full font-semibold text-[13px];
     }
 
     .badge-success {
@@ -126,7 +134,7 @@
     }
 
     .text-error {
-        @apply text-xs text-danger font-medium;
+        @apply text-sm text-danger font-medium;
     }
 
     .alert {

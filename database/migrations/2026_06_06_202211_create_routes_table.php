@@ -15,7 +15,6 @@ return new class extends Migration
             $table->id();
             $table->foreignId('line_id')->constrained()->onDelete('cascade');
             $table->smallInteger('distance_km')->default(0);
-            $table->string('color', 10)->default('000');
             $table->boolean('available')->default(true);
             $table->timestamps();
         });

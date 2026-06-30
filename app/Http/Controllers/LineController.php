@@ -25,17 +25,13 @@ class LineController extends Controller implements HasMiddleware
      */
     public function index()
     {
-        $lines = Line::all();
+        $lines = Line::with(['route.stops' => function($query) {
+                        $query->whereIn('route_stop.stop_type', ['origen', 'destino']);
+                    }])
+                    ->orderBy('name')
+                    ->paginate(16);
 
         return Inertia::render('Lines/Index', compact('lines'));
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
     }
 
     /**

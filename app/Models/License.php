@@ -16,6 +16,10 @@ class License extends Model
         'expiration_date'
     ];
 
+    protected $casts = [
+        'expiration_date' => 'date:d/m/Y',
+    ];
+
     public function member(): BelongsTo
     {
         return $this->belongsTo(Member::class, 'license_number', 'license_id');
