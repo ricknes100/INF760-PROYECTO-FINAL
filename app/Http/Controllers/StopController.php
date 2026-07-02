@@ -22,30 +22,34 @@ class StopController extends Controller
      */
     public function store(Request $request)
     {
-        //
-    }
+        $validated = $request->validate([
+            'name'      => 'required|string|max:20|unique:stops,name',
+            'latitude'  => 'required|numeric|between:-90,90',
+            'longitude' => 'required|numeric|between:-180,180',
+        ]);
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
+        Stop::create($validated);
+
+        return redirect()
+            ->route('stops.index')
+            ->with('success', 'Parada registrada correctamente.');
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, Stop $stop)
     {
-        //
-    }
+        $validated = $request->validate([
+            'name'      => 'required|string|max:20|unique:stops,name,' . $stop->id,
+            'latitude'  => 'required|numeric|between:-90,90',
+            'longitude' => 'required|numeric|between:-180,180',
+        ]);
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        $stop->update($validated);
+
+        return redirect()
+            ->route('stops.index')
+            ->with('success', 'Parada actualizada correctamente.');
     }
 }

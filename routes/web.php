@@ -27,6 +27,7 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware(['auth', 'permission:members.create'])->group(function () {
     Route::post('/members', [MemberController::class, 'store'])->name('members.store');
+    Route::post('/members/{member}/vehicles', [MemberController::class, 'addVehicle'])->name('members.vehicles.store');
 });
 
 Route::middleware(['auth', 'permission:members.view'])->group(function () {
@@ -48,10 +49,12 @@ Route::middleware(['auth', 'permission:lines.view'])->group(function () {
 
 Route::middleware(['auth', 'permission:charges.view'])->group(function () {
     Route::get('/charges', [ChargeController::class, 'index'])->name('charges.index');
+    Route::post('/charges', [ChargeController::class, 'store'])->name('charges.store');
+    Route::put('/charges/{charge}', [ChargeController::class, 'update'])->name('charges.update');
 });
 
 Route::middleware(['auth', 'permission:stops.view'])->group(function () {
-    Route::get('/stops', [StopController::class, 'index'])->name('stops.index');
+    Route::resource('stops', StopController::class)->only(['index', 'store', 'update']);
 });
 
 require __DIR__.'/auth.php';

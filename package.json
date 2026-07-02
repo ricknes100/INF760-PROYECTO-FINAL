@@ -21,6 +21,7 @@
     },
     "dependencies": {
         "@boxicons/vue": "^1.0.1",
-        "@headlessui/vue": "^1.7.23"
+        "@headlessui/vue": "^1.7.23",
+        "mapbox-gl": "^3.25.0"
     }
 }

@@ -1,6 +1,7 @@
 <script setup>
 import { TransitionRoot, TransitionChild, Dialog, DialogPanel, DialogTitle } from '@headlessui/vue';
 import { X, Bus } from '@boxicons/vue';
+import MapView from '@/Components/mapview/MapView.vue';
 
 defineProps({
     open: Boolean
@@ -76,7 +77,7 @@ defineEmits(['close']);
                                         </div>
 
                                         <div class="flex flex-1 flex-col min-h-96 text-center gap-y-2">
-                                            
+                                            <MapView />
                                         </div>
                                     </div>
 

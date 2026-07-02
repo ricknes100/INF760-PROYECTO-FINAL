@@ -6,7 +6,7 @@ import { Pencil, X, XCircle, Plus } from '@boxicons/vue';
 import { useAuth } from '@/Composables/useAuth';
 import { useFormat } from '@/Composables/useFormat';
 import CreateModal from './Modals/CreateModal.vue';
-
+import EditModal from './Modals/EditModal.vue';
 
 const props = defineProps({
     charges: Object
@@ -15,13 +15,15 @@ const props = defineProps({
 const { can } = useAuth();
 const { formatDate } = useFormat();
 
-const isOpenModalCreate = ref(false);
+const showCreate    = ref(false)
+const editingCharge = ref(null)
 
-const closeModalCreate = () => {
-    isOpenModalCreate.value = false;
+const openEdit = (charge) => {
+    editingCharge.value = charge
 }
-const openModalCreate = () => {
-    isOpenModalCreate.value = true;
+
+const closeEdit = () => {
+    editingCharge.value = null
 }
 </script>
 
@@ -33,7 +35,7 @@ const openModalCreate = () => {
         <div className="flex-1 content">
             <div className="flex items-center justify-between px-8 py-6">
                 <h1 className="text-2xl text-slate-700">Cobros</h1>
-                <button @click="openModalCreate" class="btn btn-primary">
+                <button @click="showCreate = true" class="btn btn-primary">
                     <Plus />
                     Agregar cobro
                 </button>
@@ -58,7 +60,10 @@ const openModalCreate = () => {
                                 <td>{{ charge.amount}}</td>
                                 <td>{{ formatDate(charge.created_at) }}</td>
                                 <td class="text-slate-500">
-                                    <button v-if="can('charges.edit')" class="btn-icon">
+                                    <button 
+                                        v-if="can('charges.edit')"
+                                        @click="openEdit(charge)"
+                                        class="btn-icon">
                                         <Pencil />
                                     </button>
 
@@ -74,8 +79,14 @@ const openModalCreate = () => {
         </div>
 
         <CreateModal 
-            :open="isOpenModalCreate"
-            @close="isOpenModalCreate = false"
+            :open="showCreate"
+            @close="showCreate = false"
+        />
+
+        <EditModal
+            :open="!!editingCharge"
+            :charge="editingCharge"
+            @close="closeEdit"
         />
         
     </AuthenticatedLayout>

@@ -58,6 +58,12 @@ class RolePermissionSeeder extends Seeder
             'users.create'
         ]);
 
+        $member = Role::firstOrCreate(['name' => 'member']);
+        $member->givePermissionTo([
+            'lines.view',
+            'charges.view'
+        ]);
+
         $adminUser = User::firstOrCreate(
             ['email' => 'admin@sindicato.com'],
             [
@@ -75,5 +81,14 @@ class RolePermissionSeeder extends Seeder
             ]
         );
         $managerUser->assignRole('manager');
+
+        $memberUser = User::firstOrCreate(
+            ['email' => 'afiliado@sindicato.com'],
+            [
+                'name'     => 'Afiliado',
+                'password' => Hash::make('afiliado123'),
+            ]
+        );
+        $memberUser->assignRole('member');
     }
 }

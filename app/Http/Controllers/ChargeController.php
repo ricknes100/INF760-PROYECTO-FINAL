@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Charge;
+use App\Models\Member;
+use App\Models\Payment;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class ChargeController extends Controller
@@ -13,16 +16,12 @@ class ChargeController extends Controller
      */
     public function index()
     {
+        /*$charges = Charge::withCount('payments')
+            ->orderBy('created_at', 'desc')
+            ->paginate(15)
+            ->withQueryString();*/
         $charges = Charge::all();
         return Inertia::render('Charges/Index',compact('charges'));
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
     }
 
     /**
@@ -30,31 +29,67 @@ class ChargeController extends Controller
      */
     public function store(Request $request)
     {
-        //
-    }
+        $validated = $request->validate([
+            'name'        => 'required|string',
+            'description' => 'nullable|string',
+            'amount'      => 'required|numeric',
+        ]);
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
+        DB::transaction(function () use ($validated) {
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
+            $charge = Charge::create($validated);
+            
+            $activeMembers = Member::where('status', 'activo')->get();
+
+            $payments = $activeMembers->map(fn($member) => [
+                'member_id'      => $member->id,
+                'charge_id'      => $charge->id,
+                'amount'         => $charge->amount,
+                'payment_method' => 'efectivo',   // valor por defecto
+                'date'           => now()->toDateString(),
+                'observation'    => null,
+                'status'         => 'pendiente',
+                'created_at'     => now(),
+                'updated_at'     => now(),
+            ])->toArray();
+
+            // Insert masivo para no hacer N queries individuales
+            Payment::insert($payments);
+        });
+
+        return redirect()
+            ->route('charges.index')
+            ->with('success', 'Cobro registrado y pagos generados para todos los afiliados activos.');
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, Charge $charge)
     {
-        //
+        $validated = $request->validate([
+            'name'        => 'required|string',
+            'description' => 'nullable|string',
+            'amount'      => 'required|numeric',
+        ]);
+
+        // Si el monto cambia, actualizar solo los payments pendientes
+        DB::transaction(function () use ($charge, $validated) {
+
+            $oldAmount = $charge->amount;
+
+            $charge->update($validated);
+
+            if ($oldAmount != $validated['amount']) {
+                $charge->payments()
+                    ->where('status', 'pendiente')
+                    ->update(['amount' => $validated['amount']]);
+            }
+
+            return redirect()
+                    ->route('charges.index')
+                    ->with('success', 'Cobro actualizado correctamente.');
+        });
     }
 
     /**

@@ -6,6 +6,7 @@ import { useAuth } from '@/Composables/useAuth';
 import { Pencil, XCircle, Plus, Eye } from '@boxicons/vue';
 import CreateModal from './Modals/CreateModal.vue';
 import DetailModal from './Modals/DetailModal.vue';
+import EditModal from './Modals/EditModal.vue';
 
 const props = defineProps({
     stops: Object
@@ -27,6 +28,16 @@ const openDetailModal = () => {
 const closeAll = () => {
     isOpenCreateModal.value = false;
     isOpenDetailModal.value = false;
+}
+
+const selectedStop = ref(null);
+
+function openEditStop(stop) {
+    selectedStop.value = stop;
+}
+
+function closeEditStop() {
+    selectedStop.value = null;
 }
 
 </script>
@@ -70,7 +81,10 @@ const closeAll = () => {
                                         <Eye />
                                     </button>
 
-                                    <button v-if="can('stops.edit')" class="btn-icon">
+                                    <button 
+                                        v-if="can('stops.edit')" 
+                                        @click="openEditStop(stop)"
+                                        class="btn-icon">
                                         <Pencil />
                                     </button>
 
@@ -88,6 +102,13 @@ const closeAll = () => {
         <CreateModal 
             :open="isOpenCreateModal"
             @close="closeAll"
+        />
+
+        <EditModal
+            v-if="selectedStop"
+            :open="!!selectedStop"
+            :stop="selectedStop"
+            @close="closeEditStop" 
         />
 
         <DetailModal
