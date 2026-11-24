@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 use App\Models\Assignment;
 use App\Models\AssignmentGeneration;
