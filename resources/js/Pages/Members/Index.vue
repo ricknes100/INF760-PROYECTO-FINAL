@@ -8,6 +8,7 @@ import { Pencil, Plus, Eye, Bus, Search } from '@boxicons/vue';
 
 import DetailMemberModal from './Modals/DetailMemberModal.vue';
 import CreateMemberModal from './Modals/CreateMemberModal.vue';
+import ImportMembersModal from './Modals/ImportMembersModal.vue';
 import EditMemberModal from './Modals/EditMemberModal.vue';
 import VehicleModal from './Modals/VehicleModal.vue';
 import DeleteMemberModal from './Modals/DeleteMemberModal.vue';
@@ -69,6 +70,7 @@ const activate = (member) => {
 };
 
 const showCreate    = ref(false)
+const showImport    = ref(false)
 const editingMember = ref(null)
 
 const openEdit = (member) => {
@@ -117,10 +119,15 @@ const closeAll = () => {
         <div class="flex-1 content">
             <div class="flex items-center justify-between px-8 py-6">
                 <h1 class="text-2xl text-slate-700">Afiliados</h1>
-                <button @click="showCreate = true" class="btn btn-primary">
-                    <Plus />
-                    Agregar afiliado
-                </button>
+                <div class="flex gap-2">
+                    <button v-if="can('members.create')" type="button" class="btn" @click="showImport = true">
+                        Importar padrón
+                    </button>
+                    <button @click="showCreate = true" class="btn btn-primary">
+                        <Plus />
+                        Agregar afiliado
+                    </button>
+                </div>
             </div>
             <div class="px-8">
                 <h2 class="text-xl text-slate-700 font-medium">Listado de afiliados</h2>
@@ -233,6 +240,12 @@ const closeAll = () => {
         <CreateMemberModal
             :open="showCreate"
             @close="showCreate = false"
+        />
+
+        <ImportMembersModal
+            v-if="can('members.create')"
+            :open="showImport"
+            @close="showImport = false"
         />
 
         <EditMemberModal

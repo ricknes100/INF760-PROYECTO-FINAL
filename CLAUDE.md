@@ -36,3 +36,8 @@ Rol=Spatie roles. El código manda; el diagrama se actualizará al final.
 - Informes (pagos, afiliados, asignaciones) y su exportación a Excel (.xlsx): solo con reports.view (gerente y admin). Los saldos salen SIEMPRE de PaymentBalances (suma de payment_transactions); los totales se calculan en la base de datos.
 - Todo texto exportado a Excel pasa por ExcelSafe (sin inyección de fórmulas).
 - Dashboard (DashboardController): el servidor solo calcula y envía los bloques para los que el usuario tiene permiso; nunca datos de otro rol.
+
+## Padrón: importación y cuentas de afiliados
+- Importación desde Excel (.xlsx) con members.create (secretario y admin): todo o nada, se valida el archivo completo antes de escribir; un CI, placa, RUAT, licencia o correo existente es error (nunca se duplica ni sobrescribe). Plantilla descargable en Afiliados > Importar padrón; fixtures en tests/Fixtures (regenerar con `php tests/Fixtures/make-padron-fixtures.php`).
+- Las reglas de validación de afiliado, licencia y vehículo viven en App\Support\MemberRules (formulario e importación); los máximos coinciden con el tamaño de las columnas.
+- NO existen contraseñas fijas para afiliados: MemberAccounts::createUser crea una contraseña aleatoria que no se guarda ni se muestra; el afiliado la define con "Olvidé mi contraseña".

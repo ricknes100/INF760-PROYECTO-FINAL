@@ -3,6 +3,7 @@
 use App\Http\Controllers\AssignmentController;
 use App\Http\Controllers\ChargeController;
 use App\Http\Controllers\PaymentTransactionController;
+use App\Http\Controllers\ImportController;
 use App\Http\Controllers\MinuteController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\DashboardController;
@@ -58,6 +59,9 @@ Route::middleware(['auth', 'permission:members.view'])->group(function () {
 });
 Route::middleware(['auth', 'permission:members.create'])->group(function () {
     Route::post('/members', [MemberController::class, 'store'])->name('members.store');
+    // Importación del padrón desde Excel (secretario y admin).
+    Route::get('/members/import/template', [ImportController::class, 'template'])->name('members.import.template');
+    Route::post('/members/import', [ImportController::class, 'store'])->name('members.import');
 });
 Route::middleware(['auth', 'permission:members.edit'])->group(function () {
     Route::put('/members/{member}', [MemberController::class, 'update'])->name('members.update');

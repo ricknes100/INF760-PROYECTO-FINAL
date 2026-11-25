@@ -6,7 +6,9 @@ use App\Models\License;
 use App\Models\Member;
 use App\Models\Person;
 use App\Models\User;
+use App\Support\MemberAccounts;
 use App\Support\MemberFiles;
+use App\Support\MemberRules;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -99,29 +101,11 @@ class MemberController extends Controller
     {
         MemberFiles::failIfUploadRejected($request->file('photo'), 'photo', 'la foto', '2 MB');
 
-        $request->validate([
-            // Foto (JPG/PNG, máx. 2 MB; se guarda en el disco privado)
-            'photo' => MemberFiles::photoRules(),
-
-            // Person
-            'ci'             => 'required|string|max:20|unique:people,ci',
-            'name'           => 'required|string|max:30',
-            'first_surname'  => 'required|string|max:30',
-            'second_surname' => 'required|string|max:30',
-            'phone'          => 'required|string|max:20',
-
-            // User (para poder iniciar sesión)
-            'email' => 'required|email|max:255|unique:users,email',
-
-            // Member
-            'birth_date'       => 'required|date',
-            'affiliation_date' => 'required|date',
-            'status'           => 'required|in:activo,inactivo,suspendido',
-
-            // License
-            'license_number'  => 'nullable|string|max:20|unique:licenses,license_number',
-            'expiration_date' => 'nullable|date|required_with:license_number',
-        ], MemberFiles::photoMessages());
+        $request->validate(
+            ['photo' => MemberFiles::photoRules()] + MemberRules::form(),
+            MemberFiles::photoMessages() + MemberRules::messages(),
+            MemberRules::attributes()
+        );
 
         $photoPath = null;
 
@@ -142,19 +126,9 @@ class MemberController extends Controller
                     'photo'          => $photoPath,
                 ]);
 
-                // 2. Crear User para que el afiliado pueda iniciar sesión
-                $temporaryPassword = 'afiliado123';//Str::password(12);
-
-                $user = User::create([
-                    'name'     => "{$person->name} {$person->first_surname}",
-                    'email'    => $request->email,
-                    'password' => Hash::make($temporaryPassword),
-                ]);
-
-                $user->assignRole('member');
-
-                // TODO: enviar $temporaryPassword al correo del usuario
-                // Notification / Mail para que pueda cambiarla en su primer login.
+                // 2. Crear User para que el afiliado pueda iniciar sesión. La contraseña es aleatoria
+                //    y no se guarda ni se muestra: el afiliado la define con "Olvidé mi contraseña".
+                $user = MemberAccounts::createUser("{$person->name} {$person->first_surname}", $request->email);
 
                 // 3. Crear License si se envió
                 $licenseNumber = null;
@@ -344,13 +318,11 @@ class MemberController extends Controller
 
     public function addVehicle(Request $request, Member $member): RedirectResponse
     {
-       $validated = $request->validate([
-            'plate'     => 'required|string|max:20|unique:vehicles,plate',
-            'brand'     => 'required|string|max:50',
-            'model'     => 'required|string|max:50',
-            'ruat'      => 'required|string|max:50|unique:vehicles,ruat',
-            'available' => 'boolean',
-        ]);
+        $validated = $request->validate(
+            MemberRules::vehicle() + ['available' => 'boolean'],
+            MemberRules::messages(),
+            MemberRules::attributes()
+        );
 
         DB::transaction(function () use ($member, $validated) {
             $isFirstVehicle = $member->vehicles()->doesntExist();
