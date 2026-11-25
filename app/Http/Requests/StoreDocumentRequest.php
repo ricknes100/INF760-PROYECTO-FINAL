@@ -15,6 +15,12 @@ class StoreDocumentRequest extends FormRequest
         return true;
     }
 
+    /** Si PHP rechazó la subida, se informa la causa real antes de validar el contenido. */
+    protected function prepareForValidation(): void
+    {
+        MemberFiles::failIfUploadRejected($this->file('file'), 'file', 'el archivo', '5 MB');
+    }
+
     public function rules(): array
     {
         return [
@@ -37,7 +43,7 @@ class StoreDocumentRequest extends FormRequest
             'type.in' => 'El tipo de documento no es válido.',
             'file.required' => 'Selecciona un archivo.',
             'file.file' => 'El documento debe ser un archivo.',
-            'file.uploaded' => 'No se pudo subir el archivo: supera el tamaño permitido por el servidor (máximo 5 MB).',
+            'file.uploaded' => 'No se pudo subir el archivo: el servidor rechazó la subida.',
             'file.extensions' => 'El archivo debe ser JPG, PNG o PDF.',
             'file.mimes' => 'El contenido del archivo debe ser una imagen JPG, PNG o un PDF válido.',
             'file.mimetypes' => 'El contenido del archivo debe ser una imagen JPG, PNG o un PDF válido.',

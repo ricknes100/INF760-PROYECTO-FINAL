@@ -6,7 +6,9 @@ use App\Models\Document;
 use App\Models\Member;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Archivos del afiliado (foto y documentos) en el disco PRIVADO (storage/app/private).
@@ -36,12 +38,57 @@ class MemberFiles
     {
         return [
             'photo.file' => 'La foto debe ser un archivo.',
-            'photo.uploaded' => 'No se pudo subir la foto: supera el tamaño permitido por el servidor (máximo 2 MB).',
+            'photo.uploaded' => 'No se pudo subir la foto: el servidor rechazó el archivo.',
             'photo.extensions' => 'La foto debe ser JPG o PNG.',
             'photo.mimes' => 'La foto debe ser una imagen JPG o PNG válida.',
             'photo.mimetypes' => 'La foto debe ser una imagen JPG o PNG válida.',
             'photo.max' => 'La foto no debe superar los 2 MB.',
         ];
+    }
+
+    /**
+     * Si PHP rechazó la subida (el archivo ni siquiera llegó a validarse), devuelve
+     * un mensaje en español con la causa REAL. Antes todos los errores de subida
+     * decían "supera el tamaño", aunque fueran otra cosa (carpeta temporal, escritura...).
+     * También deja constancia en el log para poder diagnosticar.
+     */
+    public static function uploadFailure(?UploadedFile $file, string $field, string $what, string $appLimit): ?string
+    {
+        if ($file === null || $file->isValid()) {
+            return null;
+        }
+
+        $code = $file->getError();
+        $phpLimit = ini_get('upload_max_filesize');
+
+        Log::warning('Subida rechazada por PHP', [
+            'campo' => $field,
+            'codigo_error' => $code,
+            'detalle' => $file->getErrorMessage(),
+            'upload_max_filesize' => $phpLimit,
+            'post_max_size' => ini_get('post_max_size'),
+            'tmp_dir' => ini_get('upload_tmp_dir') ?: sys_get_temp_dir(),
+        ]);
+
+        return match ($code) {
+            UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE => "No se pudo subir {$what}: supera el límite de subida del servidor PHP "
+                ."(upload_max_filesize = {$phpLimit}). El límite de la aplicación es {$appLimit}; "
+                .'el del servidor debe ser igual o mayor.',
+            UPLOAD_ERR_PARTIAL => "No se pudo subir {$what}: la subida se interrumpió. Inténtalo de nuevo.",
+            UPLOAD_ERR_NO_FILE => "No se recibió {$what}.",
+            UPLOAD_ERR_NO_TMP_DIR => "No se pudo subir {$what}: el servidor no tiene carpeta temporal para subidas (código {$code}).",
+            UPLOAD_ERR_CANT_WRITE => "No se pudo subir {$what}: el servidor no pudo escribir el archivo temporal (código {$code}).",
+            UPLOAD_ERR_EXTENSION => "No se pudo subir {$what}: una extensión de PHP detuvo la subida (código {$code}).",
+            default => "No se pudo subir {$what} (error {$code}).",
+        };
+    }
+
+    /** Lanza un error de validación claro si PHP rechazó la subida de $field. */
+    public static function failIfUploadRejected(?UploadedFile $file, string $field, string $what, string $appLimit): void
+    {
+        if ($message = self::uploadFailure($file, $field, $what, $appLimit)) {
+            throw ValidationException::withMessages([$field => $message]);
+        }
     }
 
     public function disk(): Filesystem

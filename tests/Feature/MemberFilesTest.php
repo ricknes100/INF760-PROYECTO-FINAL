@@ -332,17 +332,17 @@ describe('archivos en el disco', function () {
 // A) Foto
 // ---------------------------------------------------------------------------
 
-describe('foto del afiliado', function () {
-    function mfCreatePayload(array $override = []): array
-    {
-        return array_merge([
-            'ci' => '7654321', 'name' => 'Ana', 'first_surname' => 'Quispe', 'second_surname' => 'Flores',
-            'phone' => '71111111', 'email' => 'ana@example.com', 'birth_date' => '1990-01-01',
-            'affiliation_date' => '2026-01-01', 'status' => 'activo',
-            'license_number' => 'LIC7654321', 'expiration_date' => '2030-01-01',
-        ], $override);
-    }
+function mfCreatePayload(array $override = []): array
+{
+    return array_merge([
+        'ci' => '7654321', 'name' => 'Ana', 'first_surname' => 'Quispe', 'second_surname' => 'Flores',
+        'phone' => '71111111', 'email' => 'ana@example.com', 'birth_date' => '1990-01-01',
+        'affiliation_date' => '2026-01-01', 'status' => 'activo',
+        'license_number' => 'LIC7654321', 'expiration_date' => '2030-01-01',
+    ], $override);
+}
 
+describe('foto del afiliado', function () {
     test('se registra con foto JPG o PNG, guardada con nombre aleatorio en el disco privado', function (string $name) {
         $this->actingAs(mfUser('secretary'))
             ->post('/members', mfCreatePayload(['photo' => UploadedFile::fake()->image($name, 80, 80)]))
@@ -489,5 +489,65 @@ describe('foto del afiliado', function () {
         ]))->assertSessionHasErrors('email');
 
         expect(Storage::disk('local')->allFiles())->toBe([]);
+    });
+});
+
+// ---------------------------------------------------------------------------
+// Errores de subida de PHP: se informa la causa REAL (no siempre es el tamaño)
+// ---------------------------------------------------------------------------
+
+describe('errores de subida de PHP', function () {
+    /** Archivo que PHP marcó con un error de subida (isValid() = false). */
+    function mfBrokenUpload(string $name, int $errorCode): UploadedFile
+    {
+        $path = tempnam(sys_get_temp_dir(), 'mf');
+        file_put_contents($path, '');
+
+        return new UploadedFile($path, $name, null, $errorCode, true);
+    }
+
+    test('el límite de PHP se explica con upload_max_filesize, no como un error de la foto', function () {
+        Log::spy();
+
+        $this->actingAs(mfUser('secretary'))
+            ->post('/members', mfCreatePayload(['photo' => mfBrokenUpload('foto.jpg', UPLOAD_ERR_INI_SIZE)]))
+            ->assertSessionHasErrors('photo');
+
+        $message = session('errors')->get('photo')[0];
+        expect($message)->toContain('upload_max_filesize')->toContain(ini_get('upload_max_filesize'))->toContain('2 MB');
+
+        Log::shouldHaveReceived('warning')->once()->withArgs(
+            fn ($msg, $ctx) => $msg === 'Subida rechazada por PHP' && $ctx['codigo_error'] === UPLOAD_ERR_INI_SIZE && $ctx['campo'] === 'photo'
+        );
+        expect(Person::find('7654321'))->toBeNull();
+    });
+
+    test('cada error de PHP da su propio mensaje, también en documentos y al editar', function (int $code, string $expected) {
+        $member = mfMember();
+
+        mfUpload($this, $member, mfBrokenUpload('contrato.pdf', $code))
+            ->assertSessionHasErrors('file');
+        expect(session('errors')->get('file')[0])->toContain($expected);
+
+        $this->actingAs(mfUser('secretary'))->post("/members/{$member->id}", [
+            '_method' => 'put', 'phone' => '70000000', 'email' => $member->user->email,
+            'photo' => mfBrokenUpload('foto.png', $code),
+        ])->assertSessionHasErrors('photo');
+        expect(session('errors')->get('photo')[0])->toContain($expected);
+
+        expect(Document::count())->toBe(0)->and(Storage::disk('local')->allFiles())->toBe([]);
+    })->with([
+        'más grande que upload_max_filesize' => [UPLOAD_ERR_INI_SIZE, 'upload_max_filesize'],
+        'subida interrumpida' => [UPLOAD_ERR_PARTIAL, 'se interrumpió'],
+        'sin carpeta temporal' => [UPLOAD_ERR_NO_TMP_DIR, 'carpeta temporal'],
+        'no se pudo escribir' => [UPLOAD_ERR_CANT_WRITE, 'escribir el archivo temporal'],
+    ]);
+
+    test('una imagen válida menor de 2 MB no se ve afectada', function () {
+        $this->actingAs(mfUser('secretary'))
+            ->post('/members', mfCreatePayload(['photo' => UploadedFile::fake()->image('ok.jpg', 100, 100)->size(1900)]))
+            ->assertSessionHasNoErrors();
+
+        expect(Person::find('7654321')->photo)->not->toBeNull();
     });
 });

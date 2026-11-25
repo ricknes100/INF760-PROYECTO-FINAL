@@ -97,6 +97,8 @@ class MemberController extends Controller
      */
     public function store(Request $request, MemberFiles $files): RedirectResponse
     {
+        MemberFiles::failIfUploadRejected($request->file('photo'), 'photo', 'la foto', '2 MB');
+
         $request->validate([
             // Foto (JPG/PNG, máx. 2 MB; se guarda en el disco privado)
             'photo' => MemberFiles::photoRules(),
@@ -190,6 +192,8 @@ class MemberController extends Controller
      */
     public function update(Request $request, Member $member, MemberFiles $files)
     {
+        MemberFiles::failIfUploadRejected($request->file('photo'), 'photo', 'la foto', '2 MB');
+
        $request->validate([
             'phone' => 'required|string|max:20',
             'email' => 'required|email|max:255|unique:users,email,' . $member->user_id,
