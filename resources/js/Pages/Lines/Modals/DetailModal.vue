@@ -11,10 +11,8 @@ import {
     TabPanels,
     TabPanel
 } from '@headlessui/vue';
-import { X, Bus, Location, Directions, Path } from '@boxicons/vue';
-import { useAuth } from '@/Composables/useAuth';
-
-const { can } = useAuth();
+import { X, Bus } from '@boxicons/vue';
+import DirectionPanel from '../Components/DirectionPanel.vue';
 
 defineProps({
     open: Boolean,
@@ -39,7 +37,7 @@ defineEmits(['close', 'edit', 'deactivate']);
                         leave-to="opacity-0 scale-95">
 
                         <DialogPanel
-                            class="w-full lg:w-3/4 h-[95vh] min-h-max transform overflow-hidden rounded-2xl bg-white p-8 text-left align-middle shadow-xl transition-all">
+                            class="w-full lg:w-3/4 max-h-[95vh] min-h-max transform overflow-y-auto rounded-2xl bg-white p-8 text-left align-middle shadow-xl transition-all">
 
                             <DialogTitle as="h3"
                                 class="text-lg font-medium leading-6 text-gray-900 flex gap-x-4 items-center">
@@ -66,47 +64,39 @@ defineEmits(['close', 'edit', 'deactivate']);
                                         </Tab>
                                     </TabList>
                                     <TabPanels>
-                                        <TabPanel class="flex">
-                                            <div class="w-1/3 flex space-x-4 items-center">
-                                                <div
-                                                    class="h-24 w-24 bg-primary/20 text-primary flex flex-col items-center justify-center rounded-lg"
+                                        <TabPanel>
+                                            <div class="flex items-center gap-x-4 mb-4">
+                                                <div class="h-16 w-16 flex flex-col items-center justify-center rounded-lg"
                                                     :style="{ backgroundColor: '#' + line.color + '4D', color: '#' + line.color }">
-                                                    <span class="uppercase text-sm">Línea</span>
-                                                    <span class="text-4xl font-bold">{{ line.name }}</span>
+                                                    <span class="uppercase text-xs">Línea</span>
+                                                    <span class="text-3xl font-bold">{{ line.name }}</span>
                                                 </div>
-                                                <div class="text-slate-700 flex flex-col space-y-2">
-                                                    <div class="flex space-x-2">
-                                                        <Location />
-                                                        <span>{{ line.route?.stops?.length ?? 0 }} Paradas</span>
-                                                    </div>
-                                                    <div class="flex space-x-2">
-                                                        <Path />
-                                                        <span>{{ Number(line.route?.distance_km ?? 0).toFixed(2) }} Km</span>
-                                                    </div>
-                                                    <div class="flex space-x-2">
-                                                        <Directions />
-                                                        <span>Sentido: {{ line.direction }}</span>
-                                                    </div>
-                                                </div>
+                                                <span class="badge" :class="line.active ? 'badge-success' : 'badge-error'">
+                                                    {{ line.active ? 'Activo' : 'Inactivo' }}
+                                                </span>
                                             </div>
-                                            <div class="flex-1 pl-8">
-                                                <p class="text-sm font-semibold text-slate-600 mb-2">Paradas en orden</p>
-                                                <ol class="text-sm text-slate-700 space-y-1">
-                                                    <li v-for="stop in line.route?.stops ?? []" :key="stop.id" class="flex items-center gap-2">
-                                                        <span class="w-5 h-5 bg-slate-200 text-xs font-bold rounded-full flex items-center justify-center">{{ stop.pivot.stop_order }}</span>
-                                                        <span>{{ stop.name }}</span>
-                                                        <span v-if="stop.pivot.on_sign" class="badge badge-success">Cartel</span>
-                                                    </li>
-                                                </ol>
-                                                <div class="flex gap-2 mt-6">
-                                                    <button v-if="can('lines.edit')" type="button"
-                                                        class="px-4 py-2 rounded-md border border-slate-500"
-                                                        @click="$emit('edit', line)">Editar</button>
-                                                    <button v-if="can('lines.delete') && line.active" type="button"
-                                                        class="px-4 py-2 rounded-md border border-red-500 text-red-600"
-                                                        @click="$emit('deactivate', line)">Desactivar</button>
-                                                </div>
-                                            </div>
+
+                                            <TabGroup>
+                                                <TabList class="flex space-x-2 mb-3">
+                                                    <Tab v-for="dir in ['ida', 'vuelta']" :key="dir" v-slot="{ selected }" as="template">
+                                                        <button type="button" class="px-3 py-1 rounded-md capitalize border border-slate-300 outline-none"
+                                                            :class="selected ? 'bg-primary text-white' : 'bg-white text-slate-700'">
+                                                            {{ dir }}
+                                                        </button>
+                                                    </Tab>
+                                                </TabList>
+                                                <TabPanels>
+                                                    <TabPanel v-for="dir in ['ida', 'vuelta']" :key="dir">
+                                                        <DirectionPanel
+                                                            :direction="line.directions[dir]"
+                                                            :label="dir"
+                                                            :color="line.color"
+                                                            :active="line.active"
+                                                            @edit="$emit('edit', line)"
+                                                            @deactivate="$emit('deactivate', line)" />
+                                                    </TabPanel>
+                                                </TabPanels>
+                                            </TabGroup>
                                         </TabPanel>
                                         <TabPanel>Asignación de líneas</TabPanel>
                                     </TabPanels>

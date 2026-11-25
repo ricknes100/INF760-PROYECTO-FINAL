@@ -11,12 +11,14 @@ class Route extends Model
     protected $fillable = [
         'line_id',
         'distance_km',
+        'path',
         'available',
     ];
 
     protected $casts = [
         'available'   => 'boolean',
         'distance_km' => 'decimal:2',
+        'path'        => 'array',
     ];
 
     public function line(): BelongsTo

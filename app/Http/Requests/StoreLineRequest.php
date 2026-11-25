@@ -2,11 +2,19 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Line;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
+/**
+ * Una línea se crea con sus dos sentidos a la vez:
+ *   { name, color, active, ida: { path: [{lat,lng}...], stops: [{id, inBanner}...] }, vuelta: { ... } }
+ */
 class StoreLineRequest extends FormRequest
 {
+    public const MAX_PATH_POINTS = 500;
+    public const SIGN_STOPS = 5;
+
     /** El acceso ya está protegido por el middleware de permisos de la ruta. */
     public function authorize(): bool
     {
@@ -23,45 +31,84 @@ class StoreLineRequest extends FormRequest
 
     public function rules(): array
     {
+        return array_merge([
+            'name'   => ['required', 'string', 'max:255', $this->uniqueName()],
+            'color'  => ['nullable', 'string', 'regex:/^[0-9a-fA-F]{3,6}$/'],
+            'active' => ['sometimes', 'boolean'],
+        ], $this->directionRules('ida', 'required'), $this->directionRules('vuelta', 'required'));
+    }
+
+    /** Nombre único entre líneas (cada nombre tiene exactamente una ida y una vuelta). */
+    protected function uniqueName()
+    {
+        return Rule::unique('lines', 'name');
+    }
+
+    protected function directionRules(string $dir, string $presence): array
+    {
         return [
-            'name'                 => ['required', 'string', 'max:255'],
-            'direction'            => ['required', Rule::in(['ida', 'vuelta'])],
-            'color'                => ['nullable', 'string', 'regex:/^[0-9a-fA-F]{3,6}$/'],
-            'active'               => ['sometimes', 'boolean'],
-            'route'                => ['required', 'array', 'min:2'],
-            'route.*.lat'          => ['required', 'numeric', 'between:-90,90'],
-            'route.*.lng'          => ['required', 'numeric', 'between:-180,180'],
-            'selectedStops'        => ['required', 'array', 'min:2'],
-            'selectedStops.*.id'   => ['required', 'integer', 'distinct', 'exists:stops,id'],
-            'selectedStops.*.inBanner' => ['sometimes', 'boolean'],
+            $dir                          => [$presence, 'array'],
+            "$dir.path"                   => ['required_with:'.$dir, 'array', 'min:2', 'max:'.self::MAX_PATH_POINTS],
+            "$dir.path.*.lat"             => ['required', 'numeric', 'between:-90,90'],
+            "$dir.path.*.lng"             => ['required', 'numeric', 'between:-180,180'],
+            "$dir.stops"                  => ['required_with:'.$dir, 'array', 'min:2'],
+            "$dir.stops.*.id"             => ['required', 'integer', 'distinct', 'exists:stops,id'],
+            "$dir.stops.*.inBanner"       => ['sometimes', 'boolean'],
         ];
     }
 
     public function after(): array
     {
         return [function ($validator) {
-            $inBanner = collect($this->input('selectedStops', []))
-                ->filter(fn ($s) => filter_var($s['inBanner'] ?? false, FILTER_VALIDATE_BOOLEAN))
-                ->count();
+            foreach (Line::DIRECTIONS as $dir) {
+                $stops = $this->input("$dir.stops");
+                if (! is_array($stops) || count($stops) < 2) {
+                    continue;
+                }
 
-            if ($inBanner > 5) {
-                $validator->errors()->add('selectedStops', 'No puedes seleccionar más de 5 paradas para el cartel.');
+                $total = count($stops);
+                $expected = min(self::SIGN_STOPS, $total);
+                $marked = collect($stops)
+                    ->filter(fn ($s) => is_array($s) && filter_var($s['inBanner'] ?? false, FILTER_VALIDATE_BOOLEAN))
+                    ->count();
+
+                if ($marked !== $expected) {
+                    $label = $dir === 'ida' ? 'la ida' : 'la vuelta';
+                    $validator->errors()->add("$dir.stops", $total >= self::SIGN_STOPS
+                        ? "El cartel de $label debe tener exactamente ".self::SIGN_STOPS." paradas (seleccionaste $marked)."
+                        : "El cartel de $label debe incluir todas sus paradas ($total) porque son menos de ".self::SIGN_STOPS.'.');
+                }
             }
         }];
     }
 
     public function messages(): array
     {
-        return [
-            'name.required'          => 'El identificador es obligatorio.',
-            'direction.in'           => 'La dirección debe ser ida o vuelta.',
-            'color.regex'            => 'El color no es válido.',
-            'route.required'         => 'Dibuja la ruta en el mapa.',
-            'route.min'              => 'Dibuja al menos 2 puntos en el mapa para trazar la ruta.',
-            'selectedStops.required' => 'Selecciona las paradas de la línea.',
-            'selectedStops.min'      => 'La línea necesita al menos origen y destino.',
-            'selectedStops.*.id.exists'   => 'Una de las paradas no existe.',
-            'selectedStops.*.id.distinct' => 'No repitas paradas en la línea.',
+        $messages = [
+            'name.required'  => 'El identificador es obligatorio.',
+            'name.unique'    => 'Ya existe una línea con ese nombre.',
+            'color.regex'    => 'El color no es válido.',
         ];
+
+        foreach (['ida' => 'la ida', 'vuelta' => 'la vuelta'] as $dir => $label) {
+            $messages += [
+                "$dir.required"            => "Completa los datos de $label.",
+                "$dir.path.required_with"  => "Dibuja el trazo de $label en el mapa.",
+                "$dir.path.min"            => "El trazo de $label necesita al menos 2 puntos.",
+                "$dir.path.max"            => "El trazo de $label no puede tener más de ".self::MAX_PATH_POINTS.' puntos.',
+                "$dir.path.*.lat.between"  => "La latitud de un punto de $label debe estar entre -90 y 90.",
+                "$dir.path.*.lng.between"  => "La longitud de un punto de $label debe estar entre -180 y 180.",
+                "$dir.path.*.lat.required" => "Falta la latitud de un punto de $label.",
+                "$dir.path.*.lng.required" => "Falta la longitud de un punto de $label.",
+                "$dir.path.*.lat.numeric"  => "La latitud de un punto de $label no es válida.",
+                "$dir.path.*.lng.numeric"  => "La longitud de un punto de $label no es válida.",
+                "$dir.stops.required_with" => "Selecciona las paradas de $label.",
+                "$dir.stops.min"           => "$label necesita al menos origen y destino.",
+                "$dir.stops.*.id.exists"   => "Una de las paradas de $label no existe.",
+                "$dir.stops.*.id.distinct" => "No repitas paradas en $label.",
+            ];
+        }
+
+        return $messages;
     }
 }

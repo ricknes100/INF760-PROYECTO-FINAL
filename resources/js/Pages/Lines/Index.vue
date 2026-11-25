@@ -33,11 +33,13 @@ const deactivateLine = (line) => {
     });
 }
 
-const routeLabel = (line) => {
-    const stops = line.route?.stops ?? [];
-    if (stops.length < 2) return 'Sin paradas';
-    return `${stops[0].name} - ${stops[stops.length - 1].name}`;
+// "Origen - Destino" de un sentido de la línea.
+const routeLabel = (direction) => {
+    if (!direction?.origin || !direction?.destination) return 'Sin paradas';
+    return `${direction.origin} - ${direction.destination}`;
 }
+
+const km = (direction) => direction ? `${Number(direction.distance_km ?? 0).toFixed(2)} km` : '—';
 
 const openDetailModal = (line) => {
     selectedLine.value = line;
@@ -97,18 +99,22 @@ const closeAll = () => {
                             </span>
                         </div>
                         <div class="space-y-3 mb-6 text-sm text-slate-700 font-medium">
-                            <div class="flex items-center justify-between my-2 pb-2 border-b border-gray-300">
-                                <span class="text-slate-600">RUTA</span>
-                                <span class="text-md">{{ routeLabel(line) }}</span>
+                            <div v-for="dir in ['ida', 'vuelta']" :key="dir"
+                                class="flex items-start justify-between gap-2 my-2 pb-2 border-b border-gray-300">
+                                <span class="text-slate-600 uppercase">{{ dir }}</span>
+                                <span class="text-right">
+                                    <span class="block">{{ routeLabel(line.directions[dir]) }}</span>
+                                    <span class="block text-xs text-slate-500">{{ km(line.directions[dir]) }}</span>
+                                </span>
                             </div>
                             <div class="flex items-center justify-between my-2 pb-2 border-b border-gray-300">
-                                <span class="text-slate-600">ASIGNADOS</span>
+                                <span class="text-slate-600">ASIGNADOS HOY</span>
                                 <span class="flex items-center gap-x-0.5">
-                                    <Group /> 20
+                                    <Group /> {{ line.assigned ?? '—' }}
                                 </span>
                             </div>
                         </div>
-                        
+
                         <div class="flex gap-x-2">
                             <button 
                                 class="border border-slate-500 w-full py-2.5 rounded-lg font-medium" 

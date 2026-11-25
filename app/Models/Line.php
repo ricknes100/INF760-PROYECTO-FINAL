@@ -18,6 +18,16 @@ class Line extends Model
         'active' => 'boolean',
     ];
 
+    public const DIRECTIONS = ['ida', 'vuelta'];
+
+    /** La otra fila de la pareja (ida <-> vuelta), unidas por el nombre. */
+    public function partner(): ?self
+    {
+        return static::where('name', $this->name)
+            ->where('direction', $this->direction === 'ida' ? 'vuelta' : 'ida')
+            ->first();
+    }
+
     public function route(): HasOne
     {
         return $this->hasOne(Route::class, 'line_id');

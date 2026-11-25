@@ -79,11 +79,12 @@ class TestDataSeeder extends Seeder
     ];
 
     /** Líneas: nombre => [dirección, color, km, [paradas en orden]]. */
+    /** Cada línea tiene ida y vuelta (la vuelta es la ida invertida): nombre => [color, km de ida, paradas de la ida]. */
     private const LINES = [
-        'Línea 101' => ['ida', '#0ea5e9', 5.20, ['Terminal de Buses', 'Mercado Central', 'Plaza 10 Noviembre', 'Casa de la Moneda']],
-        'Línea 102' => ['vuelta', '#f97316', 4.60, ['Casa de la Moneda', 'Plaza 10 Noviembre', 'Mercado Central', 'Hosp. Bracamonte', 'Terminal de Buses']],
-        'Línea 103' => ['ida', '#22c55e', 6.10, ['Estación Ferroviaria', 'Plaza del Minero', 'Av. Villazón', 'Universidad UATF', 'Plaza 10 Noviembre']],
-        'Línea 104' => ['vuelta', '#a855f7', 7.30, ['Plaza 10 Noviembre', 'Universidad UATF', 'Av. Villazón', 'Hosp. Bracamonte', 'Mirador Cerro Rico']],
+        'Línea 101' => ['#0ea5e9', 5.20, ['Terminal de Buses', 'Mercado Central', 'Plaza 10 Noviembre', 'Casa de la Moneda']],
+        'Línea 102' => ['#f97316', 4.60, ['Casa de la Moneda', 'Plaza 10 Noviembre', 'Mercado Central', 'Hosp. Bracamonte', 'Terminal de Buses']],
+        'Línea 103' => ['#22c55e', 6.10, ['Estación Ferroviaria', 'Plaza del Minero', 'Av. Villazón', 'Universidad UATF', 'Plaza 10 Noviembre']],
+        'Línea 104' => ['#a855f7', 7.30, ['Plaza 10 Noviembre', 'Universidad UATF', 'Av. Villazón', 'Hosp. Bracamonte', 'Mirador Cerro Rico']],
     ];
 
     private const CHARGES = [
@@ -320,22 +321,33 @@ class TestDataSeeder extends Seeder
             $stops[$name] = Stop::firstOrCreate(['name' => $name], ['latitude' => $lat, 'longitude' => $lng]);
         }
 
-        foreach (self::LINES as $name => [$direction, $color, $km, $stopNames]) {
-            $line = Line::firstOrCreate(['name' => $name], ['direction' => $direction, 'color' => $color, 'active' => true]);
-            $route = Route::firstOrCreate(['line_id' => $line->id], ['distance_km' => $km, 'available' => true]);
-
-            $last = count($stopNames) - 1;
-            foreach ($stopNames as $order => $stopName) {
-                DB::table('route_stop')->updateOrInsert(
-                    ['route_id' => $route->id, 'stop_id' => $stops[$stopName]->id],
-                    [
-                        'stop_type' => $order === 0 ? 'origen' : ($order === $last ? 'destino' : 'intermedio'),
-                        'stop_order' => $order + 1,
-                        'on_sign' => $order === 0 || $order === $last,
-                        'created_at' => now(),
-                        'updated_at' => now(),
-                    ]
+        foreach (self::LINES as $name => [$color, $km, $stopNames]) {
+            foreach (['ida' => $stopNames, 'vuelta' => array_reverse($stopNames)] as $direction => $names) {
+                $line = Line::firstOrCreate(
+                    ['name' => $name, 'direction' => $direction],
+                    ['color' => $color, 'active' => true]
                 );
+
+                // Trazo provisional uniendo las paradas; la distancia de ejemplo se conserva.
+                $path = array_map(fn ($n) => ['lat' => (float) $stops[$n]->latitude, 'lng' => (float) $stops[$n]->longitude], $names);
+                $route = Route::firstOrCreate(['line_id' => $line->id], ['distance_km' => $km, 'available' => true]);
+                if (empty($route->path)) {
+                    $route->update(['path' => $path]);
+                }
+
+                $last = count($names) - 1;
+                foreach ($names as $order => $stopName) {
+                    DB::table('route_stop')->updateOrInsert(
+                        ['route_id' => $route->id, 'stop_id' => $stops[$stopName]->id],
+                        [
+                            'stop_type' => $order === 0 ? 'origen' : ($order === $last ? 'destino' : 'intermedio'),
+                            'stop_order' => $order + 1,
+                            'on_sign' => true,   // las líneas de ejemplo tienen 5 paradas o menos: todas van en el cartel
+                            'created_at' => now(),
+                            'updated_at' => now(),
+                        ]
+                    );
+                }
             }
         }
     }
