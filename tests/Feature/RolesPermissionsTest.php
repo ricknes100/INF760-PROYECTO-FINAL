@@ -79,8 +79,8 @@ test('acceso a listados según el rol', function (string $role, string $url, boo
 
     foreach ($matrix as $role => $flags) {
         foreach ($urls as $i => $url) {
-            // admin tiene todos los permisos, también los del portal del afiliado
-            $allowed = $role === 'admin' ? true : $flags[$i];
+            // el admin NO tiene los permisos del portal del afiliado (account.view, assignment.view)
+            $allowed = $flags[$i];
             yield "$role $url" => [$role, $url, $allowed];
         }
     }

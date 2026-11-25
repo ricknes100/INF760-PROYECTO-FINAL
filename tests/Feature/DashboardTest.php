@@ -65,23 +65,28 @@ function dbBlocks($test, User $user): array
 // ---------------------------------------------------------------------------
 
 describe('bloques por rol', function () {
-    it('el admin recibe los bloques de administración', function () {
+    it('el admin recibe los bloques de administración (sin informes ni datos de afiliado)', function () {
         dbData();
 
         [$props] = dbBlocks($this, rpUser('admin'));
 
         expect(array_keys($props['blocks']))->toEqualCanonicalizing([
-            'members', 'pending_charges', 'payments_today', 'month_collection', 'delinquency',
-            'assignments_today', 'minutes_recent', 'users', 'shortcuts',
+            'members', 'pending_charges', 'payments_today', 'assignments_today', 'minutes_recent', 'users',
         ])
             ->and($props['blocks']['members'])->toBe(['active' => 2, 'inactive' => 1, 'suspended' => 1])
             ->and($props['blocks']['pending_charges'])->toBe(['count' => 3, 'amount' => 110.0])
             ->and($props['blocks']['payments_today'])->toBe(['count' => 1, 'amount' => 30.0])
-            ->and($props['blocks']['month_collection'])->toBe(['amount' => 70.0, 'count' => 2])
-            ->and($props['blocks']['delinquency'])->toBe(['balance' => 110.0, 'charged' => 450.0, 'percent' => 24.4, 'members' => 2])
             ->and($props['blocks']['assignments_today'])->toBe(['count' => 2, 'date' => '2026-11-25'])
-            ->and($props['blocks']['users']['count'])->toBe(User::count())
             ->and(collect($props['blocks']['minutes_recent'])->pluck('title')->all())->toBe(['Acta dos', 'Acta uno']);
+
+        // Usuarios: activos por rol e inactivos (el admin no tiene reports.view: sin recaudación, morosidad ni informes).
+        expect($props['blocks']['users']['active'])->toBe(User::where('active', true)->count())
+            ->and($props['blocks']['users']['inactive'])->toBe(0)
+            ->and($props['blocks']['users']['by_role'])->toHaveKeys(['admin', 'manager', 'secretary', 'member'])
+            ->and($props['blocks']['users']['by_role']['member'])->toBe(User::role('member')->where('active', true)->count())
+            ->and($props['blocks']['users']['by_role']['admin'])->toBe(User::role('admin')->where('active', true)->count())
+            ->and($props['blocks'])->not->toHaveKeys(['month_collection', 'delinquency', 'shortcuts', 'account', 'my_line', 'my_receipts'])
+            ->and(json_encode($props['blocks']))->not->toContain('/reports');
     });
 
     it('el gerente recibe recaudación, morosidad, actas e informes (según sus permisos)', function () {

@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Support\AccountStatement;
 use App\Support\PaymentBalances;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -94,7 +95,22 @@ class DashboardController extends Controller
         }
 
         if ($user->can('users.view')) {
-            $blocks['users'] = ['count' => User::count()];
+            // Activos por rol (una consulta agrupada) e inactivos.
+            $byRole = DB::table('model_has_roles as mhr')
+                ->join('roles', 'roles.id', '=', 'mhr.role_id')
+                ->join('users', 'users.id', '=', 'mhr.model_id')
+                ->where('mhr.model_type', User::class)
+                ->where('users.active', true)
+                ->groupBy('roles.name')
+                ->selectRaw('roles.name as role, COUNT(*) as total')
+                ->pluck('total', 'role');
+
+            $blocks['users'] = [
+                'active' => User::where('active', true)->count(),
+                'inactive' => User::where('active', false)->count(),
+                'by_role' => collect(['admin', 'manager', 'secretary', 'member'])
+                    ->mapWithKeys(fn ($role) => [$role => (int) ($byRole[$role] ?? 0)])->all(),
+            ];
         }
 
         if ($user->can('reports.view')) {

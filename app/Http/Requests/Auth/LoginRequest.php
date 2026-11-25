@@ -5,6 +5,7 @@ namespace App\Http\Requests\Auth;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use App\Support\AccountMessages;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -48,6 +49,13 @@ class LoginRequest extends FormRequest
             throw ValidationException::withMessages([
                 'email' => trans('auth.failed'),
             ]);
+        }
+
+        // La contraseña es correcta, pero la cuenta fue desactivada por el administrador.
+        if (! Auth::user()->active) {
+            Auth::guard('web')->logout();
+
+            throw ValidationException::withMessages(['email' => AccountMessages::INACTIVE]);
         }
 
         RateLimiter::clear($this->throttleKey());

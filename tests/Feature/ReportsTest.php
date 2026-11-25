@@ -399,13 +399,21 @@ describe('permisos de los informes', function () {
         }
     })->with(['secretary', 'member']);
 
-    it('el gerente y el admin acceden a informes y exportaciones', function (string $role) use ($urls) {
+    it('el gerente accede a informes y exportaciones', function (string $role) use ($urls) {
         $user = rpUser($role);
 
         foreach ($urls as $url) {
             $this->actingAs($user)->get($url)->assertOk();
         }
-    })->with(['manager', 'admin']);
+    })->with(['manager']);
+
+    it('el admin NO tiene reports.view: recibe 403 en informes y exportaciones', function () use ($urls) {
+        $admin = rpUser('admin');
+
+        foreach ($urls as $url) {
+            $this->actingAs($admin)->get($url)->assertForbidden();
+        }
+    });
 
     it('un invitado es redirigido al login', function () use ($urls) {
         foreach ($urls as $url) {
@@ -417,5 +425,5 @@ describe('permisos de los informes', function () {
         $permissions = rpProps($this->actingAs(rpUser($role))->get('/dashboard'))['auth']['user']['permissions'];
 
         expect(in_array('reports.view', $permissions, true))->toBe($sees);
-    })->with([['manager', true], ['admin', true], ['secretary', false], ['member', false]]);
+    })->with([['manager', true], ['admin', false], ['secretary', false], ['member', false]]);
 });

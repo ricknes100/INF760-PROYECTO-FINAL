@@ -78,10 +78,14 @@ const roleLabels = {
                 </Link>
 
                 <!-- Usuarios (admin) -->
-                <div v-if="blocks.users" class="rounded-lg border border-gray-200 p-4">
-                    <p class="text-sm text-slate-500">Usuarios del sistema</p>
-                    <p class="text-3xl font-semibold">{{ blocks.users.count }}</p>
-                </div>
+                <Link v-if="blocks.users" :href="route('users.index')" class="rounded-lg border border-gray-200 p-4 hover:border-primary">
+                    <p class="text-sm text-slate-500">Usuarios activos</p>
+                    <p class="text-3xl font-semibold">{{ blocks.users.active }}</p>
+                    <p class="text-sm text-slate-500 mt-1">
+                        <template v-for="(total, role) in blocks.users.by_role" :key="role">{{ roleLabels[role] ?? role }}: {{ total }} · </template>
+                        Inactivos: {{ blocks.users.inactive }}
+                    </p>
+                </Link>
 
                 <!-- Actas recientes (gerente y admin) -->
                 <div v-if="blocks.minutes_recent" class="rounded-lg border border-gray-200 p-4 sm:col-span-2 xl:col-span-1">

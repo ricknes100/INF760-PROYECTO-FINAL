@@ -35,6 +35,17 @@ class RolePermissionSeeder extends Seeder
         'assignments.edit',
     ];
 
+    /**
+     * Permisos que el Administrador NO tiene: son del afiliado (su cuenta y su línea) y de la
+     * Directiva (informes). El admin recibe TODOS los demás, también los que se agreguen después.
+     */
+    public const ADMIN_EXCLUDED = ['account.view', 'assignment.view', 'reports.view'];
+
+    /**
+     * Idempotente: se ejecuta también en cada despliegue
+     * (`php artisan db:seed --class=RolePermissionSeeder --force`). Los usuarios de demostración
+     * solo se crean fuera de producción.
+     */
     public function run(): void
     {
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
@@ -53,9 +64,9 @@ class RolePermissionSeeder extends Seeder
 
         // --- ROLES (syncPermissions deja la matriz exacta y es idempotente) ---
 
-        // Administrador: todo, incluida la gestión de usuarios.
+        // Administrador: todo, incluida la gestión de usuarios, MENOS lo de ADMIN_EXCLUDED.
         Role::firstOrCreate(['name' => 'admin'])
-            ->syncPermissions(Permission::all());
+            ->syncPermissions(Permission::whereNotIn('name', self::ADMIN_EXCLUDED)->get());
 
         // Directiva/Gerente: ve todo, gestiona actas y ve informes.
         // NO edita cuotas ni afiliados.
@@ -81,6 +92,9 @@ class RolePermissionSeeder extends Seeder
             'account.view',
             'assignment.view',
         ]);
+
+        // Que los cambios de permisos se apliquen de inmediato (caché de Spatie).
+        app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
         // --- USUARIOS DE DEMOSTRACIÓN (nunca en producción) ---
         if (app()->isProduction()) {

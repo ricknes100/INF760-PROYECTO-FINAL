@@ -4,8 +4,8 @@ Laravel 13 + Inertia 2 + Vue 3 + Tailwind, Spatie Permission, Mapbox GL JS, Pest
 Proyecto académico UATF (INF760). Idioma de la interfaz y mensajes: español.
 
 ## Roles (4): admin, manager (Directiva/Gerente), secretary (Secretario), member (Afiliado)
-- admin: todo, incluida gestión de usuarios.
-- manager (Directiva): ve pagos, gestiona actas y ve informes (reports.view, con exportación a Excel). NO ve ni edita afiliados, líneas, cobros ni asignaciones (permisos reales en RolePermissionSeeder).
+- admin: todos los permisos EXCEPTO account.view, assignment.view y reports.view (RolePermissionSeeder::ADMIN_EXCLUDED): esos son del afiliado (su cuenta y su línea) y de la Directiva (informes). No ve informes ni el portal del afiliado; los permisos nuevos que se agreguen llegan solos al admin. Gestiona usuarios (users.*).
+- manager (Directiva): ve pagos, gestiona actas y es el ÚNICO rol (junto a quien tenga reports.view) con informes y exportación a Excel. NO ve ni edita afiliados, líneas, cobros ni asignaciones (permisos reales en RolePermissionSeeder).
 - secretary: afiliados y vehículos (crear/editar), cobros y pagos (registrar, recibos), líneas y paradas (solo ver).
 - member: solo ve su propio estado de cuenta y su línea asignada.
 - Actas (minutes): solo para la Directiva (gerente/manager) y admin. El secretario y el afiliado NO las ven, listan ni descargan. Los archivos van en el disco privado (nunca en /storage público) y se sirven solo por rutas con permiso minutes.*.
@@ -41,3 +41,8 @@ Rol=Spatie roles. El código manda; el diagrama se actualizará al final.
 - Importación desde Excel (.xlsx) con members.create (secretario y admin): todo o nada, se valida el archivo completo antes de escribir; un CI, placa, RUAT, licencia o correo existente es error (nunca se duplica ni sobrescribe). Plantilla descargable en Afiliados > Importar padrón; fixtures en tests/Fixtures (regenerar con `php tests/Fixtures/make-padron-fixtures.php`).
 - Las reglas de validación de afiliado, licencia y vehículo viven en App\Support\MemberRules (formulario e importación); los máximos coinciden con el tamaño de las columnas.
 - NO existen contraseñas fijas para afiliados: MemberAccounts::createUser crea una contraseña aleatoria que no se guarda ni se muestra; el afiliado la define con "Olvidé mi contraseña".
+
+## Usuarios y despliegue
+- Gestión de usuarios (users.*, solo admin): crear (roles admin, manager o secretary; "member" nace al registrar un afiliado), editar, restablecer contraseña, activar/desactivar y eliminar. La contraseña inicial (escrita o generada) es temporal: `must_change_password` obliga a cambiarla al ingresar (política: mínimo 10, letras y números, distinta de la temporal). Una contraseña generada se muestra UNA sola vez y nunca se guarda en claro ni en logs. Un usuario inactivo no inicia sesión y se desconecta en su siguiente solicitud (EnsureUserIsActive).
+- Protecciones: nadie se elimina, desactiva ni se quita su rol admin a sí mismo; nunca se desactiva, elimina ni degrada al ÚLTIMO administrador activo; no se elimina a un usuario con afiliado o actividad registrada (se desactiva).
+- Despliegue: el seeder de roles se ejecuta en CADA despliegue (idempotente; no crea usuarios demo en producción): `php artisan migrate --force && php artisan db:seed --class=RolePermissionSeeder --force && php artisan permission:cache-reset`. Así los cambios de permisos (p. ej. ADMIN_EXCLUDED) llegan a una base ya existente.

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Support\UserGuards;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,6 +22,7 @@ class ProfileController extends Controller
         return Inertia::render('Profile/Edit', [
             'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
             'status' => session('status'),
+            'mustChangePassword' => (bool) $request->user()->must_change_password,
         ]);
     }
 
@@ -50,6 +52,12 @@ class ProfileController extends Controller
         ]);
 
         $user = $request->user();
+
+        // Mismas protecciones que la gestión de usuarios: ni el último admin, ni un afiliado,
+        // ni quien tenga actividad registrada pueden eliminarse desde el perfil.
+        if ($blocker = UserGuards::deletionBlocker($user)) {
+            return back()->withErrors(['password' => $blocker]);
+        }
 
         Auth::logout();
 

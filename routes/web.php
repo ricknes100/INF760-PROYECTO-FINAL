@@ -6,6 +6,7 @@ use App\Http\Controllers\PaymentTransactionController;
 use App\Http\Controllers\ImportController;
 use App\Http\Controllers\MinuteController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\AccountStatementController;
@@ -135,7 +136,23 @@ Route::middleware(['auth', 'permission:minutes.delete'])->group(function () {
     Route::delete('/minutes/{minute}', [MinuteController::class, 'destroy'])->name('minutes.destroy');
 });
 
-// --- Informes (reports.view: gerente y admin) y exportación a Excel ---
+// --- Usuarios (solo admin: users.*) ---
+Route::middleware(['auth', 'permission:users.view'])->group(function () {
+    Route::get('/users', [UserController::class, 'index'])->name('users.index');
+});
+Route::middleware(['auth', 'permission:users.create'])->group(function () {
+    Route::post('/users', [UserController::class, 'store'])->name('users.store');
+});
+Route::middleware(['auth', 'permission:users.edit'])->group(function () {
+    Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
+    Route::post('/users/{user}/reset-password', [UserController::class, 'resetPassword'])->name('users.reset-password');
+    Route::patch('/users/{user}/toggle-active', [UserController::class, 'toggleActive'])->name('users.toggle-active');
+});
+Route::middleware(['auth', 'permission:users.delete'])->group(function () {
+    Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+});
+
+// --- Informes (reports.view: SOLO la Directiva/gerente; el admin no lo tiene) y exportación a Excel ---
 Route::middleware(['auth', 'permission:reports.view'])->group(function () {
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/reports/payments/export', [ReportController::class, 'exportPayments'])->name('reports.payments.export');
