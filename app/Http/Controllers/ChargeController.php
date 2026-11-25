@@ -98,6 +98,7 @@ class ChargeController extends Controller
     // Eager load para traer el miembro y los datos de la persona asociada
     $payments = $charge->payments()
         ->with(['member.person'])
+        ->withSum('transactions as paid_amount', 'amount')
         ->get();
 
     return response()->json($payments);

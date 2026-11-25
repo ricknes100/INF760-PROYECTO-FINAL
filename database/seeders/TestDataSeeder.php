@@ -7,6 +7,7 @@ use App\Models\License;
 use App\Models\Line;
 use App\Models\Member;
 use App\Models\Payment;
+use App\Models\PaymentTransaction;
 use App\Models\Person;
 use App\Models\Route;
 use App\Models\Stop;
@@ -241,6 +242,7 @@ class TestDataSeeder extends Seeder
     private function seedPayments(array $members, array $charges): void
     {
         $today = today();
+        $registeredBy = User::where('email', 'secretario@sindicato.com')->value('id');
 
         foreach ($members as $i => $member) {
             $plan = []; // [cobro, meses atrás, estado]
@@ -268,7 +270,7 @@ class TestDataSeeder extends Seeder
                 $date = $today->copy()->subMonthsNoOverflow($monthsAgo)->day(min(28, 3 + ($i * 5 + $n * 3) % 24));
                 $date = $date->min($today)->max($member->affiliation_date);
 
-                Payment::firstOrCreate([
+                $payment = Payment::firstOrCreate([
                     'member_id' => $member->id,
                     'charge_id' => $charge->id,
                     'observation' => sprintf('Prueba %s %s #%d', $member->person_id, $chargeName === 'Cuota mensual' ? 'cuota' : strtolower(explode(' ', $chargeName)[0]), $n + 1),
@@ -278,8 +280,33 @@ class TestDataSeeder extends Seeder
                     'date' => $date->toDateString(),
                     'status' => $status,
                 ]);
+
+                $this->seedTransaction($payment, $registeredBy);
             }
         }
+    }
+
+    /**
+     * Cada pago 'realizado' recibe un movimiento por el monto total (efectivo o transferencia
+     * con comprobante). Idempotente: solo si el pago aún no tiene movimientos.
+     */
+    private function seedTransaction(Payment $payment, ?int $registeredBy): void
+    {
+        if ($payment->status !== 'realizado' || $payment->transactions()->exists()) {
+            return;
+        }
+
+        $transfer = $payment->payment_method === 'transferencia';
+
+        PaymentTransaction::create([
+            'payment_id' => $payment->id,
+            'amount' => $payment->amount,
+            'method' => $payment->payment_method,
+            'reference' => $transfer ? sprintf('TR-%s-%d', $payment->member_id, $payment->id) : null,
+            'date' => $payment->date->toDateString(),
+            'observation' => 'Prueba',
+            'registered_by' => $registeredBy,
+        ]);
     }
 
     // ------------------------------------------------------ líneas, rutas, paradas

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AssignmentController;
 use App\Http\Controllers\ChargeController;
+use App\Http\Controllers\PaymentTransactionController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\MemberPhotoController;
 use App\Http\Controllers\LineController;
@@ -98,6 +99,10 @@ Route::middleware(['auth', 'permission:charges.edit'])->group(function () {
 });
 Route::middleware(['auth', 'permission:payments.view'])->group(function () {
     Route::get('/charges/{charge}/payments', [ChargeController::class, 'getPayments'])->name('charges.payments');
+    Route::get('/payments/{payment}/transactions', [PaymentTransactionController::class, 'index'])->name('payments.transactions.index');
+});
+Route::middleware(['auth', 'permission:payments.create'])->group(function () {
+    Route::post('/payments/{payment}/transactions', [PaymentTransactionController::class, 'store'])->name('payments.transactions.store');
 });
 
 // --- Paradas ---
