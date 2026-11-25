@@ -10,49 +10,7 @@ use App\Models\User;
 use App\Models\Vehicle;
 use App\Support\AssignmentGenerator;
 use Illuminate\Support\Carbon;
-
-function makeAssignLines(int $n): array
-{
-    return collect(range(1, $n))->map(fn ($i) => Line::create([
-        'name' => "L$i", 'direction' => 'ida', 'color' => '#000000', 'active' => true,
-    ]))->all();
-}
-
-function makeEligibleMember(string $status = 'activo', bool $vehicle = true): Member
-{
-    static $seq = 0;
-    $seq++;
-
-    $person = Person::create([
-        'ci' => (string) (1000000 + $seq), 'name' => "N$seq", 'first_surname' => 'A',
-        'second_surname' => 'B', 'phone' => '70000000',
-    ]);
-    $license = License::create(['license_number' => "LIC$seq", 'expiration_date' => '2030-01-01']);
-    $member = Member::create([
-        'person_id' => $person->ci,
-        'user_id' => User::factory()->create()->id,
-        'license_id' => $license->license_number,
-        'birth_date' => '1980-01-01',
-        'affiliation_date' => '2020-01-01',
-        'status' => $status,
-    ]);
-
-    if ($vehicle) {
-        Vehicle::create([
-            'member_id' => $member->id, 'plate' => "PL$seq", 'brand' => 'Toyota',
-            'model' => '2015', 'ruat' => "R$seq", 'available' => true,
-        ]);
-    }
-
-    return $member;
-}
-
-/** Línea aprobada asignada al afiliado en la fecha. */
-function assignedLineOn(Member $member, string $date): ?int
-{
-    return Assignment::where('member_id', $member->id)->where('date', $date)
-        ->where('status', 'aprobado')->value('line_id');
-}
+require_once __DIR__.'/../Helpers/assignments.php';
 
 beforeEach(function () {
     $this->generator = app(AssignmentGenerator::class);

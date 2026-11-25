@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { User, X } from '@boxicons/vue';
 import { TransitionRoot, TransitionChild, Dialog, DialogPanel, DialogTitle } from '@headlessui/vue';
+import PhotoField from '../PhotoField.vue';
 
 const props = defineProps({
     open: Boolean
@@ -35,6 +36,8 @@ const minExpirationDate = computed(() => {
 });
 
 const form = useForm({
+    // Foto (File | null): se envía como multipart; el servidor guarda solo la ruta
+    photo: null,
     // Person
     ci: '',
     name: '',
@@ -96,6 +99,13 @@ const submit = () => {
 
                             <div class="w-full h-full flex flex-col mt-2">
                                 <form autocomplete="off" @submit.prevent="submit">
+                                    <div class="mb-6">
+                                        <PhotoField
+                                            v-model="form.photo"
+                                            :person="{ name: form.name, first_surname: form.first_surname, ci: form.ci }"
+                                            :error="form.errors.photo" />
+                                    </div>
+
                                     <div class="flex max-sm:flex-col gap-8 mb-8">
                                         <div class="flex flex-1 flex-col gap-4">
                                             <h3 class="font-semibold text-slate-700 text-base">Datos personales</h3>

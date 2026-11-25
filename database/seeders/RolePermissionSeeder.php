@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Permission;
@@ -13,82 +12,100 @@ use Spatie\Permission\PermissionRegistrar;
 class RolePermissionSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
+     * Módulos que siguen el esquema view/create/edit/delete.
      */
+    private const CRUD_MODULES = [
+        'users', 'members', 'vehicles', 'lines', 'stops',
+        'charges', 'payments', 'minutes',
+    ];
+
+    /**
+     * Permisos fuera del esquema CRUD.
+     *  - reports.view:    informes (Directiva).
+     *  - account.view:    el afiliado ve su propio estado de cuenta.
+     *  - assignment.view: el afiliado ve su propia línea asignada.
+     *  - assignments.view: secretario/gerente ven la asignación del día y el historial.
+     *  - assignments.edit: solo el admin regenera la asignación de un día.
+     */
+    private const EXTRA_PERMISSIONS = [
+        'reports.view',
+        'account.view',
+        'assignment.view',
+        'assignments.view',
+        'assignments.edit',
+    ];
+
     public function run(): void
     {
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
         // --- PERMISOS ---
-        $permissions = [
-            'users.view',
-            'users.create',
-            'users.edit',
-            'users.delete',
-            'members.view',
-            'members.create',
-            'members.edit',
-            'members.delete',
-            'lines.view',
-            'lines.create',
-            'lines.edit',
-            'lines.delete',
-            'charges.view',
-            'charges.create',
-            'charges.edit',
-            'charges.delete',
-            'stops.view',
-            'stops.create',
-            'stops.edit',
-            'stops.delete',
-        ];
+        $permissions = collect(self::CRUD_MODULES)
+            ->flatMap(fn ($module) => array_map(
+                fn ($action) => "$module.$action",
+                ['view', 'create', 'edit', 'delete']
+            ))
+            ->merge(self::EXTRA_PERMISSIONS);
 
         foreach ($permissions as $permission) {
             Permission::firstOrCreate(['name' => $permission]);
         }
 
-        // --- ROLES ---
-        // Admin: acceso total
-        $admin = Role::firstOrCreate(['name' => 'admin']);
-        $admin->givePermissionTo(Permission::all());
+        // --- ROLES (syncPermissions deja la matriz exacta y es idempotente) ---
 
-        // Manager: ver, crear y editar (sin eliminar ni gestionar usuarios)
-        $manager = Role::firstOrCreate(['name' => 'manager']);
-        $manager->givePermissionTo([
-            'users.create'
-        ]);
+        // Administrador: todo, incluida la gestión de usuarios.
+        Role::firstOrCreate(['name' => 'admin'])
+            ->syncPermissions(Permission::all());
 
-        $member = Role::firstOrCreate(['name' => 'member']);
-        $member->givePermissionTo([
+        // Directiva/Gerente: ve todo, gestiona actas y ve informes.
+        // NO edita cuotas ni afiliados.
+        Role::firstOrCreate(['name' => 'manager'])->syncPermissions([
+            'members.view',
+            'vehicles.view',
             'lines.view',
-            'charges.view'
+            'stops.view',
+            'charges.view',
+            'payments.view',
+            'minutes.view', 'minutes.create', 'minutes.edit', 'minutes.delete',
+            'reports.view',
+            'assignments.view',
         ]);
 
-        $adminUser = User::firstOrCreate(
-            ['email' => 'admin@sindicato.com'],
-            [
-                'name'     => 'Administrador',
-                'password' => Hash::make('admin123'),
-            ]
-        );
-        $adminUser->assignRole('admin');
+        // Secretario: afiliados y vehículos (crear/editar), cobros y pagos
+        // (registrar, recibos), líneas y paradas (solo ver).
+        Role::firstOrCreate(['name' => 'secretary'])->syncPermissions([
+            'members.view', 'members.create', 'members.edit',
+            'vehicles.view', 'vehicles.create', 'vehicles.edit',
+            'charges.view', 'charges.create', 'charges.edit',
+            'payments.view', 'payments.create',
+            'lines.view',
+            'stops.view',
+            'assignments.view',
+        ]);
 
-        $managerUser = User::firstOrCreate(
-            ['email' => 'gerente@sindicato.com'],
-            [
-                'name'     => 'Gerente',
-                'password' => Hash::make('gerente123'),
-            ]
-        );
-        $managerUser->assignRole('manager');
+        // Afiliado: solo su estado de cuenta y su línea asignada.
+        Role::firstOrCreate(['name' => 'member'])->syncPermissions([
+            'account.view',
+            'assignment.view',
+        ]);
 
-        $memberUser = User::firstOrCreate(
-            ['email' => 'afiliado@sindicato.com'],
-            [
-                'name'     => 'Afiliado',
-                'password' => Hash::make('afiliado123'),
-            ]
-        );
-        $memberUser->assignRole('member');
+        // --- USUARIOS DE DEMOSTRACIÓN (nunca en producción) ---
+        if (app()->isProduction()) {
+            return;
+        }
+
+        $demoUsers = [
+            ['admin@sindicato.com',      'Administrador', 'admin123',      'admin'],
+            ['gerente@sindicato.com',    'Gerente',       'gerente123',    'manager'],
+            ['secretario@sindicato.com', 'Secretario',    'secretario123', 'secretary'],
+            ['afiliado@sindicato.com',   'Afiliado',      'afiliado123',   'member'],
+        ];
+
+        foreach ($demoUsers as [$email, $name, $password, $role]) {
+            User::firstOrCreate(
+                ['email' => $email],
+                ['name' => $name, 'password' => Hash::make($password)]
+            )->syncRoles($role);
+        }
     }
 }

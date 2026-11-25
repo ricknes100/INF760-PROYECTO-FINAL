@@ -1,18 +1,43 @@
 <script setup>
 import { ref } from 'vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import { Head } from '@inertiajs/vue3';
+import { Head, router } from '@inertiajs/vue3';
+import { useAuth } from '@/Composables/useAuth';
 import { Plus, Pencil, Group } from '@boxicons/vue';
 import DetailModal from './Modals/DetailModal.vue';
 import CreateModal from './Modals/CreateModal.vue';
 
 const props = defineProps({
-    lines: Object
+    lines: Object,
+    availableStops: Array
 });
+
+const { can } = useAuth();
 
 const selectedLine = ref(null);
 const isOpenCreateModal = ref(false);
 const isOpenDetailModal = ref(false);
+const isOpenEditModal = ref(false);
+
+const openEditModal = (line) => {
+    selectedLine.value = line;
+    isOpenDetailModal.value = false;
+    isOpenEditModal.value = true;
+}
+
+const deactivateLine = (line) => {
+    if (!confirm(`¿Desactivar la línea ${line.name}?`)) return;
+    router.delete(route('lines.destroy', line.id), {
+        preserveScroll: true,
+        onSuccess: () => closeAll(),
+    });
+}
+
+const routeLabel = (line) => {
+    const stops = line.route?.stops ?? [];
+    if (stops.length < 2) return 'Sin paradas';
+    return `${stops[0].name} - ${stops[stops.length - 1].name}`;
+}
 
 const openDetailModal = (line) => {
     selectedLine.value = line;
@@ -26,6 +51,7 @@ const openCreateModal = () => {
 const closeAll = () => {
     isOpenCreateModal.value = false;
     isOpenDetailModal.value = false;
+    isOpenEditModal.value = false;
     selectedLine.value = null;
 }
 
@@ -38,7 +64,11 @@ const closeAll = () => {
         <div className="flex-1 content">
             <div className="flex items-center justify-between px-8 py-6">
                 <h1 className="text-2xl text-slate-700">Líneas</h1>
-                <button class="btn btn-primary" @click="openCreateModal">
+                <button 
+                    class="btn btn-primary" 
+                    @click="openCreateModal"
+                    v-if="can('lines.create')"
+                >
                     <Plus />
                     Agregar línea
                 </button>
@@ -69,7 +99,7 @@ const closeAll = () => {
                         <div class="space-y-3 mb-6 text-sm text-slate-700 font-medium">
                             <div class="flex items-center justify-between my-2 pb-2 border-b border-gray-300">
                                 <span class="text-slate-600">RUTA</span>
-                                <span class="text-md">{{ line.route.stops[0].name }} - {{ line.route.stops[1].name }}</span>
+                                <span class="text-md">{{ routeLabel(line) }}</span>
                             </div>
                             <div class="flex items-center justify-between my-2 pb-2 border-b border-gray-300">
                                 <span class="text-slate-600">ASIGNADOS</span>
@@ -80,10 +110,12 @@ const closeAll = () => {
                         </div>
                         
                         <div class="flex gap-x-2">
-                            <button class="border border-slate-500 w-full py-2.5 rounded-lg font-medium" @click="openDetailModal(line)">
+                            <button 
+                                class="border border-slate-500 w-full py-2.5 rounded-lg font-medium" 
+                                @click="openDetailModal(line)">
                                 Detalles
                             </button>
-                            <button class="w-12 flex justify-center items-center border border-slate-500 rounded-lg font-medium">
+                            <button v-if="can('lines.edit')" @click="openEditModal(line)" class="w-12 flex justify-center items-center border border-slate-500 rounded-lg font-medium">
                                 <Pencil />
                             </button>
                         </div>
@@ -94,13 +126,23 @@ const closeAll = () => {
 
         <CreateModal 
             :open="isOpenCreateModal"
+            :available-stops="availableStops"
             @close="closeAll"
         />
 
-        <DetailModal 
+        <CreateModal
+            :open="isOpenEditModal"
+            :line="selectedLine"
+            :available-stops="availableStops"
+            @close="closeAll"
+        />
+
+        <DetailModal
             :open="isOpenDetailModal"
             :line="selectedLine"
             @close="isOpenDetailModal = false"
+            @edit="openEditModal"
+            @deactivate="deactivateLine"
         />
         
     </AuthenticatedLayout>

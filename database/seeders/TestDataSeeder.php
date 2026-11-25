@@ -1,0 +1,313 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Charge;
+use App\Models\License;
+use App\Models\Line;
+use App\Models\Member;
+use App\Models\Payment;
+use App\Models\Person;
+use App\Models\Route;
+use App\Models\Stop;
+use App\Models\User;
+use App\Models\Vehicle;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Spatie\Permission\Models\Role;
+
+/**
+ * Datos ficticios para DESARROLLO. Solo corre en entorno 'local'.
+ *
+ *   php artisan db:seed --class=TestDataSeeder
+ *
+ * - Independiente de DatabaseSeeder; requiere que RolePermissionSeeder ya se haya ejecutado.
+ * - Idempotente: cada registro tiene una clave fija (CI, placa, nombre, observación).
+ * - No modifica ni borra los usuarios existentes. No genera registros en line_member
+ *   (eso lo hace el comando assignments:generate).
+ *
+ * Los usuarios afiliados de prueba usan el correo afiliadoNN@sindicato.test y la
+ * contraseña definida en PASSWORD (solo para local).
+ */
+class TestDataSeeder extends Seeder
+{
+    private const PASSWORD = 'prueba123';
+
+    private const DEMO_MEMBER_EMAIL = 'afiliado@sindicato.com';
+
+    private const FIRST_NAMES = [
+        'Juan Carlos', 'Marcelino', 'Eulogio', 'Fidel', 'Gregorio', 'Hilarión', 'Justo', 'Reynaldo',
+        'Wilfredo', 'Ever', 'Freddy', 'Rolando', 'Nelson', 'Edgar', 'Hugo', 'Ramiro', 'Wálter',
+        'Víctor', 'Rubén', 'Óscar', 'Franz', 'Delfín', 'Basilio', 'Clemente', 'Teófilo',
+    ];
+
+    private const SURNAMES = [
+        'Mamani', 'Quispe', 'Condori', 'Choque', 'Flores', 'Gutiérrez', 'Colque', 'Copa', 'Huanca',
+        'Mendoza', 'Vargas', 'Rojas', 'Cruz', 'Apaza', 'Ticona', 'Llanos', 'Villca', 'Challapa',
+        'Cussi', 'Mita', 'Torrez', 'Ramos', 'Aruquipa', 'Callapa', 'Zárate', 'Layme', 'Poma', 'Salinas',
+    ];
+
+    /** Vehículos: [marca/tipo (brand), ...]. 'model' es el año (la columna es de 4 caracteres). */
+    private const VEHICLE_BRANDS = [
+        'Toyota Coaster', 'Toyota Hiace', 'Nissan Urvan', 'Mitsubishi Rosa', 'Hyundai County',
+        'Mercedes Sprinter', 'Foton View', 'Kia Besta', 'Toyota Hiace', 'Hyundai H1',
+    ];
+
+    private const PLATE_LETTERS = ['PTS', 'BKM', 'HRD', 'TGL', 'NCV', 'RSD', 'FWM', 'JLB', 'CZP', 'MXA'];
+
+    /** Estados por posición (0-based); el resto es 'activo'. */
+    private const INACTIVE = [3, 11, 17];
+
+    private const SUSPENDED = [8, 21];
+
+    /** Paradas aproximadas de Potosí. Nombre (máx. 20 caracteres) => [lat, lng]. */
+    private const STOPS = [
+        'Plaza 10 Noviembre' => [-19.5836, -65.7531],
+        'Casa de la Moneda' => [-19.5829, -65.7517],
+        'Mercado Central' => [-19.5864, -65.7545],
+        'Terminal de Buses' => [-19.5703, -65.7576],
+        'Estación Ferroviaria' => [-19.5792, -65.7452],
+        'Hosp. Bracamonte' => [-19.5887, -65.7551],
+        'Universidad UATF' => [-19.5857, -65.7488],
+        'Plaza del Minero' => [-19.5822, -65.7425],
+        'Av. Villazón' => [-19.5902, -65.7493],
+        'Mirador Cerro Rico' => [-19.5968, -65.7482],
+    ];
+
+    /** Líneas: nombre => [dirección, color, km, [paradas en orden]]. */
+    private const LINES = [
+        'Línea 101' => ['ida', '#0ea5e9', 5.20, ['Terminal de Buses', 'Mercado Central', 'Plaza 10 Noviembre', 'Casa de la Moneda']],
+        'Línea 102' => ['vuelta', '#f97316', 4.60, ['Casa de la Moneda', 'Plaza 10 Noviembre', 'Mercado Central', 'Hosp. Bracamonte', 'Terminal de Buses']],
+        'Línea 103' => ['ida', '#22c55e', 6.10, ['Estación Ferroviaria', 'Plaza del Minero', 'Av. Villazón', 'Universidad UATF', 'Plaza 10 Noviembre']],
+        'Línea 104' => ['vuelta', '#a855f7', 7.30, ['Plaza 10 Noviembre', 'Universidad UATF', 'Av. Villazón', 'Hosp. Bracamonte', 'Mirador Cerro Rico']],
+    ];
+
+    private const CHARGES = [
+        'Cuota mensual' => [60, 'Cuota mensual de afiliación'],
+        'Cuota extraordinaria' => [100, 'Cuota extraordinaria aprobada en asamblea'],
+        'Carnet de afiliado' => [30, 'Emisión del carnet de afiliado'],
+        'Multa por inasistencia' => [50, 'Multa por inasistencia a asamblea'],
+    ];
+
+    public function run(): void
+    {
+        if (! app()->environment('local')) {
+            $this->command->error('TestDataSeeder solo puede ejecutarse en el entorno "local" (actual: '.app()->environment().').');
+
+            return;
+        }
+
+        if (! Role::where('name', 'member')->exists()) {
+            $this->command->error('Falta el rol "member". Ejecuta primero: php artisan db:seed --class=RolePermissionSeeder');
+
+            return;
+        }
+
+        DB::transaction(function () {
+            $charges = $this->seedCharges();
+            $members = $this->seedMembers();
+            $this->seedVehicles($members);
+            $this->seedPayments($members, $charges);
+            $this->seedLinesRoutesStops();
+        });
+
+        $this->command->info('Datos de prueba listos. Afiliados: afiliadoNN@sindicato.test / '.self::PASSWORD
+            .' (y '.self::DEMO_MEMBER_EMAIL.' con su contraseña habitual).');
+    }
+
+    // ------------------------------------------------------------------ cobros
+
+    /** @return array<string, Charge> */
+    private function seedCharges(): array
+    {
+        $charges = [];
+        foreach (self::CHARGES as $name => [$amount, $description]) {
+            $charges[$name] = Charge::firstOrCreate(['name' => $name], ['description' => $description, 'amount' => $amount]);
+        }
+
+        return $charges;
+    }
+
+    // ---------------------------------------------------------------- afiliados
+
+    /** @return array<int, Member> */
+    private function seedMembers(): array
+    {
+        $today = today();
+        $demoUser = User::where('email', self::DEMO_MEMBER_EMAIL)->first();
+        $total = count(self::FIRST_NAMES);
+        $members = [];
+
+        for ($i = 0; $i < $total; $i++) {
+            $ci = (string) (4100000 + $i * 7919);        // 7 dígitos, inventados
+            $firstSurname = self::SURNAMES[$i % count(self::SURNAMES)];
+            $secondSurname = self::SURNAMES[($i * 7 + 3) % count(self::SURNAMES)];
+            if ($secondSurname === $firstSurname) {
+                $secondSurname = self::SURNAMES[($i * 7 + 4) % count(self::SURNAMES)];
+            }
+
+            $person = Person::firstOrCreate(['ci' => $ci], [
+                'name' => self::FIRST_NAMES[$i],
+                'first_surname' => $firstSurname,
+                'second_surname' => $secondSurname,
+                'phone' => '7'.str_pad((string) (1000000 + $i * 36211 % 9000000), 7, '0', STR_PAD_LEFT),
+            ]);
+
+            // Licencia: vencida, por vencer (próximas semanas) o vigente.
+            $expiration = match ($i % 5) {
+                1 => $today->copy()->subDays(15 + $i * 7),
+                3 => $today->copy()->addDays(10 + $i),
+                default => $today->copy()->addMonths(8 + $i * 2),
+            };
+            $license = License::firstOrCreate(['license_number' => 'L'.$ci], ['expiration_date' => $expiration->toDateString()]);
+
+            // Edad entre 20 y 65 años; afiliación entre 2018 y 2026, nunca antes de los 18 años.
+            $age = 20 + ($i * 7) % 46;
+            $birth = $today->copy()->subYears($age)->subDays(($i * 13) % 300);
+            $affiliation = Carbon::create(2018, 3, 1)->addDays(($i * 127 + $i * $i * 13) % 3100);
+            $affiliation = $affiliation->max($birth->copy()->addYears(18))->min(Carbon::create(2026, 10, 31));
+
+            $status = in_array($i, self::INACTIVE, true) ? 'inactivo'
+                : (in_array($i, self::SUSPENDED, true) ? 'suspendido' : 'activo');
+
+            // Si ya existe el afiliado se conserva su usuario; si no, se crea (o se enlaza el demo en la posición 0).
+            $member = Member::where('person_id', $person->ci)->first();
+            if (! $member) {
+                $user = ($i === 0 && $demoUser && ! $demoUser->member)
+                    ? $demoUser
+                    : $this->memberUser($i, $person);
+
+                $member = Member::create([
+                    'person_id' => $person->ci,
+                    'user_id' => $user->id,
+                    'license_id' => $license->license_number,
+                    'birth_date' => $birth->toDateString(),
+                    'affiliation_date' => $affiliation->toDateString(),
+                    'status' => $status,
+                ]);
+            }
+
+            $members[$i] = $member;
+        }
+
+        return $members;
+    }
+
+    private function memberUser(int $i, Person $person): User
+    {
+        $user = User::firstOrCreate(
+            ['email' => sprintf('afiliado%02d@sindicato.test', $i + 1)],
+            ['name' => trim("{$person->name} {$person->first_surname}"), 'password' => Hash::make(self::PASSWORD)]
+        );
+        $user->assignRole('member');
+
+        return $user;
+    }
+
+    // --------------------------------------------------------------- vehículos
+
+    /** @param array<int, Member> $members */
+    private function seedVehicles(array $members): void
+    {
+        foreach ($members as $i => $member) {
+            $count = ($i % 3 === 0) ? 2 : 1;   // 1 o 2 vehículos por afiliado
+
+            for ($v = 0; $v < $count; $v++) {
+                $n = $i * 2 + $v;
+                $plate = sprintf('%04d%s', 1100 + $n * 373 % 8800, self::PLATE_LETTERS[$n % count(self::PLATE_LETTERS)]);
+
+                Vehicle::firstOrCreate(['plate' => $plate], [
+                    'member_id' => $member->id,
+                    'brand' => self::VEHICLE_BRANDS[$n % count(self::VEHICLE_BRANDS)],
+                    'model' => (string) (2008 + ($n * 3) % 17),
+                    'ruat' => sprintf('RUAT%06d', 310000 + $n * 1741),
+                    'available' => ! in_array($n, [7, 14, 25], true),   // alguno inactivo
+                ]);
+            }
+        }
+    }
+
+    // -------------------------------------------------------------------- pagos
+
+    /**
+     * Tres perfiles: al día (i%3==0), con pendientes (i%3==1) y con varios pagos
+     * de la misma cuota (i%3==2). Clave de idempotencia: afiliado + cobro + observación.
+     *
+     * @param array<int, Member> $members
+     * @param array<string, Charge> $charges
+     */
+    private function seedPayments(array $members, array $charges): void
+    {
+        $today = today();
+
+        foreach ($members as $i => $member) {
+            $plan = []; // [cobro, meses atrás, estado]
+
+            match ($i % 3) {
+                0 => array_push($plan, ['Cuota mensual', 1, 'realizado'], ['Cuota mensual', 0, 'realizado']),
+                1 => array_push($plan, ['Cuota mensual', 1, 'realizado'], ['Cuota mensual', 0, 'pendiente']),
+                2 => array_push($plan, ['Cuota mensual', 2, 'realizado'], ['Cuota mensual', 1, $i % 2 ? 'pendiente' : 'realizado']),
+            };
+            if ($i % 3 === 2 && in_array($i, [2, 5, 8, 11, 14], true)) {
+                $plan[] = ['Cuota mensual', 0, 'pendiente'];   // varios pagos del mismo cobro
+            }
+            if ($i % 3 === 1 && $i % 2 === 0) {
+                $plan[] = ['Cuota extraordinaria', 3, $i % 4 === 0 ? 'realizado' : 'pendiente'];
+            }
+            if (in_array($i, [0, 6, 12], true)) {
+                $plan[] = ['Carnet de afiliado', 5, 'realizado'];
+            }
+            if (in_array($i, [5, 14], true)) {
+                $plan[] = ['Multa por inasistencia', 2, 'pendiente'];
+            }
+
+            foreach ($plan as $n => [$chargeName, $monthsAgo, $status]) {
+                $charge = $charges[$chargeName];
+                $date = $today->copy()->subMonthsNoOverflow($monthsAgo)->day(min(28, 3 + ($i * 5 + $n * 3) % 24));
+                $date = $date->min($today)->max($member->affiliation_date);
+
+                Payment::firstOrCreate([
+                    'member_id' => $member->id,
+                    'charge_id' => $charge->id,
+                    'observation' => sprintf('Prueba %s %s #%d', $member->person_id, $chargeName === 'Cuota mensual' ? 'cuota' : strtolower(explode(' ', $chargeName)[0]), $n + 1),
+                ], [
+                    'amount' => $charge->amount,
+                    'payment_method' => ($i + $n) % 3 === 0 ? 'transferencia' : 'efectivo',
+                    'date' => $date->toDateString(),
+                    'status' => $status,
+                ]);
+            }
+        }
+    }
+
+    // ------------------------------------------------------ líneas, rutas, paradas
+
+    private function seedLinesRoutesStops(): void
+    {
+        $stops = [];
+        foreach (self::STOPS as $name => [$lat, $lng]) {
+            $stops[$name] = Stop::firstOrCreate(['name' => $name], ['latitude' => $lat, 'longitude' => $lng]);
+        }
+
+        foreach (self::LINES as $name => [$direction, $color, $km, $stopNames]) {
+            $line = Line::firstOrCreate(['name' => $name], ['direction' => $direction, 'color' => $color, 'active' => true]);
+            $route = Route::firstOrCreate(['line_id' => $line->id], ['distance_km' => $km, 'available' => true]);
+
+            $last = count($stopNames) - 1;
+            foreach ($stopNames as $order => $stopName) {
+                DB::table('route_stop')->updateOrInsert(
+                    ['route_id' => $route->id, 'stop_id' => $stops[$stopName]->id],
+                    [
+                        'stop_type' => $order === 0 ? 'origen' : ($order === $last ? 'destino' : 'intermedio'),
+                        'stop_order' => $order + 1,
+                        'on_sign' => $order === 0 || $order === $last,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]
+                );
+            }
+        }
+    }
+}

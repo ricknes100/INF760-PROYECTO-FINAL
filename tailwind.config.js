@@ -21,6 +21,7 @@ export default {
             dark: '#2A3447',
             success: '#49A078',
             danger: '#f43F5E',
+            warning: '#eab308',
             gray: colors.gray,
             slate: colors.slate
         },

@@ -86,17 +86,20 @@ class ChargeController extends Controller
                     ->update(['amount' => $validated['amount']]);
             }
 
-            return redirect()
-                    ->route('charges.index')
-                    ->with('success', 'Cobro actualizado correctamente.');
         });
+
+        return redirect()
+            ->route('charges.index')
+            ->with('success', 'Cobro actualizado correctamente.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
-    }
+    public function getPayments(Charge $charge)
+{
+    // Eager load para traer el miembro y los datos de la persona asociada
+    $payments = $charge->payments()
+        ->with(['member.person'])
+        ->get();
+
+    return response()->json($payments);
+}
 }

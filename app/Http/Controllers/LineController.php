@@ -2,75 +2,109 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreLineRequest;
+use App\Http\Requests\UpdateLineRequest;
 use App\Models\Line;
-use Illuminate\Http\Request;
-use Illuminate\Routing\Controllers\HasMiddleware;
-use Illuminate\Routing\Controllers\Middleware;
+use App\Models\Stop;
+use App\Support\Geo;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
-class LineController extends Controller implements HasMiddleware
+class LineController extends Controller
 {
-    public static function middleware(): array
-    {
-        return [
-            new Middleware('permission:lines.view', only: ['index']),
-            new Middleware('permission:lines.create', only: ['store']),
-            new Middleware('permission:lines.edit', only: ['update']),
-            new Middleware('permission:lines.delete', only: ['destroy']),
-        ];
-    }
-
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        $lines = Line::with(['route.stops' => function($query) {
-                        $query->whereIn('route_stop.stop_type', ['origen', 'destino']);
-                    }])
-                    ->orderBy('name')
-                    ->paginate(16);
+        // Todas las paradas de la ruta, en orden (origen/destino salen en el listado).
+        $lines = Line::with(['route.stops' => fn ($q) => $q->orderBy('route_stop.stop_order')])
+            ->orderBy('name')
+            ->paginate(16);
 
-        return Inertia::render('Lines/Index', compact('lines'));
+        $availableStops = Stop::select('id', 'name', 'latitude', 'longitude')->get();
+
+        return Inertia::render('Lines/Index', compact('lines', 'availableStops'));
+    }
+
+    public function store(StoreLineRequest $request)
+    {
+        $data = $request->validated();
+
+        DB::transaction(function () use ($data) {
+            $line = Line::create([
+                'name'      => $data['name'],
+                'direction' => $data['direction'],
+                'color'     => $data['color'] ?? '000',
+                'active'    => $data['active'] ?? true,
+            ]);
+
+            $route = $line->route()->create([
+                'distance_km' => Geo::distanceKm($data['route']),
+                'available'   => true,
+            ]);
+
+            $route->stops()->sync($this->pivotData($data['selectedStops']));
+        });
+
+        return redirect()
+            ->route('lines.index')
+            ->with('success', 'Línea creada correctamente.');
+    }
+
+    public function update(UpdateLineRequest $request, Line $line)
+    {
+        $data = $request->validated();
+
+        DB::transaction(function () use ($data, $line) {
+            $line->update(collect($data)->only(['name', 'direction', 'color', 'active'])->all());
+
+            $route = $line->route ?? $line->route()->create(['distance_km' => 0, 'available' => true]);
+
+            if (isset($data['route'])) {
+                $route->update(['distance_km' => Geo::distanceKm($data['route'])]);
+            }
+
+            if (isset($data['selectedStops'])) {
+                $route->stops()->sync($this->pivotData($data['selectedStops']));
+            }
+        });
+
+        return redirect()
+            ->route('lines.index')
+            ->with('success', 'Línea actualizada correctamente.');
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Desactiva la línea (no se borra: conserva historial de asignaciones).
      */
-    public function store(Request $request)
+    public function destroy(Line $line)
     {
-        //
+        $line->update(['active' => false]);
+
+        return redirect()
+            ->route('lines.index')
+            ->with('success', 'Línea desactivada correctamente.');
     }
 
     /**
-     * Display the specified resource.
+     * Datos del pivote route_stop: el orden es el del arreglo recibido;
+     * la primera es origen, la última destino; inBanner marca las del cartel.
      */
-    public function show(string $id)
+    private function pivotData(array $stops): array
     {
-        //
-    }
+        $last = count($stops) - 1;
+        $pivot = [];
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
+        foreach (array_values($stops) as $i => $stop) {
+            $pivot[$stop['id']] = [
+                'stop_type'  => match (true) {
+                    $i === 0     => 'origen',
+                    $i === $last => 'destino',
+                    default      => 'intermedio',
+                },
+                'stop_order' => $i + 1,
+                'on_sign'    => (bool) ($stop['inBanner'] ?? false),
+            ];
+        }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        return $pivot;
     }
 }

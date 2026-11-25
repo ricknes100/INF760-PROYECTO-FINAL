@@ -3,16 +3,29 @@ import ApplicationLogo from '@/Components/ApplicationLogo.vue';
 import DropdownLink from '@/Components/DropdownLink.vue';
 import NavLink from '@/Components/NavLink.vue';
 import { Link } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import { useAuth } from '@/Composables/useAuth';
 import { Popover, PopoverButton, PopoverPanel } from '@headlessui/vue';
 import { Dashboard, Community, SchoolBus, Wallet, Location, ChevronDown } from '@boxicons/vue';
 
+const { can } = useAuth();
+
 const navLinks = [
-    { label: 'Principal', routeName: 'dashboard',    activePattern: 'dashboard',   icon: Dashboard  },
-    { label: 'Afiliados', routeName: 'members.index', activePattern: 'members.*',  icon: Community  },
-    { label: 'Líneas',    routeName: 'lines.index',   activePattern: 'lines.*',    icon: SchoolBus  },
-    { label: 'Paradas',   routeName: 'stops.index',   activePattern: 'stops.*',    icon: Location   },
-    { label: 'Cobros',    routeName: 'charges.index',  activePattern: 'charges.*', icon: Wallet     },
+    { label: 'Principal', routeName: 'dashboard',    activePattern: 'dashboard',   icon: Dashboard },
+    { label: 'Afiliados', routeName: 'members.index', activePattern: 'members.*',  icon: Community,  permission: 'members.view' },
+    { label: 'Líneas',    routeName: 'lines.index',   activePattern: 'lines.*',    icon: SchoolBus, permission: 'lines.view' },
+    { label: 'Asignaciones', routeName: 'assignments.index', activePattern: 'assignments.*', icon: SchoolBus, permission: 'assignments.view' },
+    { label: 'Paradas',   routeName: 'stops.index',   activePattern: 'stops.*',    icon: Location, permission: 'stops.view' },
+    { label: 'Cobros',    routeName: 'charges.index',  activePattern: 'charges.*', icon: Wallet, permission: 'charges.view' },
+    { label: 'Mi estado de cuenta', routeName: 'portal.account', activePattern: 'portal.account', icon: Wallet,    permission: 'account.view' },
+    { label: 'Mi línea de hoy',            routeName: 'portal.line',    activePattern: 'portal.line',    icon: SchoolBus, permission: 'assignment.view' },
 ];
+
+const visibleLinks = computed(() => {
+    return navLinks.filter(link => {
+        return !link.permission || can(link.permission);
+    });
+});
 
 </script>
 
@@ -28,7 +41,7 @@ const navLinks = [
                         Logo
                     </div>
                     <NavLink 
-                        v-for="link in navLinks"
+                        v-for="link in visibleLinks"
                         :key="link.routeName"
                         :href="route(link.routeName)" 
                         :active="route().current(link.activePattern)">

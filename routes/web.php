@@ -1,8 +1,12 @@
 <?php
 
+use App\Http\Controllers\AssignmentController;
 use App\Http\Controllers\ChargeController;
+use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\MemberPhotoController;
 use App\Http\Controllers\LineController;
 use App\Http\Controllers\MemberController;
+use App\Http\Controllers\MemberPortalController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StopController;
 use Illuminate\Foundation\Application;
@@ -12,7 +16,6 @@ use Inertia\Inertia;
 Route::get('/', function () {
     return Inertia::render('Welcome', [
         'canLogin' => Route::has('login'),
-        'canRegister' => Route::has('register'),
         'laravelVersion' => Application::VERSION,
         'phpVersion' => PHP_VERSION,
     ]);
@@ -25,36 +28,87 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-Route::middleware(['auth', 'permission:members.create'])->group(function () {
-    Route::post('/members', [MemberController::class, 'store'])->name('members.store');
-    Route::post('/members/{member}/vehicles', [MemberController::class, 'addVehicle'])->name('members.vehicles.store');
+// Cada ruta se protege con el permiso de su acción (view/create/edit/delete).
+
+// --- Afiliado: solo sus propios datos ---
+Route::middleware(['auth', 'permission:account.view'])->get('/my-account', [MemberPortalController::class, 'account'])->name('portal.account');
+Route::middleware(['auth', 'permission:assignment.view'])->get('/my-line', [MemberPortalController::class, 'line'])->name('portal.line');
+
+// --- Archivos del afiliado (foto y documentos) ---
+// Solo con sesión; Member::filesViewableBy decide: members.view o ser el dueño del registro.
+Route::middleware('auth')->group(function () {
+    Route::get('/members/{member}/photo', [MemberPhotoController::class, 'show'])->name('members.photo');
+    Route::get('/documents/{document}', [DocumentController::class, 'show'])->name('documents.show');
+    Route::get('/documents/{document}/download', [DocumentController::class, 'download'])->name('documents.download');
 });
 
+// --- Afiliados y vehículos ---
 Route::middleware(['auth', 'permission:members.view'])->group(function () {
     Route::get('/members', [MemberController::class, 'index'])->name('members.index');
-    Route::get('/members/{member}', [MemberController::class, 'show'])->name('members.show');
 });
-
+Route::middleware(['auth', 'permission:members.create'])->group(function () {
+    Route::post('/members', [MemberController::class, 'store'])->name('members.store');
+});
 Route::middleware(['auth', 'permission:members.edit'])->group(function () {
     Route::put('/members/{member}', [MemberController::class, 'update'])->name('members.update');
+    Route::patch('/members/{member}/deactivate', [MemberController::class, 'deactivate'])->name('members.deactivate');
+    Route::patch('/members/{member}/activate', [MemberController::class, 'activate'])->name('members.activate');
+    // Documentos del afiliado: subir y eliminar
+    Route::post('/members/{member}/documents', [DocumentController::class, 'store'])->name('documents.store');
+    Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
 });
-
 Route::middleware(['auth', 'permission:members.delete'])->group(function () {
     Route::delete('/members/{member}', [MemberController::class, 'destroy'])->name('members.destroy');
 });
+Route::middleware(['auth', 'permission:vehicles.create'])->group(function () {
+    Route::post('/members/{member}/vehicles', [MemberController::class, 'addVehicle'])->name('members.vehicles.store');
+});
 
+// --- Líneas ---
 Route::middleware(['auth', 'permission:lines.view'])->group(function () {
     Route::get('/lines', [LineController::class, 'index'])->name('lines.index');
 });
-
-Route::middleware(['auth', 'permission:charges.view'])->group(function () {
-    Route::get('/charges', [ChargeController::class, 'index'])->name('charges.index');
-    Route::post('/charges', [ChargeController::class, 'store'])->name('charges.store');
-    Route::put('/charges/{charge}', [ChargeController::class, 'update'])->name('charges.update');
+Route::middleware(['auth', 'permission:lines.create'])->group(function () {
+    Route::post('/lines', [LineController::class, 'store'])->name('lines.store');
+});
+Route::middleware(['auth', 'permission:lines.edit'])->group(function () {
+    Route::put('/lines/{line}', [LineController::class, 'update'])->name('lines.update');
+});
+Route::middleware(['auth', 'permission:lines.delete'])->group(function () {
+    Route::delete('/lines/{line}', [LineController::class, 'destroy'])->name('lines.destroy');
 });
 
+// --- Asignación cíclica de líneas ---
+Route::middleware(['auth', 'permission:assignments.view'])->group(function () {
+    Route::get('/assignments', [AssignmentController::class, 'index'])->name('assignments.index');
+});
+Route::middleware(['auth', 'permission:assignments.edit'])->group(function () {
+    Route::post('/assignments/regenerate', [AssignmentController::class, 'regenerate'])->name('assignments.regenerate');
+});
+
+// --- Cobros y pagos ---
+Route::middleware(['auth', 'permission:charges.view'])->group(function () {
+    Route::get('/charges', [ChargeController::class, 'index'])->name('charges.index');
+});
+Route::middleware(['auth', 'permission:charges.create'])->group(function () {
+    Route::post('/charges', [ChargeController::class, 'store'])->name('charges.store');
+});
+Route::middleware(['auth', 'permission:charges.edit'])->group(function () {
+    Route::put('/charges/{charge}', [ChargeController::class, 'update'])->name('charges.update');
+});
+Route::middleware(['auth', 'permission:payments.view'])->group(function () {
+    Route::get('/charges/{charge}/payments', [ChargeController::class, 'getPayments'])->name('charges.payments');
+});
+
+// --- Paradas ---
 Route::middleware(['auth', 'permission:stops.view'])->group(function () {
-    Route::resource('stops', StopController::class)->only(['index', 'store', 'update']);
+    Route::get('/stops', [StopController::class, 'index'])->name('stops.index');
+});
+Route::middleware(['auth', 'permission:stops.create'])->group(function () {
+    Route::post('/stops', [StopController::class, 'store'])->name('stops.store');
+});
+Route::middleware(['auth', 'permission:stops.edit'])->group(function () {
+    Route::put('/stops/{stop}', [StopController::class, 'update'])->name('stops.update');
 });
 
 require __DIR__.'/auth.php';

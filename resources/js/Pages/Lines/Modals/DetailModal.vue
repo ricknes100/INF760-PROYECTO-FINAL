@@ -12,17 +12,20 @@ import {
     TabPanel
 } from '@headlessui/vue';
 import { X, Bus, Location, Directions, Path } from '@boxicons/vue';
+import { useAuth } from '@/Composables/useAuth';
+
+const { can } = useAuth();
 
 defineProps({
     open: Boolean,
     line: Object
 });
 
-defineEmits(['close']);
+defineEmits(['close', 'edit', 'deactivate']);
 </script>
 
 <template>
-    <TransitionRoot appear :show="open" as="template">
+    <TransitionRoot appear :show="open && !!line" as="template">
         <Dialog as="div" @close="$emit('close')" class="relative z-10">
             <TransitionChild as="template" enter="duration-300 ease-out" enter-from="opacity-0" enter-to="opacity-100"
                 leave="duration-200 ease-in" leave-from="opacity-100" leave-to="opacity-0">
@@ -74,11 +77,11 @@ defineEmits(['close']);
                                                 <div class="text-slate-700 flex flex-col space-y-2">
                                                     <div class="flex space-x-2">
                                                         <Location />
-                                                        <span>24 Paradas</span>
+                                                        <span>{{ line.route?.stops?.length ?? 0 }} Paradas</span>
                                                     </div>
                                                     <div class="flex space-x-2">
                                                         <Path />
-                                                        <span>1.5 Km</span>
+                                                        <span>{{ Number(line.route?.distance_km ?? 0).toFixed(2) }} Km</span>
                                                     </div>
                                                     <div class="flex space-x-2">
                                                         <Directions />
@@ -86,8 +89,23 @@ defineEmits(['close']);
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="bg-slate-100">
-                                                Mapa
+                                            <div class="flex-1 pl-8">
+                                                <p class="text-sm font-semibold text-slate-600 mb-2">Paradas en orden</p>
+                                                <ol class="text-sm text-slate-700 space-y-1">
+                                                    <li v-for="stop in line.route?.stops ?? []" :key="stop.id" class="flex items-center gap-2">
+                                                        <span class="w-5 h-5 bg-slate-200 text-xs font-bold rounded-full flex items-center justify-center">{{ stop.pivot.stop_order }}</span>
+                                                        <span>{{ stop.name }}</span>
+                                                        <span v-if="stop.pivot.on_sign" class="badge badge-success">Cartel</span>
+                                                    </li>
+                                                </ol>
+                                                <div class="flex gap-2 mt-6">
+                                                    <button v-if="can('lines.edit')" type="button"
+                                                        class="px-4 py-2 rounded-md border border-slate-500"
+                                                        @click="$emit('edit', line)">Editar</button>
+                                                    <button v-if="can('lines.delete') && line.active" type="button"
+                                                        class="px-4 py-2 rounded-md border border-red-500 text-red-600"
+                                                        @click="$emit('deactivate', line)">Desactivar</button>
+                                                </div>
                                             </div>
                                         </TabPanel>
                                         <TabPanel>Asignación de líneas</TabPanel>

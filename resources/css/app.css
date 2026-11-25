@@ -129,6 +129,10 @@
         @apply bg-danger/25 text-danger;
     }
 
+    .badge-warning{
+        @apply bg-warning/25 text-warning;
+    }
+
     .badge-info{
         @apply bg-primary/25 text-primary;
     }

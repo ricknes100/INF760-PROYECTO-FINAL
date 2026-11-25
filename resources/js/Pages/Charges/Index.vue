@@ -2,11 +2,12 @@
 import { ref } from 'vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head } from '@inertiajs/vue3';
-import { Pencil, X, XCircle, Plus } from '@boxicons/vue';
+import { Pencil, X, XCircle, Plus, User } from '@boxicons/vue';
 import { useAuth } from '@/Composables/useAuth';
 import { useFormat } from '@/Composables/useFormat';
 import CreateModal from './Modals/CreateModal.vue';
 import EditModal from './Modals/EditModal.vue';
+import MemberPaymentModal from './Modals/MemberPaymentModal.vue';
 
 const props = defineProps({
     charges: Object
@@ -16,7 +17,10 @@ const { can } = useAuth();
 const { formatDate } = useFormat();
 
 const showCreate    = ref(false)
-const editingCharge = ref(null)
+const showPayments    = ref(false)
+
+const editingCharge = ref(null);
+const selectedCharge = ref(null);
 
 const openEdit = (charge) => {
     editingCharge.value = charge
@@ -24,6 +28,11 @@ const openEdit = (charge) => {
 
 const closeEdit = () => {
     editingCharge.value = null
+}
+
+const openPayments = (charge) => {
+    selectedCharge.value = charge;
+    showPayments.value = true;
 }
 </script>
 
@@ -35,7 +44,11 @@ const closeEdit = () => {
         <div className="flex-1 content">
             <div className="flex items-center justify-between px-8 py-6">
                 <h1 className="text-2xl text-slate-700">Cobros</h1>
-                <button @click="showCreate = true" class="btn btn-primary">
+                <button 
+                    v-if="can('charges.create')"
+                    @click="showCreate = true" 
+                    class="btn btn-primary"
+                >
                     <Plus />
                     Agregar cobro
                 </button>
@@ -67,6 +80,14 @@ const closeEdit = () => {
                                         <Pencil />
                                     </button>
 
+                                    <button
+                                        v-if="can('payments.view')"
+                                        @click="openPayments(charge)"
+                                        class="btn-icon"
+                                    >
+                                        <User />
+                                    </button>
+
                                     <button v-if="can('charges.delete')" class="btn-icon">
                                         <XCircle />
                                     </button>
@@ -81,6 +102,12 @@ const closeEdit = () => {
         <CreateModal 
             :open="showCreate"
             @close="showCreate = false"
+        />
+
+        <MemberPaymentModal
+            :open="showPayments"
+            :charge="selectedCharge"
+            @close="showPayments = false"
         />
 
         <EditModal

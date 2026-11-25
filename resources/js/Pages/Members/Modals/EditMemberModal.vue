@@ -3,6 +3,7 @@ import { computed, watch } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { User, X } from '@boxicons/vue';
 import { TransitionRoot, TransitionChild, Dialog, DialogPanel, DialogTitle } from '@headlessui/vue';
+import PhotoField from '../PhotoField.vue';
 
 const props = defineProps({
     open: Boolean,
@@ -32,6 +33,8 @@ const form = useForm({
     phone: '',
     email: '',
     expiration_date: '',
+    photo: null,            // File nuevo (opcional)
+    remove_photo: false,    // true = quitar la foto actual
 });
 
 // Cada vez que se abre el modal con un member distinto, recargamos el form
@@ -44,6 +47,8 @@ watch(
         form.phone = member.person?.phone ?? '';
         form.email = member.user?.email ?? '';
         form.expiration_date = member.license?.expiration_date ?? '';
+        form.photo = null;
+        form.remove_photo = false;
     },
     { immediate: true }
 );
@@ -53,7 +58,10 @@ const hasLicense = computed(() => !!props.member?.license);
 const submit = () => {
     if (!props.member) return;
 
-    form.put(`/members/${props.member.id}`, {
+    // Con archivos hay que enviar multipart; PUT no lo admite, así que se envía
+    // POST con _method=put (la ruta sigue siendo PUT en Laravel).
+    form.transform((data) => ({ ...data, _method: 'put' })).post(`/members/${props.member.id}`, {
+        forceFormData: true,
         onSuccess: () => {
             emit('close');
         },
@@ -104,6 +112,13 @@ const close = () => {
                                 </p>
 
                                 <form autocomplete="off" @submit.prevent="submit" class="flex flex-col gap-4">
+                                    <PhotoField
+                                        v-model="form.photo"
+                                        v-model:removed="form.remove_photo"
+                                        :current-url="member.photo_url"
+                                        :person="member.person"
+                                        :error="form.errors.photo" />
+
                                     <div>
                                         <label for="phone" class="text-slate-600 mb-2">Nro. de celular</label>
                                         <input v-model="form.phone" type="text" inputmode="numeric" id="phone"
