@@ -3,6 +3,8 @@
 use App\Http\Controllers\AssignmentController;
 use App\Http\Controllers\ChargeController;
 use App\Http\Controllers\PaymentTransactionController;
+use App\Http\Controllers\ReceiptController;
+use App\Http\Controllers\AccountStatementController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\MemberPhotoController;
 use App\Http\Controllers\LineController;
@@ -33,6 +35,10 @@ Route::middleware('auth')->group(function () {
 
 // --- Afiliado: solo sus propios datos ---
 Route::middleware(['auth', 'permission:account.view'])->get('/my-account', [MemberPortalController::class, 'account'])->name('portal.account');
+Route::middleware(['auth', 'permission:account.view'])->get('/my-account/statement', [AccountStatementController::class, 'mine'])->name('portal.statement');
+
+// Recibo: solo con sesión; PaymentTransaction::receiptViewableBy decide (payments.view o dueño del movimiento).
+Route::middleware('auth')->get('/payment-transactions/{transaction}/receipt', [ReceiptController::class, 'show'])->name('payment-transactions.receipt');
 Route::middleware(['auth', 'permission:assignment.view'])->get('/my-line', [MemberPortalController::class, 'line'])->name('portal.line');
 
 // --- Archivos del afiliado (foto y documentos) ---
@@ -100,6 +106,7 @@ Route::middleware(['auth', 'permission:charges.edit'])->group(function () {
 Route::middleware(['auth', 'permission:payments.view'])->group(function () {
     Route::get('/charges/{charge}/payments', [ChargeController::class, 'getPayments'])->name('charges.payments');
     Route::get('/payments/{payment}/transactions', [PaymentTransactionController::class, 'index'])->name('payments.transactions.index');
+    Route::get('/members/{member}/statement', [AccountStatementController::class, 'member'])->name('members.statement');
 });
 Route::middleware(['auth', 'permission:payments.create'])->group(function () {
     Route::post('/payments/{payment}/transactions', [PaymentTransactionController::class, 'store'])->name('payments.transactions.store');

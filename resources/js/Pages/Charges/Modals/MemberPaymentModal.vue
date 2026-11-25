@@ -333,6 +333,11 @@ const filteredPayments = computed(() => {
                                                                     <span v-if="t.reference"> · Comprobante {{ t.reference }}</span>
                                                                     <span v-if="t.observation"> · {{ t.observation }}</span>
                                                                     <span class="text-gray-400"> · Registrado por {{ t.registered_by_name ?? '—' }}</span>
+                                                                    · <span class="font-medium">{{ t.receipt_number }}</span>
+                                                                    <a :href="route('payment-transactions.receipt', t.id)" target="_blank" rel="noopener"
+                                                                        class="ml-2 px-2 py-0.5 text-xs font-medium text-white bg-primary rounded hover:opacity-90">
+                                                                        Recibo
+                                                                    </a>
                                                                 </li>
                                                             </ul>
                                                         </td>

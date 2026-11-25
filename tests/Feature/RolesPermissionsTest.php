@@ -185,9 +185,10 @@ test('el afiliado solo ve sus propios pagos', function () {
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('Portal/Account')
-            ->has('payments', 1)
-            ->where('payments.0.member_id', $mine->id)
-            ->where('totalPending', 30)
+            ->has('items', 1)
+            ->where('items.0.concept', 'Cuota mayo')
+            ->where('totals.balance', 30)
+            ->where('totals.paid', 0)
         );
 });
 

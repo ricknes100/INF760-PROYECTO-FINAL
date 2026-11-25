@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StorePaymentTransactionRequest;
 use App\Models\Payment;
+use App\Support\ReceiptNumber;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -17,6 +18,7 @@ class PaymentTransactionController extends Controller
             $payment->transactions()->with('registeredBy:id,name')->latest('id')->get()
                 ->map(fn ($t) => [
                     'id' => $t->id,
+                    'receipt_number' => $t->receipt_number,
                     'amount' => $t->amount,
                     'method' => $t->method,
                     'reference' => $t->reference,
@@ -49,6 +51,7 @@ class PaymentTransactionController extends Controller
             }
 
             $locked->transactions()->create([
+                'receipt_number' => ReceiptNumber::next($data['date']),
                 'amount' => $data['amount'],
                 'method' => $data['method'],
                 'reference' => $data['method'] === 'transferencia' ? $data['reference'] : null,

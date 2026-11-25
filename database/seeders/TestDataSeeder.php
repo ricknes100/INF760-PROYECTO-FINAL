@@ -13,6 +13,7 @@ use App\Models\Route;
 use App\Models\Stop;
 use App\Models\User;
 use App\Models\Vehicle;
+use App\Support\ReceiptNumber;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -298,7 +299,8 @@ class TestDataSeeder extends Seeder
 
         $transfer = $payment->payment_method === 'transferencia';
 
-        PaymentTransaction::create([
+        DB::transaction(fn () => PaymentTransaction::create([
+            'receipt_number' => ReceiptNumber::next($payment->date),
             'payment_id' => $payment->id,
             'amount' => $payment->amount,
             'method' => $payment->payment_method,
@@ -306,7 +308,7 @@ class TestDataSeeder extends Seeder
             'date' => $payment->date->toDateString(),
             'observation' => 'Prueba',
             'registered_by' => $registeredBy,
-        ]);
+        ]));
     }
 
     // ------------------------------------------------------ líneas, rutas, paradas

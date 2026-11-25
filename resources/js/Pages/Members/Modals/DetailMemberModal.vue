@@ -119,6 +119,12 @@ const removeDocument = (doc) => {
                                     <CalendarEvent size="sm" />
                                     Fecha afiliación: {{ formatDate(member.affiliation_date) }}
                                 </div>
+                                <div v-if="can('payments.view')">
+                                    <a :href="route('members.statement', member.id)"
+                                        class="inline-block mt-1 px-3 py-1.5 text-sm font-medium text-white bg-primary rounded-lg hover:opacity-90">
+                                        Estado de cuenta
+                                    </a>
+                                </div>
                             </div>
 
                             <div class="mt-6">

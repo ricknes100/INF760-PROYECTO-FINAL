@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Member;
+use App\Support\AccountStatement;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -17,14 +18,15 @@ class MemberPortalController extends Controller
     {
         $member = $this->currentMember($request);
 
-        $payments = $member
-            ? $member->payments()->with('charge:id,name,description')->latest('id')->get()
-            : collect();
+        // Totales desde lo realmente pagado (suma de movimientos) y el saldo.
+        $statement = $member
+            ? AccountStatement::for($member)
+            : ['items' => [], 'receipts' => [], 'totals' => ['charged' => 0, 'paid' => 0, 'balance' => 0]];
 
         return Inertia::render('Portal/Account', [
-            'payments' => $payments,
-            'totalPending' => (float) $payments->where('status', 'pendiente')->sum('amount'),
-            'totalPaid' => (float) $payments->where('status', 'realizado')->sum('amount'),
+            'items' => array_reverse($statement['items']),
+            'receipts' => array_reverse($statement['receipts']),
+            'totals' => $statement['totals'],
         ]);
     }
 
