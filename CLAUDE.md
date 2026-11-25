@@ -25,3 +25,8 @@ Rol=Spatie roles. El código manda; el diagrama se actualizará al final.
 - Un commit por parte, mensajes en español. Pruebas con Pest para cada flujo crítico.
 - No usar contraseñas de prueba en producción; /register debe estar deshabilitado.
 - Ejecutar `php artisan test` antes de cada commit.
+## Asignación de líneas, zona horaria y scheduler
+- Una "línea" son dos filas de `lines` (ida y vuelta) con el mismo nombre. La asignación es de la línea COMPLETA: `line_member.line_id` guarda la fila "ida" como representante; las pantallas resuelven la pareja por nombre y muestran los dos sentidos.
+- Zona horaria: `APP_TIMEZONE=America/La_Paz` (el "hoy" de la app es el de Bolivia). Hora de la asignación: `ASSIGNMENT_TIME` (HH:MM, por defecto 00:05).
+- El scheduler debe estar corriendo: en local `php artisan schedule:work`; en producción cron cada minuto `* * * * * cd /ruta && php artisan schedule:run >> /dev/null 2>&1`. Verificar con `php artisan schedule:list`.
+- Respaldo: si no hay asignación aprobada de hoy, "Mi línea" y Asignaciones la generan (idempotente).

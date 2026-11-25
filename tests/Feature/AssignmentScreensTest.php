@@ -101,9 +101,9 @@ test('"Mi línea de hoy" muestra solo la asignación de hoy del propio afiliado'
             ->where('today', today()->toDateString()));
 });
 
-test('"Mi línea de hoy" queda vacía si hoy no hay asignación', function () {
+test('"Mi línea de hoy" queda vacía si hoy no hay asignación posible (el respaldo no encuentra con qué generar)', function () {
     makeAssignLines(2);
-    $mine = makeEligibleMember();
+    $mine = makeEligibleMember('activo', vehicle: false);   // sin vehículo: no es elegible
     $mine->user->assignRole('member');
     app(AssignmentGenerator::class)->generate(today()->subDay());
 

@@ -8,17 +8,22 @@ use App\Models\Line;
 use App\Models\Member;
 use App\Models\User;
 use Carbon\CarbonInterface;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Asignación CÍCLICA de líneas a afiliados.
  *
+ * - Una "línea" es el grupo de filas de `lines` con el mismo nombre (ida + vuelta). Se asigna la
+ *   línea COMPLETA: en line_member se guarda el id de su fila "ida" como representante (si el grupo
+ *   no tiene ida, la primera fila). Participa si al menos una de sus filas está activa.
  * - Elegibles: afiliados activos con al menos un vehículo disponible.
- * - Cada afiliado recibe UNA línea por día: la siguiente (en orden de id) a la
- *   última que tuvo antes de esa fecha, de modo que el ciclo avanza una posición
- *   por día y continúa desde la última asignación (también tras días sin generar
- *   o un cambio de mes).
- * - Es idempotente: si la fecha ya tiene asignaciones aprobadas no las duplica.
+ * - Cada afiliado recibe UNA línea por día: la siguiente (en orden de representante) a la última
+ *   que tuvo antes de esa fecha. Las asignaciones antiguas que apuntan a una fila "vuelta" se
+ *   mapean a su grupo por nombre, de modo que el ciclo continúa sin saltos.
+ * - Idempotente: si la fecha ya tiene asignaciones aprobadas no las duplica (y un índice único
+ *   parcial sobre (member_id, date) para las aprobadas lo garantiza en la base de datos).
  */
 class AssignmentGenerator
 {
@@ -40,72 +45,132 @@ class AssignmentGenerator
         return $this->run($date, $user, 'regeneracion');
     }
 
+    /**
+     * Respaldo del scheduler: si hoy no hay ninguna asignación aprobada, genera la de hoy
+     * (automática, idempotente). Nunca lanza excepciones: la página que lo usa no debe fallar.
+     */
+    public function ensureToday(): array
+    {
+        try {
+            return $this->generate(today());
+        } catch (\Throwable $e) {
+            report($e);
+
+            return ['created' => false, 'count' => 0];
+        }
+    }
+
     private function run(CarbonInterface $date, ?User $user, string $type): array
     {
         $day = $date->toDateString();
 
-        return DB::transaction(function () use ($day, $user, $type) {
-            $approved = Assignment::where('date', $day)->where('status', 'aprobado');
-
-            if ($type === 'automatica' && (clone $approved)->exists()) {
-                return ['created' => false, 'count' => 0];
-            }
-
-            $lineIds = Line::where('active', true)->orderBy('id')->pluck('id')->values()->all();
-            $members = Member::where('status', 'activo')
-                ->whereHas('vehicles', fn ($q) => $q->where('available', true))
-                ->orderBy('id')
-                ->pluck('id')
-                ->values();
-
-            // Sin líneas o sin afiliados elegibles no se toca nada (ni siquiera al regenerar).
-            if (empty($lineIds) || $members->isEmpty()) {
-                return ['created' => false, 'count' => 0];
-            }
-
-            if ($type === 'regeneracion') {
-                $approved->update(['status' => 'cancelado']);
-            }
-
-            $lastLineByMember = $this->lastLineByMember($day);
-            $total = count($lineIds);
-            $now = now();
-
-            $generation = AssignmentGeneration::create([
-                'date' => $day,
-                'user_id' => $user?->id,
-                'type' => $type,
-                'assigned_count' => $members->count(),
-            ]);
-
-            $rows = $members->map(function (int $memberId, int $position) use ($lineIds, $total, $lastLineByMember, $day, $generation, $now) {
-                $lastIndex = isset($lastLineByMember[$memberId])
-                    ? array_search($lastLineByMember[$memberId], $lineIds, true)
-                    : false;
-
-                // Con historial: siguiente a la última línea. Sin historial (o si esa
-                // línea ya no está activa): arranca según su posición en la lista.
-                $index = $lastIndex === false ? $position % $total : ($lastIndex + 1) % $total;
-
-                return [
-                    'line_id' => $lineIds[$index],
-                    'member_id' => $memberId,
-                    'date' => $day,
-                    'status' => 'aprobado',
-                    'generation_id' => $generation->id,
-                    'created_at' => $now,
-                    'updated_at' => $now,
-                ];
-            })->all();
-
-            DB::table('line_member')->insert($rows);
-
-            return ['created' => true, 'count' => count($rows)];
-        });
+        try {
+            return DB::transaction(fn () => $this->generateInTransaction($day, $user, $type));
+        } catch (UniqueConstraintViolationException) {
+            // Otra ejecución simultánea ya generó este día (el índice único parcial lo impidió).
+            return ['created' => false, 'count' => 0];
+        }
     }
 
-    /** Última línea aprobada de cada afiliado anterior a $day: [member_id => line_id]. */
-    private function lastLineByMember(string $day): array
+    private function generateInTransaction(string $day, ?User $user, string $type): array
+    {
+        $approved = Assignment::where('date', $day)->where('status', 'aprobado');
+
+        if ($type === 'automatica' && (clone $approved)->exists()) {
+            return ['created' => false, 'count' => 0];
+        }
+
+        [$lineIds, $groupOf] = $this->lineGroups();
+
+        $members = Member::where('status', 'activo')
+            ->whereHas('vehicles', fn ($q) => $q->where('available', true))
+            ->orderBy('id')
+            ->pluck('id')
+            ->values();
+
+        // Sin líneas o sin afiliados elegibles no se toca nada (ni siquiera al regenerar).
+        if (empty($lineIds) || $members->isEmpty()) {
+            return ['created' => false, 'count' => 0];
+        }
+
+        if ($type === 'regeneracion') {
+            $approved->update(['status' => 'cancelado']);
+        }
+
+        $lastLineByMember = $this->lastLineByMember($day, $groupOf);
+        $total = count($lineIds);
+        $now = now();
+
+        $generation = AssignmentGeneration::create([
+            'date' => $day,
+            'user_id' => $user?->id,
+            'type' => $type,
+            'assigned_count' => $members->count(),
+        ]);
+
+        $rows = $members->map(function (int $memberId, int $position) use ($lineIds, $total, $lastLineByMember, $day, $generation, $now) {
+            $lastIndex = isset($lastLineByMember[$memberId])
+                ? array_search($lastLineByMember[$memberId], $lineIds, true)
+                : false;
+
+            // Con historial: siguiente a la última línea. Sin historial (o si esa línea
+            // ya no participa): arranca según su posición en la lista.
+            $index = $lastIndex === false ? $position % $total : ($lastIndex + 1) % $total;
+
+            return [
+                'line_id' => $lineIds[$index],
+                'member_id' => $memberId,
+                'date' => $day,
+                'status' => 'aprobado',
+                'generation_id' => $generation->id,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+        })->all();
+
+        DB::table('line_member')->insert($rows);
+
+        return ['created' => true, 'count' => count($rows)];
+    }
+
+    /**
+     * Agrupa las filas de `lines` por nombre.
+     *
+     * @return array{0: array<int, int>, 1: array<int, int>}
+     *   [representantes que participan, en orden estable; mapa de CUALQUIER fila => su representante]
+     */
+    public function lineGroups(): array
+    {
+        /** @var Collection<string, Collection<int, Line>> $groups */
+        $groups = Line::orderBy('id')->get(['id', 'name', 'direction', 'active'])->groupBy('name');
+
+        $representatives = [];   // [rep_id => participa]
+        $groupOf = [];
+
+        foreach ($groups as $rows) {
+            $rep = ($rows->firstWhere('direction', 'ida') ?? $rows->first())->id;
+
+            foreach ($rows as $row) {
+                $groupOf[$row->id] = $rep;
+            }
+
+            if ($rows->contains(fn ($r) => $r->active)) {
+                $representatives[] = $rep;
+            }
+        }
+
+        sort($representatives);
+
+        return [array_values($representatives), $groupOf];
+    }
+
+    /**
+     * Última línea (representante de su grupo) aprobada de cada afiliado anterior a $day:
+     * [member_id => rep_line_id]. No reescribe el historial: solo lo interpreta por grupo.
+     *
+     * @param  array<int, int>  $groupOf
+     */
+    private function lastLineByMember(string $day, array $groupOf): array
     {
         $latest = DB::table('line_member')
             ->where('status', 'aprobado')
@@ -120,6 +185,7 @@ class AssignmentGenerator
             ->where('lm.status', 'aprobado')
             ->orderBy('lm.id')
             ->pluck('lm.line_id', 'lm.member_id')
+            ->map(fn ($lineId) => $groupOf[$lineId] ?? $lineId)
             ->all();
     }
 }

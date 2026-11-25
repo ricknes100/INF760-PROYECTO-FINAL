@@ -50,3 +50,39 @@ function assignedLineOn(Member $member, string $date): ?int
     return Assignment::where('member_id', $member->id)->where('date', $date)
         ->where('status', 'aprobado')->value('line_id');
 }
+
+/**
+ * Líneas completas (ida + vuelta): devuelve [nombre => ['ida' => Line, 'vuelta' => Line]].
+ * Con $withRoutes crea además trazo y paradas para poder mostrarlas en pantalla.
+ */
+function makeLinePairs(array $names, bool $withRoutes = false): array
+{
+    $stops = [];
+    if ($withRoutes) {
+        foreach (range(1, 3) as $i) {
+            $stops[] = \App\Models\Stop::firstOrCreate(
+                ['name' => "Parada P$i"],
+                ['latitude' => -19.58 - $i / 100, 'longitude' => -65.75 - $i / 100]
+            );
+        }
+    }
+
+    $pairs = [];
+    foreach ($names as $name) {
+        foreach (['ida', 'vuelta'] as $direction) {
+            $line = Line::create(['name' => $name, 'direction' => $direction, 'color' => '0ea5e9', 'active' => true]);
+            $pairs[$name][$direction] = $line;
+
+            if ($withRoutes) {
+                $ordered = $direction === 'ida' ? $stops : array_reverse($stops);
+                \App\Support\LineBuilder::saveDirection(
+                    $line,
+                    collect($ordered)->map(fn ($s) => ['lat' => (float) $s->latitude, 'lng' => (float) $s->longitude])->all(),
+                    collect($ordered)->map(fn ($s) => ['id' => $s->id, 'inBanner' => true])->all()
+                );
+            }
+        }
+    }
+
+    return $pairs;
+}

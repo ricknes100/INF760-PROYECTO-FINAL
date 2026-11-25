@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Assignment;
 use App\Models\Member;
 use App\Support\AccountStatement;
+use App\Support\AssignmentGenerator;
+use App\Support\LineView;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -30,20 +33,61 @@ class MemberPortalController extends Controller
         ]);
     }
 
-    public function line(Request $request): Response
+    /**
+     * "Mi línea de hoy": la línea completa (ida y vuelta) asignada hoy al afiliado autenticado
+     * e historial paginado de sus asignaciones pasadas. El afiliado sale SIEMPRE del usuario
+     * autenticado, nunca de la URL.
+     */
+    public function line(Request $request, AssignmentGenerator $generator): Response
     {
         $member = $this->currentMember($request);
+        $today = today()->toDateString();
 
-        // Asignación de hoy (la genera el comando diario assignments:generate).
-        $line = $member?->lines()
-            ->wherePivot('status', 'aprobado')
-            ->wherePivot('date', now()->toDateString())
-            ->with(['route.stops' => fn ($q) => $q->orderBy('route_stop.stop_order')])
+        if ($member === null) {
+            return Inertia::render('Portal/Line', [
+                'hasMember' => false, 'line' => null, 'today' => $today, 'history' => null,
+            ]);
+        }
+
+        // Respaldo del scheduler: si hoy no hay asignación en absoluto, se genera (idempotente).
+        $generator->ensureToday();
+
+        $assignment = Assignment::where('member_id', $member->id)
+            ->where('date', $today)->where('status', 'aprobado')
+            ->with('line:id,name,color')
             ->first();
 
+        $line = null;
+        if ($assignment?->line) {
+            // Los dos sentidos de la línea (la fila guardada es la "ida"; la pareja se resuelve por nombre).
+            $rows = LineView::rowsByName([$assignment->line->name])->get($assignment->line->name, collect());
+            $line = [
+                'id' => $assignment->line->id,
+                'name' => $assignment->line->name,
+                'color' => $assignment->line->color,
+                'active' => $rows->contains(fn ($r) => $r->active),
+                'directions' => LineView::directions($rows),
+            ];
+        }
+
+        $history = Assignment::where('member_id', $member->id)
+            ->where('status', 'aprobado')
+            ->where('date', '<', $today)
+            ->with('line:id,name,color')
+            ->orderByDesc('date')
+            ->paginate(10)
+            ->withQueryString()
+            ->through(fn ($a) => [
+                'id' => $a->id,
+                'date' => $a->date->toDateString(),
+                'line' => ['name' => $a->line?->name, 'color' => $a->line?->color],
+            ]);
+
         return Inertia::render('Portal/Line', [
+            'hasMember' => true,
             'line' => $line,
-            'today' => now()->toDateString(),
+            'today' => $today,
+            'history' => $history,
         ]);
     }
 

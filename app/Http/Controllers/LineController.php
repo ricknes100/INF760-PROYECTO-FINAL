@@ -7,6 +7,7 @@ use App\Http\Requests\UpdateLineRequest;
 use App\Models\Line;
 use App\Models\Stop;
 use App\Support\LineBuilder;
+use App\Support\LineView;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -127,33 +128,7 @@ class LineController extends Controller
             'color'      => $first->color,
             'active'     => $rows->every(fn ($r) => $r->active),
             'assigned'   => $total > 0 ? $total : null,   // null = sin asignaciones hoy ("—")
-            'directions' => [
-                'ida'    => isset($byDirection['ida']) ? $this->direction($byDirection['ida']) : null,
-                'vuelta' => isset($byDirection['vuelta']) ? $this->direction($byDirection['vuelta']) : null,
-            ],
-        ];
-    }
-
-    private function direction(Line $line): array
-    {
-        $route = $line->route;
-        $stops = $route?->stops ?? collect();   // ya vienen en orden
-
-        return [
-            'id'          => $line->id,
-            'distance_km' => (float) ($route?->distance_km ?? 0),
-            'path'        => $route?->path ?? [],
-            'origin'      => $stops->first()?->name,
-            'destination' => $stops->count() > 1 ? $stops->last()->name : null,
-            'stops'       => $stops->map(fn ($s) => [
-                'id'        => $s->id,
-                'name'      => $s->name,
-                'latitude'  => (float) $s->latitude,
-                'longitude' => (float) $s->longitude,
-                'order'     => (int) $s->pivot->stop_order,
-                'type'      => $s->pivot->stop_type,
-                'on_sign'   => (bool) $s->pivot->on_sign,
-            ])->values()->all(),
+            'directions' => LineView::directions($rows),
         ];
     }
 }
