@@ -4,6 +4,8 @@ use App\Http\Controllers\AssignmentController;
 use App\Http\Controllers\ChargeController;
 use App\Http\Controllers\PaymentTransactionController;
 use App\Http\Controllers\MinuteController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\AccountStatementController;
 use App\Http\Controllers\DocumentController;
@@ -26,7 +28,7 @@ Route::get('/', function () {
 });
 
 Route::middleware('auth')->group(function () {
-    Route::get('/dashboard', fn() => inertia('Dashboard'))->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
@@ -127,6 +129,14 @@ Route::middleware(['auth', 'permission:minutes.edit'])->group(function () {
 });
 Route::middleware(['auth', 'permission:minutes.delete'])->group(function () {
     Route::delete('/minutes/{minute}', [MinuteController::class, 'destroy'])->name('minutes.destroy');
+});
+
+// --- Informes (reports.view: gerente y admin) y exportación a Excel ---
+Route::middleware(['auth', 'permission:reports.view'])->group(function () {
+    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/payments/export', [ReportController::class, 'exportPayments'])->name('reports.payments.export');
+    Route::get('/reports/members/export', [ReportController::class, 'exportMembers'])->name('reports.members.export');
+    Route::get('/reports/assignments/export', [ReportController::class, 'exportAssignments'])->name('reports.assignments.export');
 });
 
 // --- Paradas ---

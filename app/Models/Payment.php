@@ -53,7 +53,7 @@ class Payment extends Model
     protected function balance(): Attribute
     {
         return Attribute::get(fn () => number_format(
-            max(0, (float) $this->amount - (float) $this->paid_amount), 2, '.', ''
+            \App\Support\PaymentBalances::balance($this->amount, $this->paid_amount), 2, '.', ''
         ));
     }
 }

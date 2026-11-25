@@ -219,14 +219,14 @@ describe('permisos de documentos', function () {
         $this->get("/members/{$member->id}/photo")->assertRedirect('/login');
     });
 
-    test('ver y descargar exigen members.view (gerente y secretario sí)', function (string $role) {
+    test('ver y descargar exigen members.view (secretario y admin sí; el gerente no)', function (string $role) {
         $member = mfMember();
         mfUpload($this, $member, mfPdf());
         $doc = Document::first();
 
         $this->actingAs(mfUser($role))->get("/documents/{$doc->id}")->assertOk();
         $this->actingAs(mfUser($role))->get("/documents/{$doc->id}/download")->assertOk();
-    })->with(['admin', 'manager', 'secretary']);
+    })->with(['admin', 'secretary']);
 
     test('un afiliado abre sus propios documentos pero no los de otro', function () {
         $mine = mfMember('1111111');
@@ -458,12 +458,12 @@ describe('foto del afiliado', function () {
             'photo' => UploadedFile::fake()->image('uno.jpg', 60, 60),
         ]);
 
-        $props = $this->actingAs(mfUser('manager'))->get('/members')->viewData('page')['props'];
+        $props = $this->actingAs(mfUser('secretary'))->get('/members')->viewData('page')['props'];
         $row = $props['members']['data'][0];
         expect($row['photo_url'])->toContain("/members/{$member->id}/photo?v=")
             ->and(json_encode($row['person']))->toContain('"photo":"photos\\/');   // solo la ruta, nunca el archivo
 
-        $response = $this->actingAs(mfUser('manager'))->get("/members/{$member->id}/photo")->assertOk();
+        $response = $this->actingAs(mfUser('secretary'))->get("/members/{$member->id}/photo")->assertOk();
         expect($response->headers->get('Content-Type'))->toBe('image/jpeg')
             ->and($response->headers->get('Cache-Control'))->toContain('private');
 
@@ -477,8 +477,8 @@ describe('foto del afiliado', function () {
     test('sin foto la ruta responde 404 y photo_url es null', function () {
         $member = mfMember();
 
-        $this->actingAs(mfUser('manager'))->get("/members/{$member->id}/photo")->assertNotFound();
-        $props = $this->actingAs(mfUser('manager'))->get('/members')->viewData('page')['props'];
+        $this->actingAs(mfUser('secretary'))->get("/members/{$member->id}/photo")->assertNotFound();
+        $props = $this->actingAs(mfUser('secretary'))->get('/members')->viewData('page')['props'];
         expect($props['members']['data'][0]['photo_url'])->toBeNull();
     });
 

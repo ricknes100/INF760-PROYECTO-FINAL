@@ -14,9 +14,7 @@ class AccountStatement
     {
         $member->loadMissing('person');
 
-        $payments = $member->payments()
-            ->with('charge:id,name,description')
-            ->withSum('transactions as paid_amount', 'amount')
+        $payments = PaymentBalances::withPaid($member->payments()->with('charge:id,name,description'))
             ->orderBy('id')
             ->get();
 

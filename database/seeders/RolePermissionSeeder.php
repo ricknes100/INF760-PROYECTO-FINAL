@@ -60,15 +60,9 @@ class RolePermissionSeeder extends Seeder
         // Directiva/Gerente: ve todo, gestiona actas y ve informes.
         // NO edita cuotas ni afiliados.
         Role::firstOrCreate(['name' => 'manager'])->syncPermissions([
-            'members.view',
-            'vehicles.view',
-            'lines.view',
-            'stops.view',
-            'charges.view',
             'payments.view',
             'minutes.view', 'minutes.create', 'minutes.edit', 'minutes.delete',
-            'reports.view',
-            'assignments.view',
+            'reports.view'
         ]);
 
         // Secretario: afiliados y vehículos (crear/editar), cobros y pagos
@@ -79,7 +73,6 @@ class RolePermissionSeeder extends Seeder
             'charges.view', 'charges.create', 'charges.edit',
             'payments.view', 'payments.create',
             'lines.view',
-            'stops.view',
             'assignments.view',
         ]);
 

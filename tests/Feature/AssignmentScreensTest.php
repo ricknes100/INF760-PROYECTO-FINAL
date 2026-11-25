@@ -19,7 +19,7 @@ function assignUser(string $role): User
     return User::factory()->create()->assignRole($role);
 }
 
-test('secretario y gerente ven la asignación del día y el historial', function (string $role) {
+test('el secretario ve la asignación del día y el historial', function (string $role) {
     makeAssignLines(2);
     $member = makeEligibleMember();
     app(AssignmentGenerator::class)->generate(today());
@@ -32,7 +32,11 @@ test('secretario y gerente ven la asignación del día y el historial', function
             ->has('assignments', 1)
             ->has('history.data', 1)
             ->has('generations', 1));
-})->with(['secretary', 'manager']);
+})->with(['secretary']);
+
+test('el gerente (Directiva) no tiene assignments.view: no ve la pantalla de asignaciones', function () {
+    $this->actingAs(assignUser('manager'))->get('/assignments')->assertForbidden();
+});
 
 test('puede consultar una fecha pasada', function () {
     makeAssignLines(2);

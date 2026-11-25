@@ -476,7 +476,7 @@ describe('pantalla de Asignaciones', function () {
         Vehicle::where('member_id', $noDisponible->id)->update(['available' => false]);
         $this->generator->generate(today());
 
-        $response = $this->actingAs(afUser('manager'))->get('/assignments');
+        $response = $this->actingAs(afUser('secretary'))->get('/assignments');
         $reasons = collect($response->viewData('page')['props']['unassigned'])->pluck('reason', 'id')->all();
 
         expect($reasons)->toBe([
@@ -515,17 +515,18 @@ describe('pantalla de Asignaciones', function () {
             ->assertInertia(fn (Assert $page) => $page->where('schedule.warning', false));
     });
 
-    it('permisos: el afiliado no entra; secretario y gerente ven pero no regeneran; el admin sí', function () {
+    it('permisos: el afiliado y el gerente no entran; el secretario ve pero no regenera; el admin sí', function () {
         makeLinePairs(['A']);
         makeEligibleMember();
 
-        $this->actingAs(afUser('member'))->get('/assignments')->assertForbidden();
-
-        foreach (['secretary', 'manager'] as $role) {
-            $user = afUser($role);
-            $this->actingAs($user)->get('/assignments')->assertOk();
-            $this->actingAs($user)->post('/assignments/regenerate', ['date' => today()->toDateString()])->assertForbidden();
+        foreach (['member', 'manager'] as $role) {
+            $this->actingAs(afUser($role))->get('/assignments')->assertForbidden();
         }
+
+        $secretary = afUser('secretary');
+        $this->actingAs($secretary)->get('/assignments')->assertOk();
+        $this->actingAs($secretary)->post('/assignments/regenerate', ['date' => today()->toDateString()])->assertForbidden();
+        $this->actingAs(afUser('manager'))->post('/assignments/regenerate', ['date' => today()->toDateString()])->assertForbidden();
 
         $this->actingAs(afUser('admin'))->post('/assignments/regenerate', ['date' => today()->toDateString()])
             ->assertRedirect(route('assignments.index', ['date' => today()->toDateString()]));
