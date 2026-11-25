@@ -8,6 +8,7 @@ Proyecto académico UATF (INF760). Idioma de la interfaz y mensajes: español.
 - manager: ve todo, gestiona actas, ve informes. NO edita cuotas ni afiliados.
 - secretary: afiliados y vehículos (crear/editar), cobros y pagos (registrar, recibos), líneas y paradas (solo ver).
 - member: solo ve su propio estado de cuenta y su línea asignada.
+- Actas (minutes): solo para la Directiva (gerente/manager) y admin. El secretario y el afiliado NO las ven, listan ni descargan. Los archivos van en el disco privado (nunca en /storage público) y se sirven solo por rutas con permiso minutes.*.
 Cada ruta debe protegerse con un permiso por acción (view/create/edit/delete), nunca con el de ver.
 
 ## Reglas del negocio

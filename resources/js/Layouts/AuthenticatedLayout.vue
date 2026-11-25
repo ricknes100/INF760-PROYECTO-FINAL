@@ -6,7 +6,7 @@ import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { useAuth } from '@/Composables/useAuth';
 import { Popover, PopoverButton, PopoverPanel } from '@headlessui/vue';
-import { Dashboard, Community, SchoolBus, Wallet, Location, ChevronDown } from '@boxicons/vue';
+import { Dashboard, Community, SchoolBus, Wallet, Location, ChevronDown, BookContent } from '@boxicons/vue';
 
 const { can } = useAuth();
 
@@ -17,6 +17,7 @@ const navLinks = [
     { label: 'Asignaciones', routeName: 'assignments.index', activePattern: 'assignments.*', icon: SchoolBus, permission: 'assignments.view' },
     { label: 'Paradas',   routeName: 'stops.index',   activePattern: 'stops.*',    icon: Location, permission: 'stops.view' },
     { label: 'Cobros',    routeName: 'charges.index',  activePattern: 'charges.*', icon: Wallet, permission: 'charges.view' },
+    { label: 'Actas',     routeName: 'minutes.index',  activePattern: 'minutes.*', icon: BookContent, permission: 'minutes.view' },
     { label: 'Mi estado de cuenta', routeName: 'portal.account', activePattern: 'portal.account', icon: Wallet,    permission: 'account.view' },
     { label: 'Mi línea de hoy',            routeName: 'portal.line',    activePattern: 'portal.line',    icon: SchoolBus, permission: 'assignment.view' },
 ];

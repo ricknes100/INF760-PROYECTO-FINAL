@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Charge;
 use App\Models\License;
 use App\Models\Line;
+use App\Models\Minute;
 use App\Models\Member;
 use App\Models\Payment;
 use App\Models\PaymentTransaction;
@@ -18,6 +19,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Role;
 
 /**
@@ -114,6 +116,7 @@ class TestDataSeeder extends Seeder
             $this->seedVehicles($members);
             $this->seedPayments($members, $charges);
             $this->seedLinesRoutesStops();
+            $this->seedMinutes();
         });
 
         $this->command->info('Datos de prueba listos. Afiliados: afiliadoNN@sindicato.test / '.self::PASSWORD
@@ -350,5 +353,70 @@ class TestDataSeeder extends Seeder
                 }
             }
         }
+    }
+
+    // ------------------------------------------------------------------ actas
+
+    private const MINUTES = [
+        ['Asamblea ordinaria de enero', 'ordinaria', 300, 'Informe de gestión y cuotas del primer trimestre.'],
+        ['Asamblea extraordinaria por tarifas', 'extraordinaria', 150, 'Se aprobó el ajuste de la cuota extraordinaria.'],
+        ['Reunión de directiva', 'directiva', 20, 'Coordinación de líneas y paradas.'],
+    ];
+
+    /** 3 actas de ejemplo con un PDF mínimo generado al momento (disco privado). Idempotente. */
+    private function seedMinutes(): void
+    {
+        $disk = Storage::disk('local');
+        $user = User::where('email', 'gerente@sindicato.com')->value('id');
+
+        foreach (self::MINUTES as [$title, $type, $daysAgo, $description]) {
+            $date = today()->subDays($daysAgo)->toDateString();
+            $minute = Minute::where('title', $title)->first();
+
+            if ($minute && $disk->exists($minute->file_path)) {
+                continue;
+            }
+
+            $pdf = $this->minimalPdf($title, $date);
+            $path = 'minutes/'.\Illuminate\Support\Str::random(40).'.pdf';
+            $disk->put($path, $pdf);
+
+            $data = [
+                'date' => $date, 'type' => $type, 'description' => $description,
+                'file_path' => $path, 'file_name' => 'acta-'.\Illuminate\Support\Str::slug($title).'.pdf',
+                'file_format' => 'pdf', 'file_size' => strlen($pdf), 'user_id' => $user,
+            ];
+
+            $minute ? $minute->update($data) : Minute::create(['title' => $title] + $data);
+        }
+    }
+
+    private function minimalPdf(string $title, string $date): string
+    {
+        // Solo ASCII y sin paréntesis ni barras, para no tener que escapar el texto del PDF.
+        $text = preg_replace('/[^A-Za-z0-9 ._-]/', '', 'ACTA DE PRUEBA - '.\Illuminate\Support\Str::ascii($title).' - '.$date);
+        $stream = "BT /F1 14 Tf 50 750 Td ($text) Tj ET";
+        $objects = [
+            '<< /Type /Catalog /Pages 2 0 R >>',
+            '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+            '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+            '<< /Length '.strlen($stream).' >>'."\nstream\n".$stream."\nendstream",
+            '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+        ];
+
+        $pdf = "%PDF-1.4\n";
+        $offsets = [];
+        foreach ($objects as $i => $body) {
+            $offsets[] = strlen($pdf);
+            $pdf .= ($i + 1)." 0 obj\n".$body."\nendobj\n";
+        }
+
+        $xref = strlen($pdf);
+        $pdf .= 'xref'."\n0 ".(count($objects) + 1)."\n0000000000 65535 f \n";
+        foreach ($offsets as $offset) {
+            $pdf .= sprintf("%010d 00000 n \n", $offset);
+        }
+
+        return $pdf.'trailer'."\n<< /Size ".(count($objects) + 1).' /Root 1 0 R >>'."\nstartxref\n".$xref."\n%%EOF";
     }
 }

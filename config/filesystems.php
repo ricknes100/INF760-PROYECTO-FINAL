@@ -33,7 +33,9 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Disco PRIVADO (documentos, actas): sin la ruta /storage/{path} de Laravel (solo servía URLs firmadas,
+            // que esta app no usa). Los archivos solo se entregan por rutas propias con permiso.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

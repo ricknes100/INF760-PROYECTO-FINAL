@@ -6,10 +6,10 @@ use App\Http\Requests\StoreDocumentRequest;
 use App\Models\Document;
 use App\Models\Member;
 use App\Support\MemberFiles;
+use App\Support\PrivateFileResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -19,8 +19,6 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class DocumentController extends Controller
 {
-    private const MIME = ['jpg' => 'image/jpeg', 'png' => 'image/png', 'pdf' => 'application/pdf'];
-
     public function store(StoreDocumentRequest $request, Member $member, MemberFiles $files): RedirectResponse
     {
         $files->storeDocument($member, $request->file('file'), $request->validated('type'));
@@ -55,16 +53,6 @@ class DocumentController extends Controller
     {
         abort_unless($document->member->filesViewableBy($request->user()), 403);
 
-        $disk = Storage::disk(MemberFiles::DISK);
-        abort_unless($disk->exists($document->path), 404);
-
-        // El nombre de descarga conserva el original, pero con la extensión del formato real.
-        $downloadName = pathinfo($document->name, PATHINFO_FILENAME).'.'.$document->format;
-
-        return $disk->response($document->path, $downloadName, [
-            'Content-Type' => self::MIME[$document->format],   // el guardado, no el que declare el navegador
-            'X-Content-Type-Options' => 'nosniff',
-            'Cache-Control' => 'private, no-store',
-        ], $disposition);
+        return PrivateFileResponse::make($document->path, $document->name, $document->format, $disposition);
     }
 }

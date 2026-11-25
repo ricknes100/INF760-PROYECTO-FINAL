@@ -3,6 +3,7 @@
 use App\Http\Controllers\AssignmentController;
 use App\Http\Controllers\ChargeController;
 use App\Http\Controllers\PaymentTransactionController;
+use App\Http\Controllers\MinuteController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\AccountStatementController;
 use App\Http\Controllers\DocumentController;
@@ -110,6 +111,22 @@ Route::middleware(['auth', 'permission:payments.view'])->group(function () {
 });
 Route::middleware(['auth', 'permission:payments.create'])->group(function () {
     Route::post('/payments/{payment}/transactions', [PaymentTransactionController::class, 'store'])->name('payments.transactions.store');
+});
+
+// --- Actas (solo Directiva/gerente y admin; los archivos están en el disco PRIVADO) ---
+Route::middleware(['auth', 'permission:minutes.view'])->group(function () {
+    Route::get('/minutes', [MinuteController::class, 'index'])->name('minutes.index');
+    Route::get('/minutes/{minute}', [MinuteController::class, 'show'])->name('minutes.show');
+    Route::get('/minutes/{minute}/download', [MinuteController::class, 'download'])->name('minutes.download');
+});
+Route::middleware(['auth', 'permission:minutes.create'])->group(function () {
+    Route::post('/minutes', [MinuteController::class, 'store'])->name('minutes.store');
+});
+Route::middleware(['auth', 'permission:minutes.edit'])->group(function () {
+    Route::put('/minutes/{minute}', [MinuteController::class, 'update'])->name('minutes.update');
+});
+Route::middleware(['auth', 'permission:minutes.delete'])->group(function () {
+    Route::delete('/minutes/{minute}', [MinuteController::class, 'destroy'])->name('minutes.destroy');
 });
 
 // --- Paradas ---

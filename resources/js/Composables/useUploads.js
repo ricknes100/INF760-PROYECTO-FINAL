@@ -20,6 +20,13 @@ export const DOCUMENT_RULES = {
     accept: '.jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf',
 };
 
+// Actas de la Directiva: mismo conjunto de formatos, hasta 10 MB (App\Support\MinuteFiles).
+export const MINUTE_RULES = {
+    ...DOCUMENT_RULES,
+    maxBytes: 10 * 1024 * 1024,
+    maxLabel: '10 MB',
+};
+
 /** Devuelve un mensaje de error en español, o null si el archivo es aceptable. */
 export function validateFile(file, rules) {
     const extension = file.name.includes('.') ? file.name.split('.').pop().toLowerCase() : '';
