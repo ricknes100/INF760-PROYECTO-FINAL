@@ -50,6 +50,7 @@
 
 <table class="head">
     <tr>
+        <td style="width:63px"><img src="{{ \App\Support\PdfAssets::logo() }}" width="55" height="55" alt="Sindicato 16 de Noviembre"></td>
         <td>
             <h1>{{ $union }}</h1>
             <div class="muted">{{ $city }}</div>

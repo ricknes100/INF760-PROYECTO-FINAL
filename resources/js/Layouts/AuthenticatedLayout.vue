@@ -39,10 +39,13 @@ const visibleLinks = computed(() => {
             <div class="flex h-[calc(100%-64px)]">
                 <aside class="flex flex-col gap-y-1 h-screen border-r border-gray-200 w-[18%] px-4">
                     <div class="flex shrink-0 items-center h-20 gap-x-2">
-                        <Link :href="route('dashboard')">
-                            <ApplicationLogo class="block h-9 w-auto fill-current text-gray-800" />
+                        <Link :href="route('dashboard')" class="shrink-0">
+                            <ApplicationLogo class="block h-12 w-12 object-contain" alt="Ir al panel" />
                         </Link>
-                        Logo
+                        <div class="min-w-0 leading-tight max-lg:hidden">
+                            <p class="truncate text-sm font-semibold text-slate-700">Sindicato de Microbuses</p>
+                            <p class="truncate text-xs text-slate-500">16 de Noviembre</p>
+                        </div>
                     </div>
                     <NavLink 
                         v-for="link in visibleLinks"

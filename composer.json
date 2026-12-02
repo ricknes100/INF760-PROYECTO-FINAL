@@ -1,9 +1,9 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "uatf/sindicato-transporte",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "description": "Aplicación web del Sindicato de Colectivos y Microbuses 16 de Noviembre (Potosí).",
+    "keywords": ["sindicato", "transporte", "potosi"],
     "license": "MIT",
     "require": {
         "php": "^8.3",

@@ -15,8 +15,16 @@
 </style>
 </head>
 <body>
-<h1>{{ $union }}</h1>
-<div>{{ $city }} · Estado de cuenta al {{ $today }}</div>
+<table style="border-collapse:collapse">
+    <tr>
+        <td style="width:63px"><img src="{{ \App\Support\PdfAssets::logo() }}" width="55" height="55" alt="Sindicato 16 de Noviembre"></td>
+        <td style="vertical-align:middle">
+            <h1>{{ $union }}</h1>
+            <div>{{ $city }}</div>
+        </td>
+    </tr>
+</table>
+<div>Estado de cuenta al {{ $today }}</div>
 <p><strong>{{ $s['member']['name'] }}</strong> · CI {{ $s['member']['ci'] }}@if($s['member']['license']) · Licencia {{ $s['member']['license'] }}@endif</p>
 
 <h2>Cobros</h2>
