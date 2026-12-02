@@ -2,54 +2,128 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreStopRequest;
+use App\Http\Requests\UpdateStopRequest;
 use App\Models\Stop;
+use App\Support\StopRules;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class StopController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
-    {
-        $stops = Stop::all();
-        return Inertia::render('Stops/Index', compact('stops'));
-    }
+    private const PER_PAGE = 10;
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function index(Request $request): Response|RedirectResponse
     {
-        $validated = $request->validate([
-            'name'      => 'required|string|max:20|unique:stops,name',
-            'latitude'  => 'required|numeric|between:-90,90',
-            'longitude' => 'required|numeric|between:-180,180',
+        abort_unless($request->user()->can('stops.view'), 403);
+
+        $filters = $request->validate([
+            'q'    => ['nullable', 'string', 'max:100'],
+            'page' => ['nullable', 'integer', 'min:1'],
         ]);
 
-        Stop::create($validated);
+        $q = trim($filters['q'] ?? '');
+        $withLines = $request->user()->can('lines.view');
+
+        $query = Stop::query()
+            ->orderBy('name')
+            ->orderBy('id')
+            ->when($q !== '', function ($query) use ($q) {
+                $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], StopRules::fold($q)).'%';
+                $query->whereRaw(StopRules::foldSql('name')." LIKE ? ESCAPE '!'", [$like]);
+            })
+            ->when($withLines, fn ($query) => $query->with('routes.line:id,name,direction,color,active'));
+
+        $stops = $query->paginate(self::PER_PAGE)->withQueryString();
+
+        // Página fuera de rango (p. ej. tras eliminar o filtrar): vuelve a la última válida.
+        if ($stops->isEmpty() && $stops->currentPage() > 1) {
+            return redirect()->route('stops.index', array_filter([
+                'q'    => $q ?: null,
+                'page' => $stops->lastPage() > 1 ? $stops->lastPage() : null,
+            ]));
+        }
+
+        $totals = $withLines ? $this->stopTotals($stops->getCollection()) : [];
+
+        $stops->through(fn (Stop $stop) => [
+            'id'         => $stop->id,
+            'name'       => $stop->name,
+            'latitude'   => $stop->latitude,
+            'longitude'  => $stop->longitude,
+            'created_at' => $stop->created_at?->timezone(config('app.timezone'))->format('d/m/Y H:i'),
+            'lines'      => $withLines ? $this->groupLines($stop, $totals) : [],
+        ]);
+
+        return Inertia::render('Stops/Index', [
+            'stops'   => $stops,
+            'filters' => ['q' => $q],
+        ]);
+    }
+
+    public function store(StoreStopRequest $request): RedirectResponse
+    {
+        Stop::create($request->validated());
 
         return redirect()
             ->route('stops.index')
             ->with('success', 'Parada registrada correctamente.');
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Stop $stop)
+    public function update(UpdateStopRequest $request, Stop $stop): RedirectResponse
     {
-        $validated = $request->validate([
-            'name'      => 'required|string|max:20|unique:stops,name,' . $stop->id,
-            'latitude'  => 'required|numeric|between:-90,90',
-            'longitude' => 'required|numeric|between:-180,180',
-        ]);
+        $stop->update($request->validated());
 
-        $stop->update($validated);
+        return back()->with('success', 'Parada actualizada correctamente.');
+    }
 
-        return redirect()
-            ->route('stops.index')
-            ->with('success', 'Parada actualizada correctamente.');
+    /** Total de paradas por ruta (una sola consulta agregada). */
+    private function stopTotals($stops): array
+    {
+        $routeIds = $stops->flatMap(fn (Stop $s) => $s->routes->pluck('id'))->unique()->values();
+        if ($routeIds->isEmpty()) {
+            return [];
+        }
+
+        return DB::table('route_stop')
+            ->whereIn('route_id', $routeIds)
+            ->groupBy('route_id')
+            ->selectRaw('route_id, COUNT(*) as total')
+            ->pluck('total', 'route_id')
+            ->all();
+    }
+
+    /** Líneas de la parada agrupadas por nombre (ida y vuelta juntas). */
+    private function groupLines(Stop $stop, array $totals): array
+    {
+        return $stop->routes
+            ->filter(fn ($route) => $route->line !== null)
+            ->groupBy(fn ($route) => $route->line->name)
+            ->map(function ($routes, $name) use ($totals) {
+                $first = $routes->first()->line;
+
+                return [
+                    'name'       => $name,
+                    'color'      => $first->color,
+                    'active'     => (bool) $first->active,
+                    'directions' => $routes
+                        ->sortBy(fn ($r) => $r->line->direction === 'ida' ? 0 : 1)
+                        ->map(fn ($r) => [
+                            'direction'   => $r->line->direction,
+                            'stop_order'  => (int) $r->pivot->stop_order,
+                            'stops_total' => (int) ($totals[$r->id] ?? 0),
+                            'stop_type'   => $r->pivot->stop_type,
+                            'on_sign'     => (bool) $r->pivot->on_sign,
+                        ])
+                        ->values()
+                        ->all(),
+                ];
+            })
+            ->sortKeys()
+            ->values()
+            ->all();
     }
 }

@@ -68,10 +68,11 @@ class RolePermissionSeeder extends Seeder
         Role::firstOrCreate(['name' => 'admin'])
             ->syncPermissions(Permission::whereNotIn('name', self::ADMIN_EXCLUDED)->get());
 
-        // Directiva/Gerente: ve todo, gestiona actas y ve informes.
+        // Directiva/Gerente: ve pagos y paradas (solo lectura), gestiona actas y ve informes.
         // NO edita cuotas ni afiliados.
         Role::firstOrCreate(['name' => 'manager'])->syncPermissions([
             'payments.view',
+            'stops.view',
             'minutes.view', 'minutes.create', 'minutes.edit', 'minutes.delete',
             'reports.view'
         ]);
@@ -83,7 +84,7 @@ class RolePermissionSeeder extends Seeder
             'vehicles.view', 'vehicles.create', 'vehicles.edit',
             'charges.view', 'charges.create', 'charges.edit',
             'payments.view', 'payments.create',
-            'lines.view',
+            'lines.view', 'stops.view',
             'assignments.view',
         ]);
 

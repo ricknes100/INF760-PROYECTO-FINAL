@@ -69,10 +69,10 @@ test('acceso a listados según el rol', function (string $role, string $url, boo
 })->with(function () {
     $matrix = [
         //            members lines  stops  charges my-account my-line
-        // El gerente (Directiva) solo ve pagos, actas e informes; el secretario no ve paradas.
+        // El gerente (Directiva) ve pagos, paradas (solo lectura), actas e informes; el secretario ve paradas en solo lectura.
         'admin'     => [true,  true,  true,  true,  false, false],
-        'manager'   => [false, false, false, false, false, false],
-        'secretary' => [true,  true,  false, true,  false, false],
+        'manager'   => [false, false, true,  false, false, false],
+        'secretary' => [true,  true,  true,  true,  false, false],
         'member'    => [false, false, false, false, true,  true],
     ];
     $urls = ['/members', '/lines', '/stops', '/charges', '/my-account', '/my-line'];
@@ -158,10 +158,10 @@ test('el menú recibe solo los permisos que cada rol puede usar', function (stri
             }
         });
 })->with([
-    'manager'   => ['manager', ['payments.view', 'minutes.view', 'minutes.create', 'reports.view'],
+    'manager'   => ['manager', ['payments.view', 'stops.view', 'minutes.view', 'minutes.create', 'reports.view'],
                     ['members.view', 'members.edit', 'charges.view', 'charges.edit', 'lines.view', 'assignments.view', 'users.view']],
-    'secretary' => ['secretary', ['members.edit', 'vehicles.create', 'charges.create', 'payments.create', 'lines.view'],
-                    ['lines.create', 'stops.create', 'minutes.view', 'users.view']],
+    'secretary' => ['secretary', ['members.edit', 'vehicles.create', 'charges.create', 'payments.create', 'lines.view', 'stops.view'],
+                    ['lines.create', 'stops.create', 'stops.edit', 'minutes.view', 'users.view']],
     'member'    => ['member', ['account.view', 'assignment.view'],
                     ['members.view', 'lines.view', 'charges.view', 'payments.view']],
 ]);
