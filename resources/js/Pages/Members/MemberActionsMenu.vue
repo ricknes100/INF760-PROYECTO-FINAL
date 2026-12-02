@@ -1,8 +1,9 @@
 <script setup>
-import { computed, nextTick, onBeforeUnmount, ref } from 'vue';
+import { computed, ref } from 'vue';
 import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/vue';
 import { DotsVertical } from '@boxicons/vue';
 import { useAuth } from '@/Composables/useAuth';
+import { useFloatingMenu } from '@/Composables/useFloatingMenu';
 
 const props = defineProps({
     member: { type: Object, required: true },
@@ -18,50 +19,10 @@ const canDeactivate = computed(() => can('members.edit') && props.member.status 
 const canDelete = computed(() => can('members.delete'));
 const hasOptions = computed(() => canActivate.value || canDeactivate.value || canDelete.value);
 
-// El menú se teletransporta al <body> con posición fija: así no lo recorta el
-// contenedor con overflow-hidden de la tabla, ni siquiera en las últimas filas.
-const MENU_WIDTH = 176;
+// El menú se teletransporta al <body> con posición fija (ver useFloatingMenu).
 const buttonRef = ref(null);
-const position = ref({ top: 0, left: 0 });
-let listening = false;
-
 const optionCount = computed(() => [canActivate.value, canDeactivate.value, canDelete.value].filter(Boolean).length);
-
-const reposition = () => {
-    const el = buttonRef.value?.$el;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const height = optionCount.value * 40 + 16;
-    const fitsBelow = rect.bottom + height + 8 <= window.innerHeight;
-
-    position.value = {
-        top: fitsBelow ? rect.bottom + 4 : Math.max(8, rect.top - height - 4),
-        left: Math.max(8, Math.min(rect.right - MENU_WIDTH, window.innerWidth - MENU_WIDTH - 8)),
-    };
-};
-
-const startListening = () => {
-    if (listening) return;
-    window.addEventListener('scroll', reposition, true);
-    window.addEventListener('resize', reposition);
-    listening = true;
-};
-
-const stopListening = () => {
-    if (!listening) return;
-    window.removeEventListener('scroll', reposition, true);
-    window.removeEventListener('resize', reposition);
-    listening = false;
-};
-
-const onToggle = async () => {
-    reposition();
-    startListening();
-    await nextTick();
-    reposition();
-};
-
-onBeforeUnmount(stopListening);
+const { position, onToggle, stopListening } = useFloatingMenu(buttonRef, optionCount, 176);
 
 const itemClass = (active, danger = false) => [
     'block w-full px-4 py-2 text-left text-sm',

@@ -35,7 +35,7 @@ class StopController extends Controller
                 $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], StopRules::fold($q)).'%';
                 $query->whereRaw(StopRules::foldSql('name')." LIKE ? ESCAPE '!'", [$like]);
             })
-            ->when($withLines, fn ($query) => $query->with('routes.line:id,name,direction,color,active'));
+            ->when($withLines, fn ($query) => $query->with('routes.line:id,name,direction,color,active,pair_id'));
 
         $stops = $query->paginate(self::PER_PAGE)->withQueryString();
 
@@ -101,9 +101,10 @@ class StopController extends Controller
     {
         return $stop->routes
             ->filter(fn ($route) => $route->line !== null)
-            ->groupBy(fn ($route) => $route->line->name)
-            ->map(function ($routes, $name) use ($totals) {
-                $first = $routes->first()->line;
+            ->groupBy(fn ($route) => min($route->line->id, $route->line->pair_id ?? $route->line->id))   // una línea = su pareja ida/vuelta
+            ->map(function ($routes) use ($totals) {
+                $first = $routes->sortBy(fn ($r) => $r->line->direction === 'ida' ? 0 : 1)->first()->line;
+                $name = $first->name;
 
                 return [
                     'name'       => $name,
@@ -122,7 +123,7 @@ class StopController extends Controller
                         ->all(),
                 ];
             })
-            ->sortKeys()
+            ->sortBy('name')
             ->values()
             ->all();
     }

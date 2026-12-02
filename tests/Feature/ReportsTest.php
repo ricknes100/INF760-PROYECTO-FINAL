@@ -214,6 +214,8 @@ describe('informe de asignaciones', function () {
         $lineAv = Line::create(['name' => 'A', 'direction' => 'vuelta', 'color' => '0ea5e9', 'active' => true]);
         $lineB = Line::create(['name' => 'B', 'direction' => 'ida', 'color' => 'f43f5e', 'active' => true]);
         $lineBv = Line::create(['name' => 'B', 'direction' => 'vuelta', 'color' => 'f43f5e', 'active' => true]);
+        \App\Support\LinePairing::link($lineA, $lineAv);
+        \App\Support\LinePairing::link($lineB, $lineBv);
 
         $add = fn ($line, $member, $date, $status = 'aprobado') => Assignment::create([
             'line_id' => $line->id, 'member_id' => $member->id, 'date' => $date, 'status' => $status,

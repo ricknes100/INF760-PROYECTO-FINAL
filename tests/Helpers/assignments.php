@@ -82,6 +82,8 @@ function makeLinePairs(array $names, bool $withRoutes = false): array
                 );
             }
         }
+
+        \App\Support\LinePairing::link($pairs[$name]['ida'], $pairs[$name]['vuelta']);
     }
 
     return $pairs;

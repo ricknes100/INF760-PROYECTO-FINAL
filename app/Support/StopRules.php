@@ -18,7 +18,7 @@ class StopRules
     /** Nombre normalizado: sin espacios sobrantes (también internos). */
     public static function normalizeName(mixed $name): mixed
     {
-        return is_string($name) ? trim(preg_replace('/\s+/u', ' ', $name)) : $name;
+        return Fold::name($name);
     }
 
     public static function rules(?Stop $ignore = null): array
@@ -57,24 +57,13 @@ class StopRules
         ];
     }
 
-    /** Expresión SQL que ignora mayúsculas y tildes (portable: SQLite y PostgreSQL). */
-    public const ACCENTS = [
-        'á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ü' => 'u',
-        'Á' => 'a', 'É' => 'e', 'Í' => 'i', 'Ó' => 'o', 'Ú' => 'u', 'Ü' => 'u',
-    ];
-
     public static function foldSql(string $column): string
     {
-        $expr = $column;
-        foreach (self::ACCENTS as $from => $to) {
-            $expr = "REPLACE($expr, '$from', '$to')";
-        }
-
-        return "LOWER($expr)";
+        return Fold::sql($column);
     }
 
     public static function fold(string $text): string
     {
-        return mb_strtolower(strtr($text, self::ACCENTS));
+        return Fold::text($text);
     }
 }

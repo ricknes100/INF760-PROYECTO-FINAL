@@ -33,8 +33,9 @@ function stMake(int $n): void
 /** Línea (ida/vuelta) con la ruta de cada sentido pasando por las paradas indicadas, en orden. */
 function stLine(string $name, array $directions, bool $active = true, string $color = '0ea5e9'): void
 {
+    $rows = [];
     foreach ($directions as $direction => $stops) {
-        $line = Line::create(['name' => $name, 'direction' => $direction, 'color' => $color, 'active' => $active]);
+        $rows[$direction] = $line = Line::create(['name' => $name, 'direction' => $direction, 'color' => $color, 'active' => $active]);
         $route = LineRoute::create(['line_id' => $line->id, 'distance_km' => 1, 'path' => [], 'available' => true]);
         $total = count($stops);
         foreach (array_values($stops) as $i => $stop) {
@@ -44,6 +45,10 @@ function stLine(string $name, array $directions, bool $active = true, string $co
                 'on_sign'    => $i === 1,
             ]);
         }
+    }
+
+    if (count($rows) === 2) {
+        \App\Support\LinePairing::link($rows['ida'], $rows['vuelta']);
     }
 }
 
@@ -266,13 +271,13 @@ describe('permisos', function () {
         expect($stop->fresh()->name)->toBe('S1')->and(Stop::count())->toBe(1);
     })->with(['manager', 'secretary']);
 
-    it('el gerente no recibe líneas (no tiene lines.view)', function () {
+    it('el gerente (solo lectura) también ve las líneas de cada parada', function () {
         $stop = Stop::create(['name' => 'S1', 'latitude' => -19.5, 'longitude' => -65.7]);
         stLine('A', ['ida' => [$stop, Stop::create(['name' => 'S2', 'latitude' => -19.5, 'longitude' => -65.7])]]);
 
         $rows = stProps($this->actingAs(stUser('manager'))->get('/stops'))['stops']['data'];
 
-        expect($rows[0]['lines'])->toBe([]);
+        expect($rows[0]['lines'])->toHaveCount(1)->and($rows[0]['lines'][0]['name'])->toBe('A');
     });
 
     it('el afiliado recibe 403 y sin sesión redirige al login', function () {

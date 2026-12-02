@@ -42,8 +42,11 @@ class AssignmentsReport
     /** @return array<int, array{name: string, color: string, total: int}> */
     public function byLine(): array
     {
-        return $this->query()->groupBy('l.name')->orderBy('l.name')
-            ->selectRaw('l.name, MIN(l.color) as color, COUNT(*) as total')
+        // Una línea = su pareja ida/vuelta: se agrupa por la fila representante (la ida).
+        $rep = "CASE WHEN l.direction = 'vuelta' AND l.pair_id IS NOT NULL THEN l.pair_id ELSE l.id END";
+
+        return $this->query()->groupByRaw($rep)->orderByRaw('MIN(l.name)')
+            ->selectRaw('MIN(l.name) as name, MIN(l.color) as color, COUNT(*) as total')
             ->get()->map(fn ($r) => ['name' => $r->name, 'color' => $r->color, 'total' => (int) $r->total])->all();
     }
 

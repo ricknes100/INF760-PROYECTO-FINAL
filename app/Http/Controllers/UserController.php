@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Support\Avatars;
 use App\Support\UserGuards;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -25,6 +27,19 @@ class UserController extends Controller
     /** Roles que se pueden asignar desde aquí: "member" nace al registrar un afiliado. */
     public const ASSIGNABLE_ROLES = ['admin', 'manager', 'secretary'];
 
+    public const ROLE_LABELS = [
+        'admin' => 'Administrador', 'manager' => 'Gerente (Directiva)', 'secretary' => 'Secretario', 'member' => 'Afiliado',
+    ];
+
+    /** Módulo de un permiso (la parte antes del punto) => etiqueta, en el orden en que se muestran. */
+    private const MODULE_LABELS = [
+        'users' => 'Usuarios', 'members' => 'Afiliados', 'vehicles' => 'Vehículos', 'lines' => 'Líneas',
+        'stops' => 'Paradas', 'charges' => 'Cobros', 'payments' => 'Pagos', 'minutes' => 'Actas',
+        'assignments' => 'Asignaciones', 'reports' => 'Informes', 'account' => 'Mi estado de cuenta', 'assignment' => 'Mi línea asignada',
+    ];
+
+    private const ACTION_LABELS = ['view' => 'Ver', 'create' => 'Crear', 'edit' => 'Editar', 'delete' => 'Eliminar'];
+
     public function index(Request $request): Response
     {
         $this->authorizeAction($request, 'users.view');
@@ -41,7 +56,8 @@ class UserController extends Controller
         $q = trim($filters['q'] ?? '');
 
         $users = User::query()
-            ->with(['roles:id,name', 'member:id,user_id'])   // sin N+1
+            // Sin N+1: roles y, para el avatar, el afiliado con la columna de la foto (la ruta interna no se envía).
+            ->with(['roles:id,name', 'member:id,user_id,person_id', 'member.person:ci,photo'])
             ->when($q !== '', function ($query) use ($q) {
                 $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($q)).'%';
                 $query->where(fn ($w) => $w
@@ -63,6 +79,48 @@ class UserController extends Controller
             // Contraseña generada por el sistema: se lee del flash, así se muestra una sola vez.
             'initialPassword' => $request->session()->get('initial_password'),
         ]);
+    }
+
+    /** Información de un usuario (JSON para el modal "Ver"). Nunca incluye contraseña, hash, tokens ni la ruta de la foto. */
+    public function show(Request $request, User $user): JsonResponse
+    {
+        $this->authorizeAction($request, 'users.view');
+
+        $viewer = $request->user();
+        $user->load(['roles.permissions', 'member.person', 'member.license']);
+        $role = $user->roles->first();
+
+        $data = [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'role' => $role?->name,
+            'role_label' => $role ? (self::ROLE_LABELS[$role->name] ?? $role->name) : null,
+            'active' => (bool) $user->active,
+            'must_change_password' => (bool) $user->must_change_password,
+            'last_login_at' => $user->last_login_at?->format('Y-m-d H:i'),
+            'created_at' => $user->created_at?->format('Y-m-d H:i'),
+            'avatar_url' => Avatars::urlFor($user, $viewer),
+            'permissions' => $this->groupedPermissions($role?->permissions ?? collect()),
+            'member' => null,
+        ];
+
+        // Los datos de afiliado solo los ve quien tiene members.view.
+        if ($user->member && $viewer->can('members.view')) {
+            $member = $user->member;
+            $data['member'] = [
+                'ci' => $member->person_id,
+                'full_name' => $member->person?->full_name,
+                'phone' => $member->person?->phone,
+                'status' => $member->status,
+                'affiliation_date' => $member->affiliation_date?->toDateString(),
+                'license_number' => $member->license?->license_number,
+                'license_expiration' => $member->license?->expiration_date?->toDateString(),
+                'vehicles_count' => $member->vehicles()->count(),
+            ];
+        }
+
+        return response()->json($data);
     }
 
     public function store(Request $request): RedirectResponse
@@ -234,6 +292,32 @@ class UserController extends Controller
 
     // ------------------------------------------------------------------ utilidades
 
+    /**
+     * Permisos agrupados por módulo, con etiquetas en español: [['module', 'label', 'actions' => ['Ver', ...]]].
+     *
+     * @param  iterable<\Spatie\Permission\Models\Permission>  $permissions
+     */
+    private function groupedPermissions(iterable $permissions): array
+    {
+        $groups = [];
+        foreach ($permissions as $permission) {
+            [$module, $action] = array_pad(explode('.', $permission->name, 2), 2, 'view');
+            $groups[$module][] = self::ACTION_LABELS[$action] ?? $action;
+        }
+
+        $result = [];
+        foreach (array_merge(array_keys(self::MODULE_LABELS), array_diff(array_keys($groups), array_keys(self::MODULE_LABELS))) as $module) {
+            if (isset($groups[$module])) {
+                $actions = array_values(array_unique($groups[$module]));
+                $order = array_flip(array_values(self::ACTION_LABELS));
+                usort($actions, fn ($a, $b) => ($order[$a] ?? 99) <=> ($order[$b] ?? 99));   // Ver, Crear, Editar, Eliminar
+                $result[] = ['module' => $module, 'label' => self::MODULE_LABELS[$module] ?? $module, 'actions' => $actions];
+            }
+        }
+
+        return $result;
+    }
+
     private function authorizeAction(Request $request, string $permission): void
     {
         abort_unless($request->user()?->can($permission), 403);
@@ -309,6 +393,8 @@ class UserController extends Controller
             'last_login_at' => $u->last_login_at?->format('Y-m-d H:i'),
             'is_member' => $u->member !== null,
             'is_self' => $u->is($actor),
+            // URL protegida de la foto del afiliado (o null: se muestra la silueta por defecto).
+            'avatar_url' => Avatars::urlFor($u, $actor),
         ];
     }
 

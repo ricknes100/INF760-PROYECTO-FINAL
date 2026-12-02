@@ -184,7 +184,7 @@ describe('acceso a usuarios', function () {
         expect($json)->not->toContain('"password"')->not->toContain('remember_token')->not->toContain('TOKEN-SECRETO-123')
             ->and($json)->not->toContain($admin->password)
             ->and(array_keys(umProps($response)['users']['data'][0]))
-            ->toBe(['id', 'name', 'email', 'role', 'active', 'must_change_password', 'last_login_at', 'is_member', 'is_self'])
+            ->toBe(['id', 'name', 'email', 'role', 'active', 'must_change_password', 'last_login_at', 'is_member', 'is_self', 'avatar_url'])
             ->and(umProps($response)['initialPassword'])->toBeNull();
     });
 

@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import MapView from '@/Components/mapview/MapView.vue';
-import { Location, Directions, Path } from '@boxicons/vue';
+import { Location, Directions, Path, FileReport } from '@boxicons/vue';
 import { useAuth } from '@/Composables/useAuth';
 
 const props = defineProps({
@@ -10,6 +10,7 @@ const props = defineProps({
     label: { type: String, required: true },       // 'ida' | 'vuelta'
     color: { type: String, required: true },       // sin '#', como se guarda
     active: { type: Boolean, default: true },
+    reportUrl: { type: String, default: null },   // reporte PDF de la línea (lines.view)
 });
 
 defineEmits(['edit', 'deactivate']);
@@ -18,7 +19,6 @@ const { can } = useAuth();
 
 const hex = computed(() => '#' + props.color);
 const stops = computed(() => props.direction?.stops ?? []);
-const sign = computed(() => stops.value.filter(s => s.on_sign));
 const origin = computed(() => stops.value[0]?.name ?? '—');
 const destination = computed(() => (stops.value.length > 1 ? stops.value[stops.value.length - 1].name : '—'));
 </script>
@@ -41,16 +41,6 @@ const destination = computed(() => (stops.value.length > 1 ? stops.value[stops.v
             </div>
             <p><span class="text-slate-500">Origen:</span> {{ origin }} · <span class="text-slate-500">Destino:</span> {{ destination }}</p>
 
-            <div class="rounded-lg border p-3" :style="{ borderColor: hex, backgroundColor: hex + '14' }">
-                <p class="font-semibold mb-1" :style="{ color: hex }">Cartel</p>
-                <ol v-if="sign.length" class="space-y-0.5">
-                    <li v-for="stop in sign" :key="stop.id" class="truncate">
-                        <span class="text-slate-500">{{ stop.order }}.</span> {{ stop.name }}
-                    </li>
-                </ol>
-                <p v-else class="text-slate-400 italic">Sin paradas en el cartel.</p>
-            </div>
-
             <div>
                 <p class="font-semibold text-slate-600 mb-1">Paradas en orden</p>
                 <ol class="space-y-1 max-h-48 overflow-y-auto pr-1">
@@ -63,7 +53,11 @@ const destination = computed(() => (stops.value.length > 1 ? stops.value[stops.v
                 </ol>
             </div>
 
-            <div class="flex gap-2">
+            <div class="flex flex-wrap gap-2">
+                <a v-if="reportUrl && can('lines.view')" :href="reportUrl" target="_blank" rel="noopener"
+                    class="px-4 py-2 rounded-md border border-slate-500 inline-flex items-center gap-1" aria-label="Reporte PDF">
+                    <FileReport size="sm" /> Reporte PDF
+                </a>
                 <button v-if="can('lines.edit')" type="button"
                     class="px-4 py-2 rounded-md border border-slate-500" @click="$emit('edit')">Editar</button>
                 <button v-if="can('lines.delete') && active" type="button"

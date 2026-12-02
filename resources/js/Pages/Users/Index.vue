@@ -3,9 +3,12 @@ import { ref, computed, watch, onBeforeUnmount } from 'vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { useAuth } from '@/Composables/useAuth';
-import { Plus, Pencil, Search } from '@boxicons/vue';
+import { Plus, Pencil, Eye, Search } from '@boxicons/vue';
+import UserAvatar from '@/Components/UserAvatar.vue';
+import UserActionsMenu from './UserActionsMenu.vue';
 import UserFormModal from './Modals/UserFormModal.vue';
 import ResetPasswordModal from './Modals/ResetPasswordModal.vue';
+import DetailModal from './Modals/DetailModal.vue';
 
 const props = defineProps({
     users: Object,
@@ -86,6 +89,7 @@ const dismissPassword = () => {
 const showForm = ref(false);
 const editing = ref(null);
 const resetting = ref(null);
+const viewing = ref(null);
 
 const openCreate = () => {
     editing.value = null;
@@ -93,6 +97,7 @@ const openCreate = () => {
 };
 
 const openEdit = (user) => {
+    viewing.value = null;
     editing.value = user;
     showForm.value = true;
 };
@@ -176,9 +181,14 @@ const remove = (user) => {
                         <tbody>
                             <tr v-for="user in users.data" :key="user.id" class="border-t border-gray-200 text-gray-600">
                                 <td>
-                                    {{ user.name }}
-                                    <span v-if="user.is_self" class="text-xs text-slate-400">(tú)</span>
-                                    <span v-if="user.must_change_password" class="badge badge-warning ml-1" title="Debe cambiar su contraseña temporal">Contraseña temporal</span>
+                                    <div class="flex items-center gap-3">
+                                        <UserAvatar :photo-url="user.avatar_url" :name="user.name" size="sm" />
+                                        <div>
+                                            {{ user.name }}
+                                            <span v-if="user.is_self" class="text-xs text-slate-400">(tú)</span>
+                                            <span v-if="user.must_change_password" class="badge badge-warning ml-1" title="Debe cambiar su contraseña temporal">Contraseña temporal</span>
+                                        </div>
+                                    </div>
                                 </td>
                                 <td>{{ user.email }}</td>
                                 <td>{{ ROLE_LABELS[user.role] ?? user.role ?? '—' }}</td>
@@ -186,13 +196,18 @@ const remove = (user) => {
                                     <span class="badge" :class="user.active ? 'badge-success' : 'badge-danger'">{{ user.active ? 'Activo' : 'Inactivo' }}</span>
                                 </td>
                                 <td class="whitespace-nowrap">{{ formatLastLogin(user.last_login_at) }}</td>
-                                <td class="whitespace-nowrap text-sm">
-                                    <button v-if="can('users.edit')" type="button" class="btn-icon" aria-label="Editar" @click="openEdit(user)"><Pencil /></button>
-                                    <button v-if="can('users.edit')" type="button" class="px-2 text-primary hover:underline" @click="resetting = user">Restablecer contraseña</button>
-                                    <button v-if="can('users.edit') && !user.is_self" type="button" class="px-2 text-slate-600 hover:underline" @click="toggleActive(user)">
-                                        {{ user.active ? 'Desactivar' : 'Activar' }}
+                                <td class="text-slate-500 whitespace-nowrap">
+                                    <button type="button" class="btn-icon" title="Ver" aria-label="Ver" @click="viewing = user">
+                                        <Eye />
                                     </button>
-                                    <button v-if="can('users.delete') && !user.is_self" type="button" class="px-2 text-red-600 hover:underline" @click="remove(user)">Eliminar</button>
+                                    <button v-if="can('users.edit')" type="button" class="btn-icon" title="Editar" aria-label="Editar" @click="openEdit(user)">
+                                        <Pencil />
+                                    </button>
+                                    <UserActionsMenu
+                                        :user="user"
+                                        @reset-password="resetting = user"
+                                        @toggle-active="toggleActive(user)"
+                                        @delete="remove(user)" />
                                 </td>
                             </tr>
                             <tr v-if="!users.data.length">
@@ -217,5 +232,6 @@ const remove = (user) => {
 
         <UserFormModal :open="showForm" :user="editing" :roles="assignableRoles" @close="showForm = false" />
         <ResetPasswordModal :open="!!resetting" :user="resetting" @close="resetting = null" />
+        <DetailModal :open="!!viewing" :user="viewing" @close="viewing = null" @edit="openEdit" />
     </AuthenticatedLayout>
 </template>

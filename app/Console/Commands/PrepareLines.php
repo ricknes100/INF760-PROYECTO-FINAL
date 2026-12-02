@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Line;
 use App\Support\Geo;
 use App\Support\LineBuilder;
+use App\Support\LinePairing;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -47,21 +48,32 @@ class PrepareLines extends Command
                 }
             });
 
-            // 2) Parejas faltantes: copia invertida de la fila existente.
-            Line::with('route')->orderBy('id')->get()
-                ->groupBy('name')
-                ->each(function ($rows, $name) use ($dry, &$pairs) {
-                    if ($rows->count() >= 2) {
+            // 2) Parejas faltantes (filas sin pair_id): se enlaza con la fila contraria del mismo
+            //    nombre si existe; si no, se crea la que falta como copia invertida.
+            Line::with('route')->whereNull('pair_id')->orderBy('id')->get()
+                ->each(function (Line $line) use ($dry, &$pairs) {
+                    $line = $line->fresh('route');
+                    if ($line->pair_id !== null) {
+                        return;   // ya se enlazó al procesar su contraria
+                    }
+
+                    $missing = $line->direction === 'ida' ? 'vuelta' : 'ida';
+                    $other = Line::whereNull('pair_id')->where('name', $line->name)->where('direction', $missing)->first();
+                    $pairs++;
+
+                    if ($other) {
+                        $this->line("Pareja sin enlazar: {$line->name} -> se enlazan ida y vuelta.");
+                        if (! $dry) {
+                            LinePairing::link($line, $other);
+                        }
+
                         return;
                     }
 
-                    $line = $rows->first();
-                    $missing = $line->direction === 'ida' ? 'vuelta' : 'ida';
-                    $pairs++;
-                    $this->line("Pareja faltante: {$name} ({$line->direction}) -> se crea la {$missing} invertida.");
+                    $this->line("Pareja faltante: {$line->name} ({$line->direction}) -> se crea la {$missing} invertida.");
 
                     if (! $dry) {
-                        LineBuilder::createReversedPartner($line->fresh('route'));
+                        LineBuilder::createReversedPartner($line);
                     }
                 });
         });

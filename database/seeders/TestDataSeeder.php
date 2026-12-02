@@ -325,11 +325,13 @@ class TestDataSeeder extends Seeder
         }
 
         foreach (self::LINES as $name => [$color, $km, $stopNames]) {
+            $rows = [];
             foreach (['ida' => $stopNames, 'vuelta' => array_reverse($stopNames)] as $direction => $names) {
                 $line = Line::firstOrCreate(
                     ['name' => $name, 'direction' => $direction],
                     ['color' => $color, 'active' => true]
                 );
+                $rows[$direction] = $line;
 
                 // Trazo provisional uniendo las paradas; la distancia de ejemplo se conserva.
                 $path = array_map(fn ($n) => ['lat' => (float) $stops[$n]->latitude, 'lng' => (float) $stops[$n]->longitude], $names);
@@ -351,6 +353,11 @@ class TestDataSeeder extends Seeder
                         ]
                     );
                 }
+            }
+
+            // Ida y vuelta quedan enlazadas como una sola línea (idempotente).
+            if ($rows['ida']->fresh()->pair_id === null) {
+                \App\Support\LinePairing::link($rows['ida'], $rows['vuelta']);
             }
         }
     }

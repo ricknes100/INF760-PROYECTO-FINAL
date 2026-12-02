@@ -13,6 +13,7 @@ import {
 } from '@headlessui/vue';
 import { X, Bus } from '@boxicons/vue';
 import DirectionPanel from '../Components/DirectionPanel.vue';
+import LineCartel from '../Components/LineCartel.vue';
 
 defineProps({
     open: Boolean,
@@ -53,6 +54,8 @@ defineEmits(['close', 'edit', 'deactivate']);
                                 </button>
                             </div>
 
+                            <LineCartel v-if="line" :line="line" class="mt-4" />
+
                             <div class="w-full">
                                 <TabGroup>
                                     <TabList class="flex space-x-2 p-2 h-12">
@@ -65,17 +68,6 @@ defineEmits(['close', 'edit', 'deactivate']);
                                     </TabList>
                                     <TabPanels>
                                         <TabPanel>
-                                            <div class="flex items-center gap-x-4 mb-4">
-                                                <div class="h-16 w-16 flex flex-col items-center justify-center rounded-lg"
-                                                    :style="{ backgroundColor: '#' + line.color + '4D', color: '#' + line.color }">
-                                                    <span class="uppercase text-xs">Línea</span>
-                                                    <span class="text-3xl font-bold">{{ line.name }}</span>
-                                                </div>
-                                                <span class="badge" :class="line.active ? 'badge-success' : 'badge-error'">
-                                                    {{ line.active ? 'Activo' : 'Inactivo' }}
-                                                </span>
-                                            </div>
-
                                             <TabGroup>
                                                 <TabList class="flex space-x-2 mb-3">
                                                     <Tab v-for="dir in ['ida', 'vuelta']" :key="dir" v-slot="{ selected }" as="template">
@@ -92,6 +84,7 @@ defineEmits(['close', 'edit', 'deactivate']);
                                                             :label="dir"
                                                             :color="line.color"
                                                             :active="line.active"
+                                                            :report-url="route('lines.report', line.id)"
                                                             @edit="$emit('edit', line)"
                                                             @deactivate="$emit('deactivate', line)" />
                                                     </TabPanel>

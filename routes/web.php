@@ -13,6 +13,7 @@ use App\Http\Controllers\AccountStatementController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\MemberPhotoController;
 use App\Http\Controllers\LineController;
+use App\Http\Controllers\LineReportController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\MemberPortalController;
 use App\Http\Controllers\ProfileController;
@@ -82,6 +83,7 @@ Route::middleware(['auth', 'permission:vehicles.create'])->group(function () {
 // --- Líneas ---
 Route::middleware(['auth', 'permission:lines.view'])->group(function () {
     Route::get('/lines', [LineController::class, 'index'])->name('lines.index');
+    Route::get('/lines/{line}/report', [LineReportController::class, 'show'])->name('lines.report');
 });
 Route::middleware(['auth', 'permission:lines.create'])->group(function () {
     Route::post('/lines', [LineController::class, 'store'])->name('lines.store');
@@ -139,6 +141,7 @@ Route::middleware(['auth', 'permission:minutes.delete'])->group(function () {
 // --- Usuarios (solo admin: users.*) ---
 Route::middleware(['auth', 'permission:users.view'])->group(function () {
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    Route::get('/users/{user}', [UserController::class, 'show'])->name('users.show');
 });
 Route::middleware(['auth', 'permission:users.create'])->group(function () {
     Route::post('/users', [UserController::class, 'store'])->name('users.store');

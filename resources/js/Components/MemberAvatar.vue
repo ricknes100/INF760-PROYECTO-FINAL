@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
+import { avatarSizeClass } from '@/Composables/useAvatar';
 
 // Foto redonda del afiliado; si no tiene (o no carga), avatar con sus iniciales.
 const props = defineProps({
@@ -26,11 +27,7 @@ const color = computed(() => {
     return PALETTE[hash % PALETTE.length];
 });
 
-const sizeClass = computed(() => ({
-    sm: 'h-10 w-10 text-sm',
-    md: 'h-14 w-14 text-lg',
-    lg: 'h-20 w-20 text-2xl',
-}[props.size] ?? 'h-14 w-14 text-lg'));
+const sizeClass = computed(() => avatarSizeClass(props.size, true));
 </script>
 
 <template>

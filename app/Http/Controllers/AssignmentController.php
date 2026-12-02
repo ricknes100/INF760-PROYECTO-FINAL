@@ -37,7 +37,7 @@ class AssignmentController extends Controller
         // Respaldo del scheduler: si hoy no hay ninguna asignación aprobada, se genera.
         $generator->ensureToday();
 
-        $all = Assignment::with(['line:id,name,color', 'member.person', 'member.vehicles'])
+        $all = Assignment::with(['line:id,name,color,direction,pair_id', 'member.person', 'member.vehicles'])
             ->where('date', $date)
             ->where('status', 'aprobado')
             ->get()
@@ -47,14 +47,14 @@ class AssignmentController extends Controller
                 'member' => $a->member?->person?->full_name,
                 'ci' => $a->member?->person_id,
                 'plate' => $this->plate($a->member),
-                'line' => ['name' => $a->line?->name, 'color' => $a->line?->color],
+                'line' => ['id' => $a->line?->representative()->id, 'name' => $a->line?->name, 'color' => $a->line?->color],
             ])
             ->sortBy(fn ($row) => $this->normalize((string) $row['member']))
             ->values();
 
         // Conteo por línea sobre todo el día (no depende de los filtros).
-        $perLine = $all->groupBy(fn ($row) => $row['line']['name'])
-            ->map(fn ($rows, $name) => ['name' => $name, 'color' => $rows->first()['line']['color'], 'total' => $rows->count()])
+        $perLine = $all->groupBy(fn ($row) => $row['line']['id'])   // una línea = su pareja ida/vuelta
+            ->map(fn ($rows) => ['name' => $rows->first()['line']['name'], 'color' => $rows->first()['line']['color'], 'total' => $rows->count()])
             ->sortBy('name')->values();
 
         $tokens = preg_split('/\s+/', $this->normalize($search), -1, PREG_SPLIT_NO_EMPTY);
@@ -109,7 +109,7 @@ class AssignmentController extends Controller
             'hasDay' => $hasDay,
             'history' => $history,
             'generations' => $generations,
-            'lines' => Line::orderBy('name')->distinct()->pluck('name')->values(),
+            'lines' => Line::representatives()->orderBy('name')->pluck('name')->values(),
             'schedule' => [
                 'time' => $time,
                 'timezone' => config('app.timezone'),

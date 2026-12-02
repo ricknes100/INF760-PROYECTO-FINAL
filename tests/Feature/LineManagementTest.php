@@ -320,6 +320,7 @@ test('asignados: suma las asignaciones aprobadas de hoy de ambas direcciones o n
 
 test('el listado no genera consultas N+1', function () {
     $count = function (int $lines) {
+        DB::table('lines')->update(['pair_id' => null]);   // la FK (restrict) impide borrar una pareja de golpe
         Line::query()->delete();
         $stops = makeStops(3);
         foreach (range(1, $lines) as $i) {
@@ -402,7 +403,7 @@ test('ver el listado requiere lines.view', function (string $role, int $status) 
     $this->actingAs(lineUser($role))->get('/lines')->assertStatus($status);
 })->with([
     'admin' => ['admin', 200],
-    'manager' => ['manager', 403],   // la Directiva no tiene lines.view
+    'manager' => ['manager', 200],   // la Directiva ve las líneas (solo lectura)
     'secretary' => ['secretary', 200],
     'member' => ['member', 403],
 ]);

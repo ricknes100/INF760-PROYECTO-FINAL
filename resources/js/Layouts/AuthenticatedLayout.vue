@@ -2,6 +2,7 @@
 import ApplicationLogo from '@/Components/ApplicationLogo.vue';
 import DropdownLink from '@/Components/DropdownLink.vue';
 import NavLink from '@/Components/NavLink.vue';
+import UserAvatar from '@/Components/UserAvatar.vue';
 import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { useAuth } from '@/Composables/useAuth';
@@ -57,10 +58,10 @@ const visibleLinks = computed(() => {
                         <Popover class="relative max-lg:hidden mt-1.5 w-56">
                                 <PopoverButton>
                                     <div class="flex gap-4 items-center justify-end">
-                                        <div
-                                            src={photoURL}
-                                            alt="Photo Profile"
-                                            class="h-[44px] w-[44px] rounded-full object-cover object-top bg-light"/>
+                                        <UserAvatar
+                                            :photo-url="$page.props.auth.user.avatar_url"
+                                            :name="$page.props.auth.user.name"
+                                            size="sm" />
                                         <span class="font-medium text-slate-700 text-sm">{{ $page.props.auth.user.name }}</span>
                                         <div class="bg-white rounded-full fill-slate-600">
                                             <ChevronDown/>

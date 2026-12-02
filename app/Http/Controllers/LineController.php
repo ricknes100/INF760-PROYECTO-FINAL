@@ -6,129 +6,195 @@ use App\Http\Requests\StoreLineRequest;
 use App\Http\Requests\UpdateLineRequest;
 use App\Models\Line;
 use App\Models\Stop;
+use App\Support\Fold;
 use App\Support\LineBuilder;
+use App\Support\LinePairing;
 use App\Support\LineView;
-use Illuminate\Support\Collection;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
+use Inertia\Response;
 
 /**
- * Una línea (p. ej. "A") son siempre dos filas de `lines`: ida y vuelta, unidas por el nombre.
- * El listado muestra una tarjeta por nombre y las ediciones afectan a las dos filas.
+ * Una línea (p. ej. "A") son siempre dos filas de `lines`: ida y vuelta, enlazadas por pair_id.
+ * El listado muestra una tarjeta por línea (la fila "ida" la representa) y las ediciones
+ * afectan a las dos filas a través de la pareja.
  */
 class LineController extends Controller
 {
-    public function index()
+    public const PER_PAGE = 12;
+
+    public function index(Request $request): Response|RedirectResponse
     {
-        // Se pagina por nombre de línea (una tarjeta = ida + vuelta).
-        $names = Line::select('name')->groupBy('name')->orderBy('name')->paginate(16);
+        $filters = $request->validate([
+            'q'        => ['nullable', 'string', 'max:100'],
+            'status'   => ['nullable', 'in:activa,inactiva'],
+            'stop'     => ['nullable', 'integer', 'min:1'],
+            'assigned' => ['nullable', 'in:con,sin'],
+            'sort'     => ['nullable', 'in:name_asc,name_desc,assigned_desc'],
+            'page'     => ['nullable', 'integer', 'min:1'],
+        ]);
 
-        // Consultas fijas (no dependen de la cantidad de líneas): filas + ruta + paradas, y asignados de hoy.
-        $rows = Line::whereIn('name', $names->pluck('name'))
-            ->with(['route.stops' => fn ($q) => $q->orderBy('route_stop.stop_order')])
-            ->get()
-            ->groupBy('name');
+        $q = trim($filters['q'] ?? '');
+        $status = $filters['status'] ?? '';
+        $stop = $filters['stop'] ?? null;
+        $assigned = $filters['assigned'] ?? '';
+        $sort = $filters['sort'] ?? 'name_asc';
 
-        $assigned = DB::table('line_member')
-            ->where('date', now()->toDateString())
-            ->where('status', 'aprobado')
-            ->whereIn('line_id', $rows->flatten()->pluck('id'))
-            ->selectRaw('line_id, count(*) as total')
-            ->groupBy('line_id')
-            ->pluck('total', 'line_id');
+        // Asignaciones aprobadas de hoy de la línea completa (fila representante o su pareja).
+        $assignedToday = fn () => DB::table('line_member')
+            ->whereRaw('line_member.line_id IN (lines.id, lines.pair_id)')
+            ->where('line_member.status', 'aprobado')
+            ->where('line_member.date', now()->toDateString());
 
-        $lines = $names->through(fn ($row) => $this->card($rows[$row->name] ?? collect(), $assigned));
+        $query = Line::query()
+            ->representatives()
+            ->select('lines.*')
+            ->selectSub($assignedToday()->selectRaw('count(*)'), 'assigned_count')
+            ->when($q !== '', function ($query) use ($q) {
+                $like = Fold::like($q);
+                $match = fn ($s) => $s->whereRaw(Fold::sql('stops.name')." LIKE ? ESCAPE '!'", [$like]);
+                $query->where(fn ($w) => $w
+                    ->whereRaw(Fold::sql('lines.name')." LIKE ? ESCAPE '!'", [$like])
+                    ->orWhereHas('route.stops', $match)
+                    ->orWhereHas('pair.route.stops', $match));
+            })
+            ->when($status === 'activa', fn ($query) => $query->where(fn ($w) => $w
+                ->where('lines.active', true)
+                ->orWhereHas('pair', fn ($p) => $p->where('active', true))))
+            ->when($status === 'inactiva', fn ($query) => $query
+                ->where('lines.active', false)
+                ->where(fn ($w) => $w->whereNull('lines.pair_id')
+                    ->orWhereHas('pair', fn ($p) => $p->where('active', false))))
+            ->when($stop, function ($query) use ($stop) {
+                $match = fn ($s) => $s->where('stops.id', $stop);
+                $query->where(fn ($w) => $w
+                    ->whereHas('route.stops', $match)
+                    ->orWhereHas('pair.route.stops', $match));
+            })
+            ->when($assigned === 'con', fn ($query) => $query->whereExists($assignedToday()))
+            ->when($assigned === 'sin', fn ($query) => $query->whereNotExists($assignedToday()))
+            ->when($sort === 'assigned_desc', fn ($query) => $query->orderByDesc('assigned_count'))
+            ->orderBy('lines.name', $sort === 'name_desc' ? 'desc' : 'asc')
+            ->orderBy('lines.id')
+            ->with(LineView::relations());
+
+        $lines = $query->paginate(self::PER_PAGE)->withQueryString();
+
+        // Página fuera de rango: vuelve a la última válida.
+        if ($lines->isEmpty() && $lines->currentPage() > 1) {
+            return redirect()->route('lines.index', array_filter([
+                'q' => $q ?: null, 'status' => $status ?: null, 'stop' => $stop,
+                'assigned' => $assigned ?: null, 'sort' => $sort !== 'name_asc' ? $sort : null,
+                'page' => $lines->lastPage() > 1 ? $lines->lastPage() : null,
+            ]));
+        }
+
+        $lines->through(fn (Line $rep) => $this->card($rep));
 
         $availableStops = Stop::select('id', 'name', 'latitude', 'longitude')->orderBy('name')->get();
 
-        return Inertia::render('Lines/Index', compact('lines', 'availableStops'));
+        return Inertia::render('Lines/Index', [
+            'lines'          => $lines,
+            'availableStops' => $availableStops,
+            'filters'        => [
+                'q' => $q, 'status' => $status, 'stop' => $stop ? (int) $stop : '',
+                'assigned' => $assigned, 'sort' => $sort,
+            ],
+        ]);
     }
 
-    public function store(StoreLineRequest $request)
+    public function store(StoreLineRequest $request): RedirectResponse
     {
         $data = $request->validated();
 
         DB::transaction(function () use ($data) {
+            $rows = [];
             foreach (Line::DIRECTIONS as $direction) {
-                $line = Line::create([
+                $rows[$direction] = Line::create([
                     'name'      => $data['name'],
                     'direction' => $direction,
                     'color'     => $data['color'] ?? '000',
                     'active'    => $data['active'] ?? true,
                 ]);
 
-                LineBuilder::saveDirection($line, $data[$direction]['path'], $data[$direction]['stops']);
+                LineBuilder::saveDirection($rows[$direction], $data[$direction]['path'], $data[$direction]['stops']);
             }
+
+            // La FK exige crear primero ambas filas y luego enlazarlas.
+            LinePairing::link($rows['ida'], $rows['vuelta']);
         });
 
         return redirect()
-            ->route('lines.index')
+            ->back(fallback: route('lines.index'))
             ->with('success', 'Línea creada correctamente (ida y vuelta).');
     }
 
-    public function update(UpdateLineRequest $request, Line $line)
+    public function update(UpdateLineRequest $request, Line $line): RedirectResponse
     {
         $data = $request->validated();
 
         DB::transaction(function () use ($data, $line) {
-            $oldName = $line->name;
+            $rows = collect([$line, $line->pair])->filter()->keyBy('direction');
 
-            // Nombre, color y estado se aplican a las dos filas de la línea.
-            Line::where('name', $oldName)->update(collect($data)
-                ->only(['name', 'color', 'active'])
-                ->filter(fn ($v) => $v !== null)
-                ->all());
-
-            $rows = Line::where('name', $data['name'])->get()->keyBy('direction');
+            // Nombre, color y estado se aplican a las dos filas de la línea (a través de la pareja).
+            $changes = collect($data)->only(['name', 'color', 'active'])->filter(fn ($v) => $v !== null)->all();
+            $first = $rows->first();
+            $fallbackColor = $first->color;
+            $fallbackActive = $first->active;
+            $rows->each(fn (Line $row) => $row->update($changes));
 
             foreach (Line::DIRECTIONS as $direction) {
                 if (! isset($data[$direction])) {
                     continue;
                 }
 
-                $row = $rows[$direction] ?? Line::create([
-                    'name'      => $data['name'],
-                    'direction' => $direction,
-                    'color'     => $rows->first()->color ?? ltrim($data['color'] ?? '000', '#'),
-                    'active'    => $rows->first()->active ?? true,
-                ]);
+                $row = $rows[$direction] ?? null;
+
+                if (! $row) {
+                    // Línea heredada sin una de sus dos filas: se crea la que falta y se enlaza.
+                    $row = Line::create([
+                        'name'      => $data['name'],
+                        'direction' => $direction,
+                        'color'     => $changes['color'] ?? $fallbackColor,
+                        'active'    => $changes['active'] ?? $fallbackActive,
+                    ]);
+                    $rows[$direction] = $row;
+                    LinePairing::link($first->fresh(), $row);
+                }
 
                 LineBuilder::saveDirection($row, $data[$direction]['path'], $data[$direction]['stops']);
             }
         });
 
         return redirect()
-            ->route('lines.index')
+            ->back(fallback: route('lines.index'))
             ->with('success', 'Línea actualizada correctamente.');
     }
 
-    /**
-     * Desactiva la línea completa, ida y vuelta (no se borra: conserva historial de asignaciones).
-     */
-    public function destroy(Line $line)
+    /** Desactiva la línea completa, ida y vuelta (no se borra: conserva historial de asignaciones). */
+    public function destroy(Line $line): RedirectResponse
     {
-        Line::where('name', $line->name)->update(['active' => false]);
+        collect([$line, $line->pair])->filter()->each(fn (Line $row) => $row->update(['active' => false]));
 
         return redirect()
-            ->route('lines.index')
+            ->back(fallback: route('lines.index'))
             ->with('success', 'Línea desactivada correctamente.');
     }
 
-    /** Tarjeta de una línea: los dos sentidos y los afiliados asignados hoy (suma de ambas filas). */
-    private function card(Collection $rows, Collection $assigned): array
+    /** Tarjeta de una línea: los dos sentidos y los afiliados asignados hoy. */
+    private function card(Line $rep): array
     {
-        $byDirection = $rows->keyBy('direction');
-        $first = $rows->sortBy('id')->first();
-
-        $total = $rows->sum(fn ($r) => (int) ($assigned[$r->id] ?? 0));
+        $assigned = (int) ($rep->assigned_count ?? 0);
 
         return [
-            'id'         => ($byDirection['ida'] ?? $first)->id,
-            'name'       => $first->name,
-            'color'      => $first->color,
-            'active'     => $rows->every(fn ($r) => $r->active),
-            'assigned'   => $total > 0 ? $total : null,   // null = sin asignaciones hoy ("—")
-            'directions' => LineView::directions($rows),
+            'id'         => $rep->id,
+            'name'       => $rep->name,
+            'color'      => $rep->color,
+            'active'     => LineView::active($rep),
+            'assigned'   => $assigned > 0 ? $assigned : null,   // null = sin asignaciones hoy ("—")
+            'directions' => LineView::directions($rep),
         ];
     }
 }

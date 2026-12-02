@@ -101,6 +101,8 @@ class LineBuilder
         ]);
         $new->stops()->sync(self::pivotData($stops));
 
+        LinePairing::link($line, $partner);
+
         return $partner;
     }
 }

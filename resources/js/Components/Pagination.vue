@@ -5,6 +5,7 @@ import { Link } from '@inertiajs/vue3';
 // Recibe el objeto del paginador de Laravel (paginate()).
 const props = defineProps({
     paginator: { type: Object, required: true },
+    label: { type: String, default: '' },   // p. ej. "líneas" -> "Mostrando 1–12 de 25 líneas"
 });
 
 const pageUrl = (page) => {
@@ -33,7 +34,7 @@ const nextUrl = computed(() => props.paginator.next_page_url);
 
 <template>
     <div v-if="paginator.last_page > 1" class="flex flex-wrap items-center justify-between gap-3 mt-4 text-sm text-slate-600">
-        <p>Mostrando {{ paginator.from }}–{{ paginator.to }} de {{ paginator.total }}</p>
+        <p>Mostrando {{ paginator.from }}–{{ paginator.to }} de {{ paginator.total }}<template v-if="label"> {{ label }}</template></p>
 
         <nav class="flex flex-wrap items-center gap-1" aria-label="Paginación">
             <Link v-if="prevUrl" :href="prevUrl" preserve-state preserve-scroll class="px-3 py-1 rounded border border-gray-300">Anterior</Link>

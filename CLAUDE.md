@@ -5,7 +5,7 @@ Proyecto académico UATF (INF760). Idioma de la interfaz y mensajes: español.
 
 ## Roles (4): admin, manager (Directiva/Gerente), secretary (Secretario), member (Afiliado)
 - admin: todos los permisos EXCEPTO account.view, assignment.view y reports.view (RolePermissionSeeder::ADMIN_EXCLUDED): esos son del afiliado (su cuenta y su línea) y de la Directiva (informes). No ve informes ni el portal del afiliado; los permisos nuevos que se agreguen llegan solos al admin. Gestiona usuarios (users.*).
-- manager (Directiva): ve pagos y paradas (solo lectura), gestiona actas y es el ÚNICO rol (junto a quien tenga reports.view) con informes y exportación a Excel. NO ve ni edita afiliados, líneas, cobros ni asignaciones (permisos reales en RolePermissionSeeder).
+- manager (Directiva): ve pagos, paradas y líneas (solo lectura, incluido el reporte PDF de línea), gestiona actas y es el ÚNICO rol (junto a quien tenga reports.view) con informes y exportación a Excel. NO ve ni edita afiliados, cobros ni asignaciones, ni edita líneas ni paradas (permisos reales en RolePermissionSeeder).
 - secretary: afiliados y vehículos (crear/editar), cobros y pagos (registrar, recibos), líneas y paradas (solo ver).
 - member: solo ve su propio estado de cuenta y su línea asignada.
 - Actas (minutes): solo para la Directiva (gerente/manager) y admin. El secretario y el afiliado NO las ven, listan ni descargan. Los archivos van en el disco privado (nunca en /storage público) y se sirven solo por rutas con permiso minutes.*.
@@ -27,7 +27,9 @@ Rol=Spatie roles. El código manda; el diagrama se actualizará al final.
 - No usar contraseñas de prueba en producción; /register debe estar deshabilitado.
 - Ejecutar `php artisan test` antes de cada commit.
 ## Asignación de líneas, zona horaria y scheduler
-- Una "línea" son dos filas de `lines` (ida y vuelta) con el mismo nombre. La asignación es de la línea COMPLETA: `line_member.line_id` guarda la fila "ida" como representante; las pantallas resuelven la pareja por nombre y muestran los dos sentidos.
+- Una "línea" son dos filas de `lines` (ida y vuelta) enlazadas de forma cruzada por `lines.pair_id` (FK a sí misma, restrictOnDelete, índice único); el nombre es único por línea (sin distinguir mayúsculas ni espacios). Nunca se agrupa por nombre: se usa `pair()`/`counterpart()` (Line) y `Line::representatives()`. `pair_id` se escribe solo con `App\Support\LinePairing` y la app no puede quitarlo ni enlazar dos filas del mismo sentido. La asignación es de la línea COMPLETA: `line_member.line_id` guarda la fila "ida" como representante; las pantallas muestran siempre los dos sentidos. Nombre, color y estado se aplican a las dos filas.
+- `php artisan lines:pair [--dry-run] [--complete]`: enlaza las líneas existentes (la migración ya enlaza las seguras), reporta las sin pareja y con `--complete` crea la dirección faltante como copia invertida. Revisar su informe tras desplegar.
+- Reporte PDF de línea: `GET /lines/{line}/report` (lines.view, `?download=1` descarga); el esquema del recorrido es un SVG propio (`App\Support\RouteDiagram`), sin mapas remotos. Listado de líneas: 12 por página con filtros q, status, stop, assigned y sort en la URL.
 - Zona horaria: `APP_TIMEZONE=America/La_Paz` (el "hoy" de la app es el de Bolivia). Hora de la asignación: `ASSIGNMENT_TIME` (HH:MM, por defecto 00:05).
 - El scheduler debe estar corriendo: en local `php artisan schedule:work`; en producción cron cada minuto `* * * * * cd /ruta && php artisan schedule:run >> /dev/null 2>&1`. Verificar con `php artisan schedule:list`.
 - Respaldo: si no hay asignación aprobada de hoy, "Mi línea" y Asignaciones la generan (idempotente).

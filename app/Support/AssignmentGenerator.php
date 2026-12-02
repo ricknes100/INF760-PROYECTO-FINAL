@@ -15,13 +15,13 @@ use Illuminate\Support\Facades\DB;
 /**
  * Asignación CÍCLICA de líneas a afiliados.
  *
- * - Una "línea" es el grupo de filas de `lines` con el mismo nombre (ida + vuelta). Se asigna la
+ * - Una "línea" es el par de filas de `lines` enlazadas por pair_id (ida + vuelta). Se asigna la
  *   línea COMPLETA: en line_member se guarda el id de su fila "ida" como representante (si el grupo
  *   no tiene ida, la primera fila). Participa si al menos una de sus filas está activa.
  * - Elegibles: afiliados activos con al menos un vehículo disponible.
  * - Cada afiliado recibe UNA línea por día: la siguiente (en orden de representante) a la última
  *   que tuvo antes de esa fecha. Las asignaciones antiguas que apuntan a una fila "vuelta" se
- *   mapean a su grupo por nombre, de modo que el ciclo continúa sin saltos.
+ *   mapean a su pareja (pair_id), de modo que el ciclo continúa sin saltos.
  * - Idempotente: si la fecha ya tiene asignaciones aprobadas no las duplica (y un índice único
  *   parcial sobre (member_id, date) para las aprobadas lo garantiza en la base de datos).
  */
@@ -134,15 +134,17 @@ class AssignmentGenerator
     }
 
     /**
-     * Agrupa las filas de `lines` por nombre.
+     * Agrupa las filas de `lines` por pareja (pair_id).
      *
      * @return array{0: array<int, int>, 1: array<int, int>}
      *   [representantes que participan, en orden estable; mapa de CUALQUIER fila => su representante]
      */
     public function lineGroups(): array
     {
-        /** @var Collection<string, Collection<int, Line>> $groups */
-        $groups = Line::orderBy('id')->get(['id', 'name', 'direction', 'active'])->groupBy('name');
+        // Una línea = una fila y su pareja (pair_id); una fila sin pareja es su propia línea.
+        /** @var Collection<int, Collection<int, Line>> $groups */
+        $groups = Line::orderBy('id')->get(['id', 'name', 'direction', 'pair_id', 'active'])
+            ->groupBy(fn (Line $l) => min($l->id, $l->pair_id ?? $l->id));
 
         $representatives = [];   // [rep_id => participa]
         $groupOf = [];

@@ -4,7 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\Line;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
+use App\Support\Fold;
 
 /**
  * Una línea se crea con sus dos sentidos a la vez:
@@ -23,6 +23,11 @@ class StoreLineRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        // Nombre sin espacios sobrantes.
+        if ($this->has('name')) {
+            $this->merge(['name' => Fold::name($this->input('name'))]);
+        }
+
         // El color se guarda sin '#', como lo espera el listado.
         if (is_string($this->color)) {
             $this->merge(['color' => ltrim($this->color, '#')]);
@@ -32,16 +37,30 @@ class StoreLineRequest extends FormRequest
     public function rules(): array
     {
         return array_merge([
-            'name'   => ['required', 'string', 'max:255', $this->uniqueName()],
+            'name'   => $this->nameRules(),
             'color'  => ['nullable', 'string', 'regex:/^[0-9a-fA-F]{3,6}$/'],
             'active' => ['sometimes', 'boolean'],
         ], $this->directionRules('ida', 'required'), $this->directionRules('vuelta', 'required'));
     }
 
-    /** Nombre único entre líneas (cada nombre tiene exactamente una ida y una vuelta). */
-    protected function uniqueName()
+    /**
+     * Nombre único por línea, sin distinguir mayúsculas, tildes ni espacios sobrantes.
+     * Al editar se ignoran las dos filas de la propia línea (ida y vuelta).
+     */
+    protected function nameRules(?Line $line = null): array
     {
-        return Rule::unique('lines', 'name');
+        return ['required', 'string', 'max:255', function ($attribute, $value, $fail) use ($line) {
+            $taken = Line::query()
+                ->when($line, fn ($q) => $q
+                    ->whereNotIn('id', array_filter([$line->id, $line->pair_id]))
+                    ->where('name', '!=', $line->name))
+                ->whereRaw(Fold::sql('TRIM(name)').' = ?', [Fold::text((string) Fold::name($value))])
+                ->exists();
+
+            if ($taken) {
+                $fail('Ya existe una línea con ese nombre.');
+            }
+        }];
     }
 
     protected function directionRules(string $dir, string $presence): array

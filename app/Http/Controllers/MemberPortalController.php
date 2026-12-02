@@ -54,19 +54,19 @@ class MemberPortalController extends Controller
 
         $assignment = Assignment::where('member_id', $member->id)
             ->where('date', $today)->where('status', 'aprobado')
-            ->with('line:id,name,color')
+            ->with('line:id,name,color,direction,pair_id')
             ->first();
 
         $line = null;
         if ($assignment?->line) {
-            // Los dos sentidos de la línea (la fila guardada es la "ida"; la pareja se resuelve por nombre).
-            $rows = LineView::rowsByName([$assignment->line->name])->get($assignment->line->name, collect());
+            // Los dos sentidos de la línea: la fila guardada es la "ida"; su pareja sale de pair_id.
+            $rep = LineView::load($assignment->line);
             $line = [
-                'id' => $assignment->line->id,
-                'name' => $assignment->line->name,
-                'color' => $assignment->line->color,
-                'active' => $rows->contains(fn ($r) => $r->active),
-                'directions' => LineView::directions($rows),
+                'id' => $rep->id,
+                'name' => $rep->name,
+                'color' => $rep->color,
+                'active' => LineView::active($rep),
+                'directions' => LineView::directions($rep),
             ];
         }
 

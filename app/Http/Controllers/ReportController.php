@@ -59,7 +59,7 @@ class ReportController extends Controller
                 'by_day' => $report->byDay(),
                 'totals' => $report->totals(),
                 'rows' => $report->paginate(),
-                'lines' => Line::distinct()->orderBy('name')->pluck('name')->values(),
+                'lines' => Line::representatives()->orderBy('name')->pluck('name')->values(),
             ];
         }
 
