@@ -56,7 +56,7 @@ const { formatDate } = useFormat();
                             </TabList>
                             <TabPanels>
                                 <TabPanel v-for="dir in ['ida', 'vuelta']" :key="dir">
-                                    <DirectionPanel :direction="line.directions[dir]" :label="dir" :color="line.color" :active="line.active" />
+                                    <DirectionPanel :direction="line.directions[dir]" :label="dir" :line-label="line.label" :color="line.color" :active="line.active" />
                                 </TabPanel>
                             </TabPanels>
                         </TabGroup>

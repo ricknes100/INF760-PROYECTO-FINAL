@@ -82,6 +82,7 @@ defineEmits(['close', 'edit', 'deactivate']);
                                                         <DirectionPanel
                                                             :direction="line.directions[dir]"
                                                             :label="dir"
+                                                            :line-label="line.label"
                                                             :color="line.color"
                                                             :active="line.active"
                                                             :report-url="route('lines.report', line.id)"

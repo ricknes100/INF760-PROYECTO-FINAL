@@ -8,6 +8,7 @@ const props = defineProps({
     // Un sentido de la línea: { distance_km, path, stops: [{ id, name, latitude, longitude, order, on_sign }] }
     direction: { type: Object, default: null },
     label: { type: String, required: true },       // 'ida' | 'vuelta'
+    lineLabel: { type: String, default: null },    // etiqueta de la línea: "J" o "X/B"
     color: { type: String, required: true },       // sin '#', como se guarda
     active: { type: Boolean, default: true },
     reportUrl: { type: String, default: null },   // reporte PDF de la línea (lines.view)
@@ -34,6 +35,7 @@ const destination = computed(() => (stops.value.length > 1 ? stops.value[stops.v
         </div>
 
         <div class="flex flex-col gap-4 text-slate-700 text-sm">
+            <p v-if="lineLabel" class="font-semibold">Línea {{ lineLabel }}</p>
             <div class="flex flex-wrap gap-x-4 gap-y-1">
                 <span class="flex items-center gap-1"><Directions size="sm" /> Sentido: <strong class="capitalize">{{ label }}</strong></span>
                 <span class="flex items-center gap-1"><Path size="sm" /> {{ Number(direction.distance_km ?? 0).toFixed(2) }} km</span>

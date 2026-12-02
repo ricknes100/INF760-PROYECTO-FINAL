@@ -8,13 +8,24 @@ import { Combobox, ComboboxInput, ComboboxButton, ComboboxOptions, ComboboxOptio
 import Pagination from '@/Components/Pagination.vue';
 import DetailModal from './Modals/DetailModal.vue';
 import CreateModal from './Modals/CreateModal.vue';
+import PairModal from './Modals/PairModal.vue';
 
 const props = defineProps({
     lines: Object,            // paginador: { data, from, to, total, ... }
     availableStops: Array,
     identifiers: Object,      // identificador (clave) → { label, ids } para el formulario
+    loose: Object,            // filas sin pareja { ida, vuelta } (solo con lines.edit)
     filters: Object,          // { q, status, stop, assigned, sort }
 });
+
+const isOpenPairModal = ref(false);
+const looseCount = computed(() => (props.loose?.ida.length ?? 0) + (props.loose?.vuelta.length ?? 0));
+
+// "Ida y vuelta" o "X ida · B vuelta".
+const differs = (line) => line.identifiers.ida !== line.identifiers.vuelta;
+const subtitle = (line) => differs(line)
+    ? `${line.identifiers.ida} ida · ${line.identifiers.vuelta} vuelta`
+    : 'Ida y vuelta';
 
 const { can } = useAuth();
 const page = usePage();
@@ -136,13 +147,18 @@ const closeAll = () => {
             <div class="px-8 pb-8">
                 <p v-if="flashSuccess" class="mb-4 rounded-lg bg-green-50 px-4 py-2 text-sm text-green-800" role="status">{{ flashSuccess }}</p>
 
+                <div v-if="looseCount" class="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800" role="alert">
+                    <span>Hay {{ looseCount }} {{ looseCount === 1 ? 'línea' : 'líneas' }} sin pareja.</span>
+                    <button type="button" class="rounded-md border border-amber-500 px-3 py-1 font-medium" @click="isOpenPairModal = true">Unificar</button>
+                </div>
+
                 <h2 class="text-xl text-slate-700 font-medium">Listado de líneas</h2>
 
                 <!-- Buscador y filtros -->
                 <div class="flex flex-wrap items-end gap-3 mt-4">
                     <div class="relative">
-                        <input v-model="q" type="search" placeholder="Buscar por línea o parada..." class="input w-72 pl-10"
-                            aria-label="Buscar por línea o parada" @input="onSearch" />
+                        <input v-model="q" type="search" placeholder="Buscar por identificador (ej. A, X/B)" class="input w-80 pl-10"
+                            aria-label="Buscar por identificador" @input="onSearch" />
                         <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400"><Search class="w-4 h-4" /></div>
                     </div>
 
@@ -206,7 +222,10 @@ const closeAll = () => {
                                     :style="{ backgroundColor: '#' + line.color + '4D', color: '#' + line.color }">
                                     <span class="font-bold whitespace-nowrap" :class="line.label.length > 3 ? 'text-sm' : 'text-xl'">{{ line.label }}</span>
                                 </div>
-                                <span class="text-xl font-medium text-slate-700">Línea {{ line.label }}</span>
+                                <span>
+                                    <span class="block text-xl font-medium text-slate-700">Línea {{ line.label }}</span>
+                                    <span class="block text-xs text-slate-500">{{ subtitle(line) }}</span>
+                                </span>
                             </div>
                             <span class="badge" :class="line.active ? 'badge-success' : 'badge-error'">
                                 {{ line.active ? 'Activo' : 'Inactivo' }}
@@ -215,7 +234,7 @@ const closeAll = () => {
                         <div class="space-y-3 mb-6 text-sm text-slate-700 font-medium">
                             <div v-for="dir in ['ida', 'vuelta']" :key="dir"
                                 class="flex items-start justify-between gap-2 my-2 pb-2 border-b border-gray-300">
-                                <span class="text-slate-600 uppercase">{{ dir }}</span>
+                                <span class="text-slate-600 uppercase">{{ dir }}<template v-if="differs(line)"> · {{ line.identifiers[dir] }}</template></span>
                                 <span class="text-right">
                                     <span class="block">{{ routeLabel(line.directions[dir]) }}</span>
                                     <span class="block text-xs text-slate-500">{{ km(line.directions[dir]) }}</span>
@@ -264,6 +283,8 @@ const closeAll = () => {
             :identifiers="identifiers"
             @close="closeAll"
         />
+
+        <PairModal :open="isOpenPairModal" :loose="loose" @close="isOpenPairModal = false" />
 
         <DetailModal
             :open="isOpenDetailModal"

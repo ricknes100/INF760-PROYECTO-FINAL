@@ -34,7 +34,7 @@ class LineIdentifier
         return match (true) {
             str_contains(self::key($value), 'linea') => 'Escribe solo el identificador, sin la palabra "línea".',
             mb_strlen($value) > self::MAX => 'El identificador no puede tener más de '.self::MAX.' caracteres.',
-            ! preg_match('/^[\p{L}\p{N}-]+$/u', $value) => 'El identificador solo admite letras, números y guion (sin espacios ni "/").',
+            ! preg_match('/^\p{L}+$/u', $value) => 'El identificador solo admite letras (sin números, espacios ni símbolos).',
             default => null,
         };
     }

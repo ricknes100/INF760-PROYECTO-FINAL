@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Line;
 use App\Support\Geo;
 use App\Support\LineBuilder;
+use App\Support\LineIdentifier;
 use App\Support\LinePairing;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -66,6 +67,13 @@ class PrepareLines extends Command
                         if (! $dry) {
                             LinePairing::link($line, $other);
                         }
+
+                        return;
+                    }
+
+                    if (LineIdentifier::takenErrors(['name' => $line->name], [$line->id]) !== []) {
+                        $this->warn("El identificador {$line->name} está en otra fila: únela con lines:pair --ida --vuelta.");
+                        $pairs--;
 
                         return;
                     }

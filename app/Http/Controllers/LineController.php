@@ -6,10 +6,11 @@ use App\Http\Requests\StoreLineRequest;
 use App\Http\Requests\UpdateLineRequest;
 use App\Models\Line;
 use App\Models\Stop;
-use App\Support\Fold;
 use App\Support\LineBuilder;
 use App\Support\LineIdentifier;
 use App\Support\LinePairing;
+use App\Support\LineSearch;
+use App\Support\LineUnifier;
 use App\Support\LineView;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -50,19 +51,13 @@ class LineController extends Controller
             ->where('line_member.status', 'aprobado')
             ->where('line_member.date', now()->toDateString());
 
+        $terms = LineSearch::terms($q);
+
         $query = Line::query()
             ->representatives()
             ->select('lines.*')
             ->selectSub($assignedToday()->selectRaw('count(*)'), 'assigned_count')
-            ->when($q !== '', function ($query) use ($q) {
-                $like = Fold::like($q);
-                $match = fn ($s) => $s->whereRaw(Fold::sql('stops.name')." LIKE ? ESCAPE '!'", [$like]);
-                $query->where(fn ($w) => $w
-                    ->whereRaw(Fold::sql('lines.name')." LIKE ? ESCAPE '!'", [$like])
-                    ->orWhereHas('pair', fn ($p) => $p->whereRaw(Fold::sql('name')." LIKE ? ESCAPE '!'", [$like]))
-                    ->orWhereHas('route.stops', $match)
-                    ->orWhereHas('pair.route.stops', $match));
-            })
+            ->when($terms !== [], fn ($query) => $query->whereIn('lines.id', LineSearch::lineIds($terms)))
             ->when($status === 'activa', fn ($query) => $query->where(fn ($w) => $w
                 ->where('lines.active', true)
                 ->orWhereHas('pair', fn ($p) => $p->where('active', true))))
@@ -103,6 +98,7 @@ class LineController extends Controller
             'availableStops' => $availableStops,
             // Para avisar al instante en el formulario; el servidor sigue siendo la autoridad.
             'identifiers'    => $request->user()->canAny(['lines.create', 'lines.edit']) ? LineIdentifier::owners() : (object) [],
+            'loose'          => $request->user()->can('lines.edit') ? $this->looseRows() : null,
             'filters'        => [
                 'q' => $q, 'status' => $status, 'stop' => $stop ? (int) $stop : '',
                 'assigned' => $assigned, 'sort' => $sort,
@@ -137,6 +133,26 @@ class LineController extends Controller
         return redirect()
             ->back(fallback: route('lines.index'))
             ->with('success', 'Línea creada correctamente (ida y vuelta).');
+    }
+
+    /** Une una ida y una vuelta sin pareja (datos antiguos). */
+    public function pair(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'ida'    => ['required', 'integer', 'exists:lines,id'],
+            'vuelta' => ['required', 'integer', 'exists:lines,id'],
+        ], [
+            'ida.required'    => 'Elige la ida.',
+            'vuelta.required' => 'Elige la vuelta.',
+            'ida.exists'      => 'La ida elegida no existe.',
+            'vuelta.exists'   => 'La vuelta elegida no existe.',
+        ]);
+
+        $joined = LineUnifier::join(Line::findOrFail($data['ida']), Line::findOrFail($data['vuelta']));
+
+        return redirect()
+            ->back(fallback: route('lines.index'))
+            ->with('success', $joined ? 'Líneas unificadas correctamente.' : 'Esas filas ya estaban unidas.');
     }
 
     public function update(UpdateLineRequest $request, Line $line): RedirectResponse
@@ -204,6 +220,15 @@ class LineController extends Controller
         if ($errors = $request->takenErrors()) {
             throw ValidationException::withMessages($errors);
         }
+    }
+
+    /** @return array{ida: array, vuelta: array} filas sin pareja, por sentido */
+    private function looseRows(): array
+    {
+        $rows = Line::whereNull('pair_id')->orderBy('name')->get(['id', 'name', 'direction']);
+        $of = fn (string $d) => $rows->where('direction', $d)->map(fn ($r) => ['id' => $r->id, 'name' => $r->name])->values()->all();
+
+        return ['ida' => $of('ida'), 'vuelta' => $of('vuelta')];
     }
 
     /** Tarjeta de una línea: los dos sentidos y los afiliados asignados hoy. */

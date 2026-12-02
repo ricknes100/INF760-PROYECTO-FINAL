@@ -57,6 +57,10 @@ class LineReportController extends Controller
             'city'        => config('sindicato.city'),
             'line'        => [
                 'label'  => $rep->label,
+                // Identificador de cada sentido, solo cuando son distintos.
+                'identifiers' => str_contains($rep->label, '/')
+                    ? [$rep->direction => $rep->name, $rep->pair->direction => $rep->pair->name]
+                    : [],
                 'color'  => RouteDiagram::safeColor($rep->color),
                 'active' => LineView::active($rep),
             ],

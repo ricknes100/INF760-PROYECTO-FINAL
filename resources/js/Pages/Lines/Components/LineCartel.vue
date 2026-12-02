@@ -18,7 +18,11 @@ const columns = computed(() => ['ida', 'vuelta'].map((key) => {
     const sign = dir?.sign ?? stops.filter(s => s.on_sign);
     const complete = stops.length > 0 && sign.length === Math.min(SIGN_STOPS, stops.length);
 
-    return { key, label: key === 'ida' ? 'Ida' : 'Vuelta', sign: complete ? sign : [], last: stops.at(-1)?.order };
+    const ids = props.line.identifiers;
+    const name = key === 'ida' ? 'Ida' : 'Vuelta';
+    const label = ids && ids.ida !== ids.vuelta ? `${name} · ${ids[key]}` : name;
+
+    return { key, label, sign: complete ? sign : [], last: stops.at(-1)?.order };
 }));
 </script>
 

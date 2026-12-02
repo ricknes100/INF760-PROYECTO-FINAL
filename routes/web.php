@@ -89,6 +89,7 @@ Route::middleware(['auth', 'permission:lines.create'])->group(function () {
     Route::post('/lines', [LineController::class, 'store'])->name('lines.store');
 });
 Route::middleware(['auth', 'permission:lines.edit'])->group(function () {
+    Route::post('/lines/pair', [LineController::class, 'pair'])->name('lines.pair');
     Route::put('/lines/{line}', [LineController::class, 'update'])->name('lines.update');
 });
 Route::middleware(['auth', 'permission:lines.delete'])->group(function () {

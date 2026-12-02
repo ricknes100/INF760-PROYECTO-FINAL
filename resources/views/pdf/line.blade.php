@@ -8,6 +8,9 @@
     $ink = \App\Support\ColorContrast::textOn($line['color']);
     $types = ['origen' => 'Origen', 'intermedio' => 'Intermedia', 'destino' => 'Destino'];
     $labels = ['ida' => 'Ida', 'vuelta' => 'Vuelta'];
+    foreach ($line['identifiers'] as $d => $id) {
+        $labels[$d] .= ' · '.$id;
+    }
 @endphp
 <style>
     @page { margin: 24px 28px 48px 28px; }
@@ -99,7 +102,7 @@
     <div class="dir">
         <h2>{{ $labels[$key] }}</h2>
         @if(! $dir)
-            <p class="muted">Esta línea todavía no tiene el sentido de {{ strtolower($labels[$key]) }}.</p>
+            <p class="muted">Esta línea todavía no tiene el sentido de {{ $key }}.</p>
         @else
             <table class="kv">
                 <tr><td class="k">Origen</td><td>{{ $dir['origin'] ?? '—' }}</td>

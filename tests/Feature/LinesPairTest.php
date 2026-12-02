@@ -430,21 +430,6 @@ describe('listado: búsqueda, filtros y paginación', function () {
         $this->actingAs($admin)->get('/lines?page=99')->assertRedirect(route('lines.index', ['page' => 3]));
     });
 
-    it('q encuentra por nombre de línea y por nombre de parada (sin tildes ni mayúsculas)', function () {
-        $s = Stop::create(['name' => 'Plaza América', 'latitude' => -19.5, 'longitude' => -65.7]);
-        $t = Stop::create(['name' => 'Terminal', 'latitude' => -19.6, 'longitude' => -65.8]);
-        lpLine('Norte', [$s, $t]);
-        lpLine('Sur', [$t, Stop::create(['name' => 'Mercado', 'latitude' => -19.7, 'longitude' => -65.9])]);
-        $admin = lpUser('admin');
-
-        $names = fn ($q) => collect(lpProps($this->actingAs($admin)->get('/lines?q='.urlencode($q)))['lines']['data'])->pluck('name')->all();
-
-        expect($names('nor'))->toBe(['Norte'])
-            ->and($names('AMERICA'))->toBe(['Norte'])      // parada, sin tildes
-            ->and($names('terminal'))->toBe(['Norte', 'Sur'])
-            ->and($names('zzz'))->toBe([]);
-    });
-
     it('filtra por estado, parada, asignados y orden, y se combinan', function () {
         $s1 = Stop::create(['name' => 'P1', 'latitude' => -19.5, 'longitude' => -65.7]);
         $s2 = Stop::create(['name' => 'P2', 'latitude' => -19.6, 'longitude' => -65.8]);

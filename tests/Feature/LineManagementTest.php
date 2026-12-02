@@ -324,7 +324,7 @@ test('el listado no genera consultas N+1', function () {
         Line::query()->delete();
         $stops = makeStops(3);
         foreach (range(1, $lines) as $i) {
-            createLine($this, $stops, ['name' => "L$i"]);
+            createLine($this, $stops, ['name' => 'L'.chr(64 + $i)]);
         }
 
         $admin = lineUser('admin');

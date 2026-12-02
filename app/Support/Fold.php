@@ -26,12 +26,6 @@ class Fold
         return mb_strtolower(strtr($text, self::ACCENTS));
     }
 
-    /** Patrón LIKE (con ESCAPE '!') para buscar $text en cualquier parte. */
-    public static function like(string $text): string
-    {
-        return '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], self::text($text)).'%';
-    }
-
     /** Nombre sin espacios sobrantes (también internos). */
     public static function name(mixed $value): mixed
     {

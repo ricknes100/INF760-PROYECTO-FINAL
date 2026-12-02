@@ -30,7 +30,7 @@ const keyOf = (value) => (value ?? '').replace(/\s+/g, '').toLowerCase().replace
 const formatError = (value) => {
     if (keyOf(value).includes('linea')) return 'Escribe solo el identificador, sin la palabra "línea".';
     if ([...value].length > 10) return 'El identificador no puede tener más de 10 caracteres.';
-    if (!/^[\p{L}\p{N}-]+$/u.test(value)) return 'El identificador solo admite letras, números y guion (sin espacios ni "/").';
+    if (!/^\p{L}+$/u.test(value)) return 'El identificador solo admite letras (sin números, espacios ni símbolos).';
     return null;
 };
 

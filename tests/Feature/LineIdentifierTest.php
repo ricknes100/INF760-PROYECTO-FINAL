@@ -55,11 +55,11 @@ function liLine(string $ida, string $vuelta): Line
 }
 
 it('guarda el identificador recortado y en mayúsculas', function () {
-    $this->actingAs($this->admin)->post('/lines', liPayload($this->stops, '  x ', 'b-2'))->assertSessionHasNoErrors();
+    $this->actingAs($this->admin)->post('/lines', liPayload($this->stops, '  x ', 'bz'))->assertSessionHasNoErrors();
 
     $ida = Line::where('direction', 'ida')->sole();
-    expect(liNames($ida))->toBe(['X', 'B-2'])->and($ida->label)->toBe('X/B-2')
-        ->and($ida->pair->label)->toBe('X/B-2');
+    expect(liNames($ida))->toBe(['X', 'BZ'])->and($ida->label)->toBe('X/BZ')
+        ->and($ida->pair->label)->toBe('X/BZ');
 });
 
 it('rechaza formatos inválidos', function (string $value, string $fragment) {

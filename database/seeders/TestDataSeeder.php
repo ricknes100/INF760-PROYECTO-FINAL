@@ -80,13 +80,12 @@ class TestDataSeeder extends Seeder
         'Mirador Cerro Rico' => [-19.5968, -65.7482],
     ];
 
-    /** Líneas: nombre => [dirección, color, km, [paradas en orden]]. */
-    /** Cada línea tiene ida y vuelta (la vuelta es la ida invertida): nombre => [color, km de ida, paradas de la ida]. */
+    /** Líneas de ejemplo (la vuelta es la ida invertida): [id. ida, id. vuelta, color, km, paradas de la ida]. */
     private const LINES = [
-        '101' => ['#0ea5e9', 5.20, ['Terminal de Buses', 'Mercado Central', 'Plaza 10 Noviembre', 'Casa de la Moneda']],
-        '102' => ['#f97316', 4.60, ['Casa de la Moneda', 'Plaza 10 Noviembre', 'Mercado Central', 'Hosp. Bracamonte', 'Terminal de Buses']],
-        '103' => ['#22c55e', 6.10, ['Estación Ferroviaria', 'Plaza del Minero', 'Av. Villazón', 'Universidad UATF', 'Plaza 10 Noviembre']],
-        '104' => ['#a855f7', 7.30, ['Plaza 10 Noviembre', 'Universidad UATF', 'Av. Villazón', 'Hosp. Bracamonte', 'Mirador Cerro Rico']],
+        ['J', 'J', '#0ea5e9', 5.20, ['Terminal de Buses', 'Mercado Central', 'Plaza 10 Noviembre', 'Casa de la Moneda']],
+        ['X', 'B', '#f97316', 4.60, ['Casa de la Moneda', 'Plaza 10 Noviembre', 'Mercado Central', 'Hosp. Bracamonte', 'Terminal de Buses']],
+        ['M', 'P', '#22c55e', 6.10, ['Estación Ferroviaria', 'Plaza del Minero', 'Av. Villazón', 'Universidad UATF', 'Plaza 10 Noviembre']],
+        ['Q', 'Q', '#a855f7', 7.30, ['Plaza 10 Noviembre', 'Universidad UATF', 'Av. Villazón', 'Hosp. Bracamonte', 'Mirador Cerro Rico']],
     ];
 
     private const CHARGES = [
@@ -324,32 +323,34 @@ class TestDataSeeder extends Seeder
             $stops[$name] = Stop::firstOrCreate(['name' => $name], ['latitude' => $lat, 'longitude' => $lng]);
         }
 
-        foreach (self::LINES as $name => [$color, $km, $stopNames]) {
-            $name = (string) $name;   // PHP convierte las claves numéricas en enteros
+        foreach (self::LINES as [$idaName, $vueltaName, $color, $km, $stopNames]) {
+            $names = ['ida' => $idaName, 'vuelta' => $vueltaName];
 
-            // Si la línea ya se renombró en algún sentido (p. ej. 101/B), no se recrea.
-            $existing = Line::where('name', $name)->first();
-            if ($existing?->pair && $existing->pair->name !== $name) {
+            // Si algún identificador está ocupado por otra línea, no se toca nada.
+            $ida = Line::where('name', $idaName)->where('direction', 'ida')->first();
+            $isSample = $ida && $ida->pair?->name === $vueltaName && $ida->color === $color;
+            if (! $isSample && \App\Support\LineIdentifier::takenErrors($names) !== []) {
+                $this->command?->warn("Línea de ejemplo $idaName/$vueltaName omitida: sus identificadores ya están en uso.");
                 continue;
             }
 
             $rows = [];
-            foreach (['ida' => $stopNames, 'vuelta' => array_reverse($stopNames)] as $direction => $names) {
+            foreach (['ida' => $stopNames, 'vuelta' => array_reverse($stopNames)] as $direction => $ordered) {
                 $line = Line::firstOrCreate(
-                    ['name' => $name, 'direction' => $direction],
+                    ['name' => $names[$direction], 'direction' => $direction],
                     ['color' => $color, 'active' => true]
                 );
                 $rows[$direction] = $line;
 
                 // Trazo provisional uniendo las paradas; la distancia de ejemplo se conserva.
-                $path = array_map(fn ($n) => ['lat' => (float) $stops[$n]->latitude, 'lng' => (float) $stops[$n]->longitude], $names);
+                $path = array_map(fn ($n) => ['lat' => (float) $stops[$n]->latitude, 'lng' => (float) $stops[$n]->longitude], $ordered);
                 $route = Route::firstOrCreate(['line_id' => $line->id], ['distance_km' => $km, 'available' => true]);
                 if (empty($route->path)) {
                     $route->update(['path' => $path]);
                 }
 
-                $last = count($names) - 1;
-                foreach ($names as $order => $stopName) {
+                $last = count($ordered) - 1;
+                foreach ($ordered as $order => $stopName) {
                     DB::table('route_stop')->updateOrInsert(
                         ['route_id' => $route->id, 'stop_id' => $stops[$stopName]->id],
                         [
