@@ -122,7 +122,7 @@ const roleLabels = {
                 <Link v-if="'my_line' in blocks" :href="route('portal.line')" class="rounded-lg border border-gray-200 p-4 hover:border-primary">
                     <p class="text-sm text-slate-500">Mi línea de hoy</p>
                     <template v-if="blocks.my_line">
-                        <p class="text-3xl font-semibold" :style="{ color: '#' + blocks.my_line.color }">Línea {{ blocks.my_line.name }}</p>
+                        <p class="text-3xl font-semibold" :style="{ color: '#' + blocks.my_line.color }">Línea {{ blocks.my_line.label }}</p>
                         <p class="text-sm text-slate-500 mt-1">Ida y vuelta</p>
                     </template>
                     <p v-else class="text-sm text-slate-500 mt-1">Hoy no tienes una línea asignada.</p>

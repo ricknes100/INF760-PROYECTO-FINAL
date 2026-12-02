@@ -45,7 +45,7 @@ defineEmits(['close', 'edit', 'deactivate']);
                                 <div class="p-2 bg-primary rounded-md text-white">
                                     <Bus size="sm" />
                                 </div>
-                                Detalle Línea
+                                Detalle Línea {{ line?.label }}
                             </DialogTitle>
 
                             <div class="sm:block absolute top-0 right-0 pt-4 md:pt-6 pr-4 lg:pr-6">

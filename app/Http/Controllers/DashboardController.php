@@ -136,9 +136,9 @@ class DashboardController extends Controller
             if ($user->can('assignment.view')) {
                 $line = Assignment::where('member_id', $member->id)
                     ->where('date', $today->toDateString())->where('status', 'aprobado')
-                    ->with('line:id,name,color')->first()?->line;
+                    ->with('line:id,name,color,direction,pair_id')->first()?->line;
 
-                $blocks['my_line'] = $line ? ['name' => $line->name, 'color' => $line->color] : null;
+                $blocks['my_line'] = $line ? ['label' => $line->label, 'color' => $line->color] : null;
             }
         }
 

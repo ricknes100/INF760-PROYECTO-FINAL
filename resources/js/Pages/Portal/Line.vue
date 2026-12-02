@@ -7,7 +7,7 @@ import DirectionPanel from '@/Pages/Lines/Components/DirectionPanel.vue';
 
 defineProps({
     hasMember: Boolean,
-    line: Object,       // { name, color, active, directions: { ida, vuelta } }
+    line: Object,       // { label, color, active, directions: { ida, vuelta } }
     today: String,
     history: Object,    // paginador de asignaciones pasadas
 });
@@ -37,10 +37,10 @@ const { formatDate } = useFormat();
                             <div class="h-16 w-16 flex flex-col items-center justify-center rounded-lg"
                                 :style="{ backgroundColor: '#' + line.color + '4D', color: '#' + line.color }">
                                 <span class="uppercase text-xs">Línea</span>
-                                <span class="text-3xl font-bold">{{ line.name }}</span>
+                                <span class="font-bold whitespace-nowrap px-1" :class="line.label.length > 3 ? 'text-lg' : 'text-3xl'">{{ line.label }}</span>
                             </div>
                             <div>
-                                <p class="text-xl font-medium">Línea {{ line.name }}</p>
+                                <p class="text-xl font-medium">Línea {{ line.label }}</p>
                                 <p class="text-sm text-gray-500">Asignación del {{ formatDate(today) }} · ida y vuelta</p>
                             </div>
                         </div>
@@ -77,7 +77,7 @@ const { formatDate } = useFormat();
                                         <td>{{ formatDate(item.date) }}</td>
                                         <td>
                                             <span class="inline-block size-3 rounded-full align-middle mr-2" :style="{ backgroundColor: '#' + item.line.color }"></span>
-                                            Línea {{ item.line.name }}
+                                            Línea {{ item.line.label }}
                                         </td>
                                     </tr>
                                     <tr v-if="!history.data.length">

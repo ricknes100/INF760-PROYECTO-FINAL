@@ -30,7 +30,7 @@ watch([() => props.open, () => props.stop], () => {
 }, { immediate: true });
 
 const usedBy = computed(() => (props.stop?.lines ?? []).map(l =>
-    `Línea ${l.name} (${l.directions.map(d => d.direction).join(' y ')})`));
+    `Línea ${l.label} (${l.directions.map(d => d.direction).join(' y ')})`));
 
 const setCoordinates = ({ latitude, longitude }) => {
     form.latitude = latitude;

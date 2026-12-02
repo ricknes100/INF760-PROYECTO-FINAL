@@ -35,7 +35,9 @@ class StopController extends Controller
                 $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], StopRules::fold($q)).'%';
                 $query->whereRaw(StopRules::foldSql('name')." LIKE ? ESCAPE '!'", [$like]);
             })
-            ->when($withLines, fn ($query) => $query->with('routes.line:id,name,direction,color,active,pair_id'));
+            ->when($withLines, fn ($query) => $query->with([
+                'routes.line:id,name,direction,color,active,pair_id', 'routes.line.pair:id,name,direction,pair_id',
+            ]));
 
         $stops = $query->paginate(self::PER_PAGE)->withQueryString();
 
@@ -96,7 +98,7 @@ class StopController extends Controller
             ->all();
     }
 
-    /** Líneas de la parada agrupadas por nombre (ida y vuelta juntas). */
+    /** Líneas de la parada, una por pareja (ida y vuelta juntas). */
     private function groupLines(Stop $stop, array $totals): array
     {
         return $stop->routes
@@ -104,10 +106,9 @@ class StopController extends Controller
             ->groupBy(fn ($route) => min($route->line->id, $route->line->pair_id ?? $route->line->id))   // una línea = su pareja ida/vuelta
             ->map(function ($routes) use ($totals) {
                 $first = $routes->sortBy(fn ($r) => $r->line->direction === 'ida' ? 0 : 1)->first()->line;
-                $name = $first->name;
-
                 return [
-                    'name'       => $name,
+                    'id'         => min($first->id, $first->pair_id ?? $first->id),
+                    'label'      => $first->label,
                     'color'      => $first->color,
                     'active'     => (bool) $first->active,
                     'directions' => $routes
@@ -123,7 +124,7 @@ class StopController extends Controller
                         ->all(),
                 ];
             })
-            ->sortBy('name')
+            ->sortBy('label')
             ->values()
             ->all();
     }

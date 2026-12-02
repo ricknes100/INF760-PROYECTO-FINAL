@@ -5,7 +5,7 @@ import { textOn } from '@/Composables/useContrast';
 const SIGN_STOPS = 5;
 
 const props = defineProps({
-    // { name, color (sin '#'), active, directions: { ida, vuelta } }; cada sentido trae stops y sign.
+    // { label, color (sin '#'), active, directions: { ida, vuelta } }; cada sentido trae stops y sign.
     line: { type: Object, required: true },
 });
 
@@ -27,8 +27,8 @@ const columns = computed(() => ['ida', 'vuelta'].map((key) => {
         :style="{ borderColor: hex }" aria-label="Cartel de la línea">
         <div class="sm:w-44 shrink-0 flex flex-col items-center justify-center gap-1 p-4 text-center"
             :style="{ backgroundColor: hex, color: ink }">
-            <span class="text-5xl font-bold leading-none">{{ line.name }}</span>
-            <span class="font-medium">Línea {{ line.name }}</span>
+            <span class="font-bold leading-none break-all" :class="line.label.length > 4 ? 'text-2xl' : 'text-5xl'">{{ line.label }}</span>
+            <span class="font-medium">Línea {{ line.label }}</span>
             <span class="text-xs px-2 py-0.5 rounded-full border" :style="{ borderColor: ink }">
                 {{ line.active ? 'Activa' : 'Inactiva' }}
             </span>

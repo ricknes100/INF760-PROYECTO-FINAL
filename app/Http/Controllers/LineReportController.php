@@ -25,7 +25,7 @@ class LineReportController extends Controller
             ->loadView('pdf.line', $data)
             ->setPaper('a4');
 
-        $filename = self::filename($data['line']['name'], now()->setTimezone('America/La_Paz')->format('Y-m-d'));
+        $filename = self::filename($data['line']['label'], now()->setTimezone('America/La_Paz')->format('Y-m-d'));
 
         $response = $request->boolean('download') ? $pdf->download($filename) : $pdf->stream($filename);
 
@@ -56,7 +56,7 @@ class LineReportController extends Controller
             'union'       => config('sindicato.name'),
             'city'        => config('sindicato.city'),
             'line'        => [
-                'name'   => $rep->name,
+                'label'  => $rep->label,
                 'color'  => RouteDiagram::safeColor($rep->color),
                 'active' => LineView::active($rep),
             ],

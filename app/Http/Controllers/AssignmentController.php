@@ -4,10 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Assignment;
 use App\Models\AssignmentGeneration;
-use App\Models\Line;
 use App\Models\Member;
 use App\Support\AssignmentGenerator;
 use App\Support\AssignmentSchedule;
+use App\Support\LineIdentifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -27,17 +27,17 @@ class AssignmentController extends Controller
         $filters = $request->validate([
             'date' => ['nullable', 'date_format:Y-m-d'],
             'search' => ['nullable', 'string', 'max:100'],
-            'line' => ['nullable', 'string', 'max:255'],
+            'line' => ['nullable', 'integer', 'min:1'],
         ]);
 
         $date = $filters['date'] ?? today()->toDateString();
         $search = trim($filters['search'] ?? '');
-        $lineFilter = $filters['line'] ?? '';
+        $lineFilter = isset($filters['line']) ? (int) $filters['line'] : '';
 
         // Respaldo del scheduler: si hoy no hay ninguna asignación aprobada, se genera.
         $generator->ensureToday();
 
-        $all = Assignment::with(['line:id,name,color,direction,pair_id', 'member.person', 'member.vehicles'])
+        $all = Assignment::with(['line:id,name,color,direction,pair_id', 'line.pair:id,name,direction,pair_id', 'member.person', 'member.vehicles'])
             ->where('date', $date)
             ->where('status', 'aprobado')
             ->get()
@@ -47,19 +47,19 @@ class AssignmentController extends Controller
                 'member' => $a->member?->person?->full_name,
                 'ci' => $a->member?->person_id,
                 'plate' => $this->plate($a->member),
-                'line' => ['id' => $a->line?->representative()->id, 'name' => $a->line?->name, 'color' => $a->line?->color],
+                'line' => ['id' => $a->line?->representative()->id, 'label' => $a->line?->label, 'color' => $a->line?->color],
             ])
             ->sortBy(fn ($row) => $this->normalize((string) $row['member']))
             ->values();
 
         // Conteo por línea sobre todo el día (no depende de los filtros).
         $perLine = $all->groupBy(fn ($row) => $row['line']['id'])   // una línea = su pareja ida/vuelta
-            ->map(fn ($rows) => ['name' => $rows->first()['line']['name'], 'color' => $rows->first()['line']['color'], 'total' => $rows->count()])
-            ->sortBy('name')->values();
+            ->map(fn ($rows) => $rows->first()['line'] + ['total' => $rows->count()])
+            ->sortBy('label')->values();
 
         $tokens = preg_split('/\s+/', $this->normalize($search), -1, PREG_SPLIT_NO_EMPTY);
         $assignments = $all
-            ->when($lineFilter !== '', fn ($c) => $c->filter(fn ($row) => $row['line']['name'] === $lineFilter))
+            ->when($lineFilter !== '', fn ($c) => $c->filter(fn ($row) => $row['line']['id'] === $lineFilter))
             ->when($tokens, fn ($c) => $c->filter(function ($row) use ($tokens) {
                 $haystack = $this->normalize($row['member'].' '.$row['ci']);
                 foreach ($tokens as $token) {
@@ -109,7 +109,7 @@ class AssignmentController extends Controller
             'hasDay' => $hasDay,
             'history' => $history,
             'generations' => $generations,
-            'lines' => Line::representatives()->orderBy('name')->pluck('name')->values(),
+            'lines' => LineIdentifier::options(),
             'schedule' => [
                 'time' => $time,
                 'timezone' => config('app.timezone'),

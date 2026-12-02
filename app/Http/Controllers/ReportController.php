@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Exports\ReportExport;
 use App\Http\Requests\ReportRequest;
 use App\Models\Charge;
-use App\Models\Line;
+use App\Support\LineIdentifier;
 use App\Support\Reports\AssignmentsReport;
 use App\Support\Reports\MembersReport;
 use App\Support\Reports\PaymentsReport;
@@ -59,7 +59,7 @@ class ReportController extends Controller
                 'by_day' => $report->byDay(),
                 'totals' => $report->totals(),
                 'rows' => $report->paginate(),
-                'lines' => Line::representatives()->orderBy('name')->pluck('name')->values(),
+                'lines' => LineIdentifier::options(),
             ];
         }
 

@@ -213,7 +213,7 @@ test('el afiliado solo ve su línea asignada de hoy', function () {
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('Portal/Line')
-            ->where('line.name', 'Línea A')
+            ->where('line.label', 'Línea A')
         );
 });
 

@@ -116,19 +116,19 @@ const typeLabel = (type) => (type === 'regeneracion' ? 'Regeneración' : 'Autom�
                             class="rounded-md border-gray-300 text-sm w-64" aria-label="Buscar por nombre o CI" />
                         <select v-model="lineFilter" class="rounded-md border-gray-300 text-sm" aria-label="Filtrar por línea">
                             <option value="">Todas las líneas</option>
-                            <option v-for="name in lines" :key="name" :value="name">Línea {{ name }}</option>
+                            <option v-for="l in lines" :key="l.id" :value="l.id">Línea {{ l.label }}</option>
                         </select>
                         <button v-if="search || lineFilter" type="button" class="text-sm text-primary" @click="clearFilters">Limpiar filtros</button>
                         <span class="text-sm text-gray-500">{{ assignments.length }} de {{ totalAssigned }} afiliados</span>
                     </div>
 
                     <div v-if="perLine.length" class="flex flex-wrap gap-2 mb-3">
-                        <button v-for="l in perLine" :key="l.name" type="button"
+                        <button v-for="l in perLine" :key="l.id" type="button"
                             class="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm"
-                            :class="lineFilter === l.name ? 'border-primary bg-primary/10' : 'border-gray-300'"
-                            @click="lineFilter = lineFilter === l.name ? '' : l.name">
+                            :class="lineFilter === l.id ? 'border-primary bg-primary/10' : 'border-gray-300'"
+                            @click="lineFilter = lineFilter === l.id ? '' : l.id">
                             <span class="inline-block size-3 rounded-full" :style="{ backgroundColor: '#' + l.color }"></span>
-                            Línea {{ l.name }}: <strong>{{ l.total }}</strong>
+                            Línea {{ l.label }}: <strong>{{ l.total }}</strong>
                         </button>
                     </div>
                     <div class="overflow-hidden rounded-lg border border-gray-200">
@@ -148,7 +148,7 @@ const typeLabel = (type) => (type === 'regeneracion' ? 'Regeneración' : 'Autom�
                                     <td>{{ a.plate ?? '—' }}</td>
                                     <td>
                                         <span class="inline-block size-3 rounded-full align-middle mr-2" :style="{ backgroundColor: '#' + a.line.color }"></span>
-                                        Línea {{ a.line.name }}
+                                        Línea {{ a.line.label }}
                                     </td>
                                 </tr>
                                 <tr v-if="!assignments.length">

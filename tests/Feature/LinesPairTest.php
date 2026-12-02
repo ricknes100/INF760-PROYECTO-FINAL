@@ -74,10 +74,10 @@ describe('relación 1:1 ida/vuelta', function () {
     it('crear una línea crea dos filas con pair_id cruzados', function () {
         $this->actingAs(lpUser('admin'))->post('/lines', lpPayload(lpStops(3)))->assertRedirect(route('lines.index'));
 
-        $ida = Line::where('name', 'Nueva')->where('direction', 'ida')->first();
-        $vuelta = Line::where('name', 'Nueva')->where('direction', 'vuelta')->first();
+        $ida = Line::where('name', 'NUEVA')->where('direction', 'ida')->first();
+        $vuelta = Line::where('name', 'NUEVA')->where('direction', 'vuelta')->first();
 
-        expect(Line::where('name', 'Nueva')->count())->toBe(2)
+        expect(Line::where('name', 'NUEVA')->count())->toBe(2)
             ->and($ida->pair_id)->toBe($vuelta->id)
             ->and($vuelta->pair_id)->toBe($ida->id)
             ->and($ida->counterpart()->is($vuelta))->toBeTrue()
@@ -124,7 +124,7 @@ describe('relación 1:1 ida/vuelta', function () {
         $admin = lpUser('admin');
 
         $this->actingAs($admin)->put("/lines/{$ida->id}", ['name' => 'Alfa', 'color' => 'ff0000'])->assertRedirect();
-        expect(Line::pluck('name')->unique()->all())->toBe(['Alfa'])
+        expect(Line::pluck('name')->unique()->all())->toBe(['ALFA'])
             ->and(Line::pluck('color')->unique()->all())->toBe(['ff0000']);
 
         $this->actingAs($admin)->delete("/lines/{$ida->id}")->assertRedirect();
@@ -135,14 +135,14 @@ describe('relación 1:1 ida/vuelta', function () {
 
         // También se puede editar desde la fila de vuelta.
         $this->actingAs($admin)->put("/lines/{$ida->pair_id}", ['name' => 'Beta'])->assertRedirect();
-        expect(Line::pluck('name')->unique()->all())->toBe(['Beta']);
+        expect(Line::pluck('name')->unique()->all())->toBe(['BETA']);
     });
 
     it('rechaza el nombre duplicado aunque cambien mayúsculas o espacios', function (string $name) {
         lpLine('Norte');
 
         $this->actingAs(lpUser('admin'))->post('/lines', lpPayload(lpStops(2), ['name' => $name]))
-            ->assertSessionHasErrors(['name' => 'Ya existe una línea con ese nombre.']);
+            ->assertSessionHasErrors(['name' => 'El identificador NORTE ya está en uso.']);
 
         expect(Line::count())->toBe(2);
     })->with(['igual' => 'Norte', 'mayúsculas' => 'NORTE', 'espacios' => '  norte  ']);

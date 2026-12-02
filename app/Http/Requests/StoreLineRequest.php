@@ -4,11 +4,12 @@ namespace App\Http\Requests;
 
 use App\Models\Line;
 use Illuminate\Foundation\Http\FormRequest;
-use App\Support\Fold;
+use App\Support\LineIdentifier;
 
 /**
  * Una línea se crea con sus dos sentidos a la vez:
- *   { name, color, active, ida: { path: [{lat,lng}...], stops: [{id, inBanner}...] }, vuelta: { ... } }
+ *   { mode: same|different, name (same), color, active,
+ *     ida: { name (different), path: [{lat,lng}...], stops: [{id, inBanner}...] }, vuelta: { ... } }
  */
 class StoreLineRequest extends FormRequest
 {
@@ -23,9 +24,17 @@ class StoreLineRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        // Nombre sin espacios sobrantes.
+        $this->merge(['mode' => $this->input('mode') ?? 'same']);
+
+        // Identificadores recortados y en mayúsculas.
         if ($this->has('name')) {
-            $this->merge(['name' => Fold::name($this->input('name'))]);
+            $this->merge(['name' => LineIdentifier::normalize($this->input('name'))]);
+        }
+        foreach (Line::DIRECTIONS as $dir) {
+            $data = $this->input($dir);
+            if (is_array($data) && isset($data['name'])) {
+                $this->merge([$dir => ['name' => LineIdentifier::normalize($data['name'])] + $data]);
+            }
         }
 
         // El color se guarda sin '#', como lo espera el listado.
@@ -36,41 +45,81 @@ class StoreLineRequest extends FormRequest
 
     public function rules(): array
     {
-        return array_merge([
-            'name'   => $this->nameRules(),
-            'color'  => ['nullable', 'string', 'regex:/^[0-9a-fA-F]{3,6}$/'],
-            'active' => ['sometimes', 'boolean'],
-        ], $this->directionRules('ida', 'required'), $this->directionRules('vuelta', 'required'));
+        return array_merge(
+            $this->commonRules(),
+            $this->directionRules('ida', 'required'),
+            $this->directionRules('vuelta', 'required'),
+            $this->identifierRules(),
+        );
     }
 
-    /**
-     * Nombre único por línea, sin distinguir mayúsculas, tildes ni espacios sobrantes.
-     * Al editar se ignoran las dos filas de la propia línea (ida y vuelta).
-     */
-    protected function nameRules(?Line $line = null): array
+    protected function commonRules(): array
     {
-        return ['required', 'string', 'max:255', function ($attribute, $value, $fail) use ($line) {
-            $taken = Line::query()
-                ->when($line, fn ($q) => $q
-                    ->whereNotIn('id', array_filter([$line->id, $line->pair_id]))
-                    ->where('name', '!=', $line->name))
-                ->whereRaw(Fold::sql('TRIM(name)').' = ?', [Fold::text((string) Fold::name($value))])
-                ->exists();
+        return [
+            'mode'   => ['required', 'in:same,different'],
+            'color'  => ['nullable', 'string', 'regex:/^[0-9a-fA-F]{3,6}$/'],
+            'active' => ['sometimes', 'boolean'],
+        ];
+    }
 
-            if ($taken) {
-                $fail('Ya existe una línea con ese nombre.');
+    /** Campos de identificador según el modo. */
+    protected function identifierFields(): array
+    {
+        return $this->input('mode') === 'different' ? ['ida.name', 'vuelta.name'] : ['name'];
+    }
+
+    protected function identifierRules(): array
+    {
+        $format = function ($attribute, $value, $fail) {
+            if ($error = LineIdentifier::formatError((string) $value)) {
+                $fail($error);
             }
-        }];
+        };
+
+        return array_fill_keys($this->identifierFields(), ['bail', 'required', 'string', $format]);
+    }
+
+    /** @return array{ida: ?string, vuelta: ?string} identificador de cada sentido */
+    public function identifiers(): array
+    {
+        $different = $this->input('mode') === 'different';
+
+        return [
+            'ida'    => $this->input($different ? 'ida.name' : 'name'),
+            'vuelta' => $this->input($different ? 'vuelta.name' : 'name'),
+        ];
+    }
+
+    /** Filas de la línea que se edita (ninguna al crear). */
+    public function ownIds(): array
+    {
+        $line = $this->route('line');
+
+        return $line ? array_values(array_filter([$line->id, $line->pair_id])) : [];
+    }
+
+    /** Regla 1:1: campo => mensaje para los identificadores que ya son de otra línea. */
+    public function takenErrors(): array
+    {
+        $values = [];
+        foreach ($this->identifierFields() as $field) {
+            $values[$field] = (string) $this->input($field);
+        }
+
+        return LineIdentifier::takenErrors($values, $this->ownIds());
     }
 
     protected function directionRules(string $dir, string $presence): array
     {
+        // Al editar, un sentido puede traer solo su identificador (sin tocar trazo ni paradas).
+        $with = $presence === 'required' ? "required_with:$dir" : "required_with:$dir.path,$dir.stops";
+
         return [
             $dir                          => [$presence, 'array'],
-            "$dir.path"                   => ['required_with:'.$dir, 'array', 'min:2', 'max:'.self::MAX_PATH_POINTS],
+            "$dir.path"                   => [$with, 'array', 'min:2', 'max:'.self::MAX_PATH_POINTS],
             "$dir.path.*.lat"             => ['required', 'numeric', 'between:-90,90'],
             "$dir.path.*.lng"             => ['required', 'numeric', 'between:-180,180'],
-            "$dir.stops"                  => ['required_with:'.$dir, 'array', 'min:2'],
+            "$dir.stops"                  => [$with, 'array', 'min:2'],
             "$dir.stops.*.id"             => ['required', 'integer', 'distinct', 'exists:stops,id'],
             "$dir.stops.*.inBanner"       => ['sometimes', 'boolean'],
         ];
@@ -79,6 +128,18 @@ class StoreLineRequest extends FormRequest
     public function after(): array
     {
         return [function ($validator) {
+            $ids = $this->identifiers();
+            $clean = collect($this->identifierFields())->every(fn ($f) => ! $validator->errors()->has($f));
+
+            if ($clean && $this->input('mode') === 'different'
+                && LineIdentifier::key($ids['ida']) === LineIdentifier::key($ids['vuelta'])) {
+                $validator->errors()->add('vuelta.name', 'La ida y la vuelta deben tener identificadores distintos.');
+            } elseif ($clean) {
+                foreach ($this->takenErrors() as $field => $message) {
+                    $validator->errors()->add($field, $message);
+                }
+            }
+
             foreach (Line::DIRECTIONS as $dir) {
                 $stops = $this->input("$dir.stops");
                 if (! is_array($stops) || count($stops) < 2) {
@@ -104,8 +165,10 @@ class StoreLineRequest extends FormRequest
     public function messages(): array
     {
         $messages = [
-            'name.required'  => 'El identificador es obligatorio.',
-            'name.unique'    => 'Ya existe una línea con ese nombre.',
+            'mode.in'              => 'Elige si el identificador es el mismo o distinto en cada sentido.',
+            'name.required'        => 'El identificador es obligatorio.',
+            'ida.name.required'    => 'El identificador de la ida es obligatorio.',
+            'vuelta.name.required' => 'El identificador de la vuelta es obligatorio.',
             'color.regex'    => 'El color no es válido.',
         ];
 

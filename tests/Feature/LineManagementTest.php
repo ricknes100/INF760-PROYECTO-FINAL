@@ -180,7 +180,7 @@ test('no se acepta un nombre ya usado por otra línea', function () {
 
     $this->actingAs(lineUser('admin'))
         ->post('/lines', linePayload($stops))
-        ->assertSessionHasErrors(['name' => 'Ya existe una línea con ese nombre.']);
+        ->assertSessionHasErrors(['name' => 'El identificador A ya está en uso.']);
 
     expect(Line::count())->toBe(2);
 });
@@ -276,7 +276,7 @@ test('al editar se puede conservar el mismo nombre pero no tomar el de otra lín
     $admin = lineUser('admin');
     $this->actingAs($admin)->put("/lines/{$a->id}", ['name' => 'A', 'color' => '000'])->assertSessionHasNoErrors();
     $this->actingAs($admin)->put("/lines/{$a->id}", ['name' => 'B', 'color' => '000'])
-        ->assertSessionHasErrors(['name' => 'Ya existe una línea con ese nombre.']);
+        ->assertSessionHasErrors(['name' => 'El identificador B ya está en uso.']);
 });
 
 test('desactivar y activar afecta a las dos direcciones', function () {

@@ -10,6 +10,8 @@ const props = defineProps({
     // Si se recibe una línea (tarjeta del listado), el modal funciona en modo edición.
     line: { type: Object, default: null },
     availableStops: { type: Array, default: () => [] },
+    // Dueño de cada identificador ya usado: clave → { label, ids }.
+    identifiers: { type: Object, default: () => ({}) },
 });
 
 const emit = defineEmits(['close']);
@@ -20,8 +22,32 @@ const colors = ['#0ea5e9', '#f43f5e', '#22c55e', '#eab308', '#6366f1', '#14b8a6'
 
 const emptyDirection = () => ({ path: [], stops: [] });
 
+// Igual que el servidor: mayúsculas al guardar; se compara sin mayúsculas, tildes ni espacios.
+const ACCENTS = { á: 'a', é: 'e', í: 'i', ó: 'o', ú: 'u', ü: 'u' };
+const normalize = (value) => (value ?? '').trim().toUpperCase();
+const keyOf = (value) => (value ?? '').replace(/\s+/g, '').toLowerCase().replace(/[áéíóúü]/g, c => ACCENTS[c]);
+
+const formatError = (value) => {
+    if (keyOf(value).includes('linea')) return 'Escribe solo el identificador, sin la palabra "línea".';
+    if ([...value].length > 10) return 'El identificador no puede tener más de 10 caracteres.';
+    if (!/^[\p{L}\p{N}-]+$/u.test(value)) return 'El identificador solo admite letras, números y guion (sin espacios ni "/").';
+    return null;
+};
+
+const takenError = (value) => {
+    const owner = props.identifiers?.[keyOf(value)];
+    const own = props.line ? [props.line.id, props.line.directions.ida?.id, props.line.directions.vuelta?.id] : [];
+    if (!owner || owner.ids.every(id => own.includes(id))) return null;
+    return keyOf(owner.label) === keyOf(value)
+        ? `El identificador ${value} ya está en uso.`
+        : `El identificador ${value} ya pertenece a la línea ${owner.label}; cada identificador solo puede pertenecer a una línea.`;
+};
+
 const form = useForm({
+    mode: 'same',
     name: '',
+    idaName: '',
+    vueltaName: '',
     color: colors[0],
     active: true,
     ida: emptyDirection(),
@@ -29,6 +55,35 @@ const form = useForm({
 });
 
 const isEditing = computed(() => !!props.line);
+
+const identifierFields = computed(() => form.mode === 'same'
+    ? [{ model: 'name', error: 'name', label: 'Identificador', placeholder: 'Ej: J' }]
+    : [
+        { model: 'idaName', error: 'ida.name', label: 'Identificador de la ida', placeholder: 'Ej: X' },
+        { model: 'vueltaName', error: 'vuelta.name', label: 'Identificador de la vuelta', placeholder: 'Ej: B' },
+    ]);
+
+// Aviso inmediato (formato, repetido o ya usado por otra línea).
+const identifierError = (field) => {
+    const value = normalize(form[field.model]);
+    if (!value) return null;
+    if (field.model === 'vueltaName' && keyOf(value) === keyOf(form.idaName)) {
+        return 'La ida y la vuelta deben tener identificadores distintos.';
+    }
+    return formatError(value) ?? takenError(value);
+};
+
+const preview = computed(() => {
+    if (form.mode === 'same') return normalize(form.name) || '?';
+    return `${normalize(form.idaName) || '?'}/${normalize(form.vueltaName) || '?'}`;
+});
+
+// Al cambiar de modo se conservan los valores ya escritos.
+const onModeChange = () => {
+    form.clearErrors();
+    if (form.mode === 'different') form.idaName ||= form.name;
+    else form.name ||= form.idaName;
+};
 const tabIndex = ref(0);
 const copyNotice = ref('');
 
@@ -47,7 +102,11 @@ watch(() => props.open, (isOpen) => {
     copyNotice.value = '';
 
     if (props.line) {
-        form.name = props.line.name;
+        const { ida, vuelta } = props.line.identifiers;
+        form.mode = keyOf(ida) === keyOf(vuelta) ? 'same' : 'different';
+        form.name = form.mode === 'same' ? ida : '';
+        form.idaName = ida;
+        form.vueltaName = form.mode === 'same' ? '' : vuelta;
         form.color = '#' + props.line.color;
         form.active = props.line.active;
         form.ida = directionFromLine(props.line.directions.ida);
@@ -78,20 +137,32 @@ const copyReversed = () => {
 };
 
 // Errores del servidor y del cliente agrupados por sentido ("ida.stops", "vuelta.path.0.lat", ...).
+// Los del identificador se muestran junto a su campo.
+const isDirectionError = (key, dir) => (key === dir || key.startsWith(dir + '.')) && key !== `${dir}.name`;
 const errorsFor = (dir) => Object.entries(form.errors)
-    .filter(([key]) => key === dir || key.startsWith(dir + '.'))
+    .filter(([key]) => isDirectionError(key, dir))
     .map(([, message]) => message);
 
 const hasErrors = (dir) => errorsFor(dir).length > 0;
 
 watch(() => form.errors, (errors) => {
-    const first = DIRECTIONS.findIndex(d => Object.keys(errors).some(k => k === d || k.startsWith(d + '.')));
-    if (first >= 0 && !Object.keys(errors).includes('name')) tabIndex.value = first;
+    const keys = Object.keys(errors);
+    const first = DIRECTIONS.findIndex(d => keys.some(k => isDirectionError(k, d)));
+    if (first >= 0 && !keys.some(k => k.endsWith('name'))) tabIndex.value = first;
 }, { deep: true });
 
 const validateClient = () => {
     form.clearErrors();
     let firstBad = -1;
+    let badIdentifier = false;
+
+    identifierFields.value.forEach((field) => {
+        const error = normalize(form[field.model]) ? identifierError(field) : 'El identificador es obligatorio.';
+        if (error) {
+            form.setError(field.error, error);
+            badIdentifier = true;
+        }
+    });
 
     DIRECTIONS.forEach((dir, i) => {
         const d = form[dir];
@@ -119,7 +190,7 @@ const validateClient = () => {
     });
 
     if (firstBad >= 0) tabIndex.value = firstBad;
-    return firstBad < 0;
+    return firstBad < 0 && !badIdentifier;
 };
 
 const submit = () => {
@@ -137,10 +208,12 @@ const submit = () => {
 
     // Solo se envían id e inBanner de cada parada; el servidor define orden, tipo y distancia.
     form.transform((data) => ({
-        name: data.name,
+        mode: data.mode,
+        ...(data.mode === 'same' ? { name: data.name } : {}),
         color: data.color,
         active: data.active,
         ...Object.fromEntries(DIRECTIONS.map(dir => [dir, {
+            ...(data.mode === 'different' ? { name: data[`${dir}Name`] } : {}),
             path: data[dir].path,
             stops: data[dir].stops.map(s => ({ id: s.id, inBanner: s.inBanner })),
         }])),
@@ -191,10 +264,26 @@ const close = () => {
                             <form autocomplete="off" class="mt-4 flex flex-col gap-4" @submit.prevent="submit">
                                 <!-- Datos comunes a ida y vuelta -->
                                 <div class="flex flex-wrap items-end gap-6">
-                                    <div class="w-40">
-                                        <label for="name" class="text-slate-600 mb-1 block text-sm">Identificador</label>
-                                        <input type="text" id="name" v-model="form.name" class="input w-full" placeholder="Ej: A" required />
-                                        <p v-if="form.errors.name" class="text-red-500 text-xs mt-1">{{ form.errors.name }}</p>
+                                    <fieldset class="w-full flex flex-wrap gap-x-6 gap-y-1 text-sm text-slate-600">
+                                        <legend class="mb-1">Identificador</legend>
+                                        <label class="flex items-center gap-2">
+                                            <input type="radio" value="same" v-model="form.mode" @change="onModeChange" />
+                                            Mismo para ida y vuelta
+                                        </label>
+                                        <label class="flex items-center gap-2">
+                                            <input type="radio" value="different" v-model="form.mode" @change="onModeChange" />
+                                            Distinto para cada sentido
+                                        </label>
+                                    </fieldset>
+
+                                    <div v-for="field in identifierFields" :key="field.model" class="w-52">
+                                        <label :for="field.model" class="text-slate-600 mb-1 block text-sm">{{ field.label }}</label>
+                                        <input type="text" :id="field.model" v-model="form[field.model]" class="input w-full uppercase"
+                                            :placeholder="field.placeholder" maxlength="10" required
+                                            @input="form.clearErrors(field.error)" />
+                                        <p v-if="form.errors[field.error] || identifierError(field)" class="text-red-500 text-xs mt-1" role="alert">
+                                            {{ form.errors[field.error] || identifierError(field) }}
+                                        </p>
                                     </div>
 
                                     <div>
@@ -215,8 +304,8 @@ const close = () => {
 
                                     <div class="px-4 py-2 rounded-lg flex items-center gap-3 border"
                                         :style="{ backgroundColor: form.color + '22', borderColor: form.color }">
-                                        <span class="text-3xl font-black uppercase select-none" :style="{ color: form.color }">{{ form.name || '?' }}</span>
-                                        <span class="text-xs text-slate-600">Vista previa</span>
+                                        <span class="text-xs text-slate-600">Se mostrará como:</span>
+                                        <span class="text-2xl font-black select-none" :style="{ color: form.color }">{{ preview }}</span>
                                     </div>
                                 </div>
 

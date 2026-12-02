@@ -84,10 +84,10 @@ const describe = (d) => [
                                 <h4 class="font-medium text-slate-700 mb-2">Líneas que pasan por esta parada</h4>
                                 <p v-if="!lines.length" class="text-sm text-slate-500">Ninguna línea usa esta parada todavía.</p>
                                 <ul v-else class="flex flex-col gap-2">
-                                    <li v-for="line in lines" :key="line.name" class="text-sm" :class="{ 'opacity-60': !line.active }">
+                                    <li v-for="line in lines" :key="line.id" class="text-sm" :class="{ 'opacity-60': !line.active }">
                                         <div class="flex items-center gap-2 text-slate-800">
                                             <span class="inline-block w-3 h-3 rounded-full" :style="{ backgroundColor: '#' + line.color }"></span>
-                                            Línea {{ line.name }}
+                                            Línea {{ line.label }}
                                             <span v-if="!line.active" class="text-xs text-slate-400">(inactiva)</span>
                                         </div>
                                         <ul class="ml-5 text-slate-600">

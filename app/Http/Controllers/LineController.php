@@ -8,16 +8,18 @@ use App\Models\Line;
 use App\Models\Stop;
 use App\Support\Fold;
 use App\Support\LineBuilder;
+use App\Support\LineIdentifier;
 use App\Support\LinePairing;
 use App\Support\LineView;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Una línea (p. ej. "A") son siempre dos filas de `lines`: ida y vuelta, enlazadas por pair_id.
+ * Una línea (p. ej. "J" o "X/B") son siempre dos filas de `lines`: ida y vuelta, enlazadas por pair_id.
  * El listado muestra una tarjeta por línea (la fila "ida" la representa) y las ediciones
  * afectan a las dos filas a través de la pareja.
  */
@@ -57,6 +59,7 @@ class LineController extends Controller
                 $match = fn ($s) => $s->whereRaw(Fold::sql('stops.name')." LIKE ? ESCAPE '!'", [$like]);
                 $query->where(fn ($w) => $w
                     ->whereRaw(Fold::sql('lines.name')." LIKE ? ESCAPE '!'", [$like])
+                    ->orWhereHas('pair', fn ($p) => $p->whereRaw(Fold::sql('name')." LIKE ? ESCAPE '!'", [$like]))
                     ->orWhereHas('route.stops', $match)
                     ->orWhereHas('pair.route.stops', $match));
             })
@@ -98,6 +101,8 @@ class LineController extends Controller
         return Inertia::render('Lines/Index', [
             'lines'          => $lines,
             'availableStops' => $availableStops,
+            // Para avisar al instante en el formulario; el servidor sigue siendo la autoridad.
+            'identifiers'    => $request->user()->canAny(['lines.create', 'lines.edit']) ? LineIdentifier::owners() : (object) [],
             'filters'        => [
                 'q' => $q, 'status' => $status, 'stop' => $stop ? (int) $stop : '',
                 'assigned' => $assigned, 'sort' => $sort,
@@ -108,12 +113,15 @@ class LineController extends Controller
     public function store(StoreLineRequest $request): RedirectResponse
     {
         $data = $request->validated();
+        $names = $request->identifiers();
 
-        DB::transaction(function () use ($data) {
+        DB::transaction(function () use ($request, $data, $names) {
+            $this->lockIdentifiers($request);
+
             $rows = [];
             foreach (Line::DIRECTIONS as $direction) {
                 $rows[$direction] = Line::create([
-                    'name'      => $data['name'],
+                    'name'      => $names[$direction],
                     'direction' => $direction,
                     'color'     => $data['color'] ?? '000',
                     'active'    => $data['active'] ?? true,
@@ -134,19 +142,24 @@ class LineController extends Controller
     public function update(UpdateLineRequest $request, Line $line): RedirectResponse
     {
         $data = $request->validated();
+        $names = $request->identifiers();
 
-        DB::transaction(function () use ($data, $line) {
+        DB::transaction(function () use ($request, $data, $names, $line) {
+            $this->lockIdentifiers($request);
+
+            $line->refresh();
             $rows = collect([$line, $line->pair])->filter()->keyBy('direction');
 
-            // Nombre, color y estado se aplican a las dos filas de la línea (a través de la pareja).
-            $changes = collect($data)->only(['name', 'color', 'active'])->filter(fn ($v) => $v !== null)->all();
+            // Color y estado se aplican a las dos filas de la línea (a través de la pareja);
+            // cada fila recibe el identificador de su sentido.
+            $changes = collect($data)->only(['color', 'active'])->filter(fn ($v) => $v !== null)->all();
             $first = $rows->first();
             $fallbackColor = $first->color;
             $fallbackActive = $first->active;
-            $rows->each(fn (Line $row) => $row->update($changes));
+            $rows->each(fn (Line $row) => $row->update(['name' => $names[$row->direction]] + $changes));
 
             foreach (Line::DIRECTIONS as $direction) {
-                if (! isset($data[$direction])) {
+                if (! isset($data[$direction]['path'])) {
                     continue;
                 }
 
@@ -155,7 +168,7 @@ class LineController extends Controller
                 if (! $row) {
                     // Línea heredada sin una de sus dos filas: se crea la que falta y se enlaza.
                     $row = Line::create([
-                        'name'      => $data['name'],
+                        'name'      => $names[$direction],
                         'direction' => $direction,
                         'color'     => $changes['color'] ?? $fallbackColor,
                         'active'    => $changes['active'] ?? $fallbackActive,
@@ -183,6 +196,16 @@ class LineController extends Controller
             ->with('success', 'Línea desactivada correctamente.');
     }
 
+    /** Bloquea y vuelve a comprobar la regla 1:1: otra petición pudo escribir tras la validación. */
+    private function lockIdentifiers(StoreLineRequest $request): void
+    {
+        LineIdentifier::lock();
+
+        if ($errors = $request->takenErrors()) {
+            throw ValidationException::withMessages($errors);
+        }
+    }
+
     /** Tarjeta de una línea: los dos sentidos y los afiliados asignados hoy. */
     private function card(Line $rep): array
     {
@@ -191,6 +214,8 @@ class LineController extends Controller
         return [
             'id'         => $rep->id,
             'name'       => $rep->name,
+            'label'      => $rep->label,
+            'identifiers' => ['ida' => $rep->name, 'vuelta' => $rep->pair?->name ?? $rep->name],
             'color'      => $rep->color,
             'active'     => LineView::active($rep),
             'assigned'   => $assigned > 0 ? $assigned : null,   // null = sin asignaciones hoy ("—")

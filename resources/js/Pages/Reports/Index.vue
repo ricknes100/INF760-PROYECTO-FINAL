@@ -134,7 +134,7 @@ const page = computed(() => props[props.tab]);
                         <label for="r-line" class="block text-xs text-slate-500 mb-1">Línea</label>
                         <select id="r-line" v-model="form.line" class="rounded-md border-gray-300 text-sm">
                             <option value="">Todas</option>
-                            <option v-for="name in assignments.lines" :key="name" :value="name">Línea {{ name }}</option>
+                            <option v-for="l in assignments.lines" :key="l.id" :value="l.id">Línea {{ l.label }}</option>
                         </select>
                     </div>
 
@@ -248,8 +248,8 @@ const page = computed(() => props[props.tab]);
                             <table>
                                 <thead class="text-sm bg-primary/10"><tr><th>Línea</th><th class="text-right">Asignaciones</th></tr></thead>
                                 <tbody>
-                                    <tr v-for="l in assignments.by_line" :key="l.name" class="border-t border-gray-200 text-gray-600">
-                                        <td><span class="inline-block size-3 rounded-full align-middle mr-2" :style="{ backgroundColor: '#' + l.color }"></span>Línea {{ l.name }}</td>
+                                    <tr v-for="l in assignments.by_line" :key="l.id" class="border-t border-gray-200 text-gray-600">
+                                        <td><span class="inline-block size-3 rounded-full align-middle mr-2" :style="{ backgroundColor: '#' + l.color }"></span>Línea {{ l.label }}</td>
                                         <td class="text-right">{{ l.total }}</td>
                                     </tr>
                                     <tr v-if="!assignments.by_line.length"><td colspan="2" class="text-center text-gray-500">Sin asignaciones en el rango.</td></tr>

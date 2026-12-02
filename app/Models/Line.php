@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\LineIdentifier;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -12,6 +13,9 @@ use LogicException;
  * Una línea son dos filas (ida y vuelta) enlazadas de forma cruzada con pair_id.
  * pair_id no es asignable en masa: se escribe con App\Support\LinePairing, y desde la
  * aplicación nunca se cambia ni se quita una vez puesto.
+ *
+ * name es el identificador de ESE sentido; la ida y la vuelta pueden llamarse distinto.
+ * Para mostrar la línea se usa siempre $line->label.
  */
 class Line extends Model
 {
@@ -31,6 +35,10 @@ class Line extends Model
     protected static function booted(): void
     {
         static::saving(function (Line $line) {
+            if (! $line->exists || $line->isDirty('name')) {
+                $line->guardIdentifier();
+            }
+
             if (! $line->exists) {
                 return;
             }
@@ -52,6 +60,51 @@ class Line extends Model
                 }
             }
         });
+    }
+
+    /**
+     * Un identificador no puede estar en dos líneas. Solo lo comparten la ida y la vuelta de la
+     * misma línea (ya enlazadas, o ambas sin enlazar mientras se está formando la pareja).
+     * La fila repetida con el mismo sentido y nombre la rechaza el índice único de la base.
+     */
+    private function guardIdentifier(): void
+    {
+        $key = LineIdentifier::key($this->name);
+
+        $taken = static::query()
+            ->when($this->exists, fn ($q) => $q->where('id', '!=', $this->id))
+            ->get(['id', 'name', 'direction', 'pair_id'])
+            ->contains(function (Line $other) use ($key) {
+                if (LineIdentifier::key($other->name) !== $key) {
+                    return false;
+                }
+                if ($this->pair_id !== null) {
+                    return $other->id !== $this->pair_id;
+                }
+                if ($other->pair_id !== null) {
+                    return true;
+                }
+
+                return $other->direction === $this->direction && $other->name !== $this->name;
+            });
+
+        if ($taken) {
+            throw new LogicException("El identificador {$this->name} ya pertenece a otra línea.");
+        }
+    }
+
+    /** Etiqueta de la línea completa: "J" o "X/B" (ida primero). */
+    public function getLabelAttribute(): string
+    {
+        $pair = $this->pair_id ? $this->pair : null;
+
+        if (! $pair) {
+            return (string) $this->name;
+        }
+
+        [$ida, $vuelta] = $this->isVuelta() ? [$pair, $this] : [$this, $pair];
+
+        return LineIdentifier::label($ida->name, $vuelta->name);
     }
 
     public function pair(): BelongsTo

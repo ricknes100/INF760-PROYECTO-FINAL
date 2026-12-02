@@ -24,7 +24,7 @@ class ReportRequest extends FormRequest
             'method' => ['nullable', Rule::in(['efectivo', 'transferencia'])],
             'status' => ['nullable', Rule::in(['pendiente', 'realizado'])],
             'member_status' => ['nullable', Rule::in(['activo', 'inactivo', 'suspendido', 'todos'])],
-            'line' => ['nullable', 'string', 'max:255'],
+            'line' => ['nullable', 'integer', 'min:1'],
         ];
     }
 

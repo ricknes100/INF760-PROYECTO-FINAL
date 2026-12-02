@@ -30,7 +30,8 @@ class LinePairing
     }
 
     /**
-     * Une por nombre los grupos con exactamente una ida y una vuelta (idempotente).
+     * Une por nombre las filas SIN pareja: grupos con exactamente una ida y una vuelta (idempotente).
+     * Las parejas ya enlazadas no se tocan: sus identificadores pueden ser distintos (X/B).
      *
      * @return array{linked: string[], already: int, unpaired: array<int, array{name: string, direction: string}>,
      *               duplicates: string[], same_direction: string[]}
@@ -39,21 +40,28 @@ class LinePairing
     {
         $report = ['linked' => [], 'already' => 0, 'unpaired' => [], 'duplicates' => [], 'same_direction' => []];
 
-        $groups = DB::table('lines')->orderBy('id')->get(['id', 'name', 'direction', 'pair_id'])->groupBy('name');
+        $all = DB::table('lines')->orderBy('id')->get(['id', 'name', 'direction', 'pair_id']);
+        $byId = $all->keyBy('id');
+        [$paired, $loose] = $all->partition(fn ($r) => $r->pair_id !== null && ($byId[$r->pair_id]->pair_id ?? null) === $r->id);
 
-        DB::transaction(function () use ($groups, $dry, &$report) {
+        $report['already'] = intdiv($paired->count(), 2);
+        $used = $paired->map(fn ($r) => LineIdentifier::key($r->name))->flip();
+        $groups = $loose->groupBy('name');
+
+        DB::transaction(function () use ($groups, $used, $dry, &$report) {
             foreach ($groups as $name => $rows) {
+                // El identificador ya es de otra línea: no se puede completar automáticamente.
+                if ($used->has(LineIdentifier::key((string) $name))) {
+                    $report['duplicates'][] = $name;
+                    continue;
+                }
+
                 $ida = $rows->where('direction', 'ida');
                 $vuelta = $rows->where('direction', 'vuelta');
 
                 if ($ida->count() === 1 && $vuelta->count() === 1) {
                     $a = $ida->first();
                     $b = $vuelta->first();
-
-                    if ($a->pair_id === $b->id && $b->pair_id === $a->id) {
-                        $report['already']++;
-                        continue;
-                    }
 
                     $report['linked'][] = $name;
                     if (! $dry) {

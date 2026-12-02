@@ -2,16 +2,19 @@
 
 namespace App\Support\Reports;
 
+use App\Support\LineIdentifier;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\LazyCollection;
 
 /**
  * Informe de asignaciones por rango de fechas. Solo cuenta las APROBADAS; cada asignación es
- * una línea completa (se agrupa por nombre de línea, aunque haya historial en una fila "vuelta").
+ * una línea completa (se agrupa por la pareja, aunque haya historial en una fila "vuelta").
  */
 class AssignmentsReport
 {
+    private ?array $labels = null;
+
     /** @param array{date_from?: ?string, date_to?: ?string, line?: ?string} $filters */
     public function __construct(private array $filters)
     {
@@ -36,18 +39,28 @@ class AssignmentsReport
             ->join('people as p', 'p.ci', '=', 'm.person_id')
             ->where('lm.status', 'aprobado')
             ->whereBetween('lm.date', [$this->from(), $this->to()])
-            ->when($this->filters['line'] ?? null, fn ($q, $v) => $q->where('l.name', $v));
+            // Filtro por línea completa: la fila elegida o su pareja.
+            ->when($this->filters['line'] ?? null, fn ($q, $v) => $q->where(fn ($w) => $w->where('l.id', $v)->orWhere('l.pair_id', $v)));
     }
 
-    /** @return array<int, array{name: string, color: string, total: int}> */
+    /** @return array<int, array{id: int, label: string, color: string, total: int}> */
     public function byLine(): array
     {
         // Una línea = su pareja ida/vuelta: se agrupa por la fila representante (la ida).
         $rep = "CASE WHEN l.direction = 'vuelta' AND l.pair_id IS NOT NULL THEN l.pair_id ELSE l.id END";
 
-        return $this->query()->groupByRaw($rep)->orderByRaw('MIN(l.name)')
-            ->selectRaw('MIN(l.name) as name, MIN(l.color) as color, COUNT(*) as total')
-            ->get()->map(fn ($r) => ['name' => $r->name, 'color' => $r->color, 'total' => (int) $r->total])->all();
+        return $this->query()->groupByRaw($rep)
+            ->selectRaw("$rep as rep_id, MIN(l.color) as color, COUNT(*) as total")
+            ->get()
+            ->map(fn ($r) => ['id' => (int) $r->rep_id, 'label' => $this->label($r->rep_id), 'color' => $r->color, 'total' => (int) $r->total])
+            ->sortBy('label')->values()->all();
+    }
+
+    private function label(int|string $lineId): string
+    {
+        $this->labels ??= LineIdentifier::labels();
+
+        return $this->labels[(int) $lineId] ?? '';
     }
 
     /** @return array<int, array{date: string, total: int}> */
@@ -69,7 +82,7 @@ class AssignmentsReport
     public function rowsQuery(): Builder
     {
         return $this->query()
-            ->select(['lm.id', 'lm.date', 'p.ci', 'p.name', 'p.first_surname', 'p.second_surname', 'l.name as line'])
+            ->select(['lm.id', 'lm.date', 'p.ci', 'p.name', 'p.first_surname', 'p.second_surname', 'lm.line_id'])
             ->orderByDesc('lm.date')->orderBy('p.first_surname')->orderBy('p.second_surname')->orderBy('p.name')
             ->orderBy('lm.id');
     }
@@ -91,7 +104,7 @@ class AssignmentsReport
             'date' => substr((string) $r->date, 0, 10),
             'ci' => $r->ci,
             'member' => trim("{$r->first_surname} {$r->second_surname} {$r->name}"),
-            'line' => $r->line,
+            'line' => $this->label($r->line_id),
         ];
     }
 }

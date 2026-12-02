@@ -65,9 +65,9 @@ const directionText = (d) => {
     const extra = [`parada ${d.stop_order}`, d.on_sign ? 'en cartel' : null].filter(Boolean).join(', ');
     return `${d.direction} (${extra})`;
 };
-const lineTitle = (line) => `Línea ${line.name}: ${line.directions.map(directionText).join(', ')}`
+const lineTitle = (line) => `Línea ${line.label}: ${line.directions.map(directionText).join(', ')}`
     + (line.active ? '' : ' [inactiva]');
-const hiddenTitle = (lines) => lines.map(l => `Línea ${l.name}`).join(', ');
+const hiddenTitle = (lines) => lines.map(l => `Línea ${l.label}`).join(', ');
 </script>
 
 <template>
@@ -114,11 +114,11 @@ const hiddenTitle = (lines) => lines.map(l => `Línea ${l.name}`).join(', ');
                                 <td>
                                     <div class="flex flex-wrap gap-1">
                                         <span v-if="!stop.lines.length" class="text-sm text-slate-400">Sin líneas</span>
-                                        <span v-for="line in visibleLines(stop.lines)" :key="line.name"
+                                        <span v-for="line in visibleLines(stop.lines)" :key="line.id"
                                             class="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-white"
                                             :class="{ 'opacity-50': !line.active }"
                                             :style="{ backgroundColor: '#' + line.color }"
-                                            :title="lineTitle(line)">{{ line.name }}</span>
+                                            :title="lineTitle(line)">{{ line.label }}</span>
                                         <span v-if="hiddenLines(stop.lines).length"
                                             class="inline-flex items-center rounded-lg bg-gray-100 px-2 py-1 text-xs font-medium text-slate-600"
                                             :title="hiddenTitle(hiddenLines(stop.lines))">+{{ hiddenLines(stop.lines).length }}</span>

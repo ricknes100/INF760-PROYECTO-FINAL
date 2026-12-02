@@ -310,7 +310,7 @@ describe('respaldo si no corrió el scheduler', function () {
 
         $this->actingAs($member->user)->get('/my-line')
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->where('line.name', 'A'));
+            ->assertInertia(fn (Assert $page) => $page->where('line.label', 'A'));
         expect(Assignment::where('date', today()->toDateString())->count())->toBe(1);
 
         Assignment::query()->delete();
@@ -334,7 +334,7 @@ describe('Mi línea de hoy', function () {
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Portal/Line')
                 ->where('hasMember', true)
-                ->where('line.name', 'A')
+                ->where('line.label', 'A')
                 ->where('line.color', '0ea5e9')
                 ->has('line.directions.ida.path', 3)
                 ->has('line.directions.vuelta.path', 3)
@@ -367,7 +367,7 @@ describe('Mi línea de hoy', function () {
                 ->has('history.data', 10)
                 ->where('history.total', 12)
                 ->where('history.data.0.date', today()->subDay()->toDateString())
-                ->where('history.data.0.line.name', 'A')
+                ->where('history.data.0.line.label', 'A')
                 ->where('history.data.9.date', today()->subDays(10)->toDateString()));
 
         $this->actingAs($mine->user)->get('/my-line?page=2')
@@ -384,7 +384,7 @@ describe('Mi línea de hoy', function () {
 
         $this->actingAs($mine->user)->get('/my-line?member_id='.$other->id.'&member='.$other->id)
             ->assertInertia(fn (Assert $page) => $page
-                ->where('line.name', 'A')
+                ->where('line.label', 'A')
                 ->has('history.data', 0));
     });
 
@@ -441,8 +441,8 @@ describe('pantalla de Asignaciones', function () {
                     ->where('line.color', '0ea5e9')
                     ->etc())
                 ->has('perLine', 2)
-                ->where('perLine.0.name', 'A')->where('perLine.0.total', 2)   // M1 y M3
-                ->where('perLine.1.name', 'B')->where('perLine.1.total', 1));
+                ->where('perLine.0.label', 'A')->where('perLine.0.total', 2)   // M1 y M3
+                ->where('perLine.1.label', 'B')->where('perLine.1.total', 1));
     });
 
     it('filtra por nombre o CI y por línea', function () {
@@ -459,8 +459,8 @@ describe('pantalla de Asignaciones', function () {
         $this->actingAs($secretary)->get('/assignments?search='.$m2->person_id)
             ->assertInertia(fn (Assert $page) => $page->has('assignments', 1)->where('assignments.0.ci', $m2->person_id));
 
-        $this->actingAs($secretary)->get('/assignments?line=B')
-            ->assertInertia(fn (Assert $page) => $page->has('assignments', 1)->where('assignments.0.line.name', 'B'));
+        $this->actingAs($secretary)->get('/assignments?line='.Line::where('name', 'B')->where('direction', 'ida')->value('id'))
+            ->assertInertia(fn (Assert $page) => $page->has('assignments', 1)->where('assignments.0.line.label', 'B'));
 
         $this->actingAs($secretary)->get('/assignments?search=zzzz')
             ->assertInertia(fn (Assert $page) => $page->has('assignments', 0)->where('hasDay', true));

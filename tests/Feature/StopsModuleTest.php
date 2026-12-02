@@ -109,7 +109,7 @@ describe('líneas de cada parada', function () {
 
         $rows = collect(stProps($this->actingAs(stUser('admin'))->get('/stops'))['stops']['data'])->keyBy('name');
 
-        $lines = collect($rows['S2']['lines'])->keyBy('name');
+        $lines = collect($rows['S2']['lines'])->keyBy('label');
         expect($lines)->toHaveCount(2)
             ->and($lines['A']['color'])->toBe('112233')
             ->and($lines['A']['active'])->toBeTrue()
@@ -171,7 +171,7 @@ describe('líneas de cada parada', function () {
         $line = $row['lines'][0];
 
         expect(array_keys($row))->toBe(['id', 'name', 'latitude', 'longitude', 'created_at', 'lines'])
-            ->and(array_keys($line))->toBe(['name', 'color', 'active', 'directions'])
+            ->and(array_keys($line))->toBe(['id', 'label', 'color', 'active', 'directions'])
             ->and(array_keys($line['directions'][0]))->toBe(['direction', 'stop_order', 'stops_total', 'stop_type', 'on_sign']);
     });
 });
@@ -277,7 +277,7 @@ describe('permisos', function () {
 
         $rows = stProps($this->actingAs(stUser('manager'))->get('/stops'))['stops']['data'];
 
-        expect($rows[0]['lines'])->toHaveCount(1)->and($rows[0]['lines'][0]['name'])->toBe('A');
+        expect($rows[0]['lines'])->toHaveCount(1)->and($rows[0]['lines'][0]['label'])->toBe('A');
     });
 
     it('el afiliado recibe 403 y sin sesión redirige al login', function () {

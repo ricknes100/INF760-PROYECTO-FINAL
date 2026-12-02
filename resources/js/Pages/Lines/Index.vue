@@ -12,6 +12,7 @@ import CreateModal from './Modals/CreateModal.vue';
 const props = defineProps({
     lines: Object,            // paginador: { data, from, to, total, ... }
     availableStops: Array,
+    identifiers: Object,      // identificador (clave) → { label, ids } para el formulario
     filters: Object,          // { q, status, stop, assigned, sort }
 });
 
@@ -87,7 +88,7 @@ const openEditModal = (line) => {
 };
 
 const deactivateLine = (line) => {
-    if (!confirm(`¿Desactivar la línea ${line.name}?`)) return;
+    if (!confirm(`¿Desactivar la línea ${line.label}?`)) return;
     router.delete(route('lines.destroy', line.id), {
         preserveScroll: true,
         onSuccess: () => closeAll(),
@@ -201,11 +202,11 @@ const closeAll = () => {
                         </div>
                         <div class="flex items-start justify-between">
                             <div class="flex gap-x-4">
-                                <div class="w-10 h-10 flex justify-center items-center rounded-lg text-primary"
+                                <div class="min-w-10 h-10 px-1 flex justify-center items-center rounded-lg text-primary"
                                     :style="{ backgroundColor: '#' + line.color + '4D', color: '#' + line.color }">
-                                    <span class="font-bold text-xl">{{ line.name }}</span>
+                                    <span class="font-bold whitespace-nowrap" :class="line.label.length > 3 ? 'text-sm' : 'text-xl'">{{ line.label }}</span>
                                 </div>
-                                <span class="text-xl font-medium text-slate-700">Línea {{ line.name }}</span>
+                                <span class="text-xl font-medium text-slate-700">Línea {{ line.label }}</span>
                             </div>
                             <span class="badge" :class="line.active ? 'badge-success' : 'badge-error'">
                                 {{ line.active ? 'Activo' : 'Inactivo' }}
@@ -252,6 +253,7 @@ const closeAll = () => {
         <CreateModal
             :open="isOpenCreateModal"
             :available-stops="availableStops"
+            :identifiers="identifiers"
             @close="closeAll"
         />
 
@@ -259,6 +261,7 @@ const closeAll = () => {
             :open="isOpenEditModal"
             :line="selectedLine"
             :available-stops="availableStops"
+            :identifiers="identifiers"
             @close="closeAll"
         />
 

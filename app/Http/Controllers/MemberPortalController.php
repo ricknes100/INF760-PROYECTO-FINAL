@@ -54,7 +54,7 @@ class MemberPortalController extends Controller
 
         $assignment = Assignment::where('member_id', $member->id)
             ->where('date', $today)->where('status', 'aprobado')
-            ->with('line:id,name,color,direction,pair_id')
+            ->with(['line:id,name,color,direction,pair_id', 'line.pair:id,name,direction,pair_id'])
             ->first();
 
         $line = null;
@@ -63,7 +63,7 @@ class MemberPortalController extends Controller
             $rep = LineView::load($assignment->line);
             $line = [
                 'id' => $rep->id,
-                'name' => $rep->name,
+                'label' => $rep->label,
                 'color' => $rep->color,
                 'active' => LineView::active($rep),
                 'directions' => LineView::directions($rep),
@@ -73,14 +73,14 @@ class MemberPortalController extends Controller
         $history = Assignment::where('member_id', $member->id)
             ->where('status', 'aprobado')
             ->where('date', '<', $today)
-            ->with('line:id,name,color')
+            ->with(['line:id,name,color,direction,pair_id', 'line.pair:id,name,direction,pair_id'])
             ->orderByDesc('date')
             ->paginate(10)
             ->withQueryString()
             ->through(fn ($a) => [
                 'id' => $a->id,
                 'date' => $a->date->toDateString(),
-                'line' => ['name' => $a->line?->name, 'color' => $a->line?->color],
+                'line' => ['label' => $a->line?->label, 'color' => $a->line?->color],
             ]);
 
         return Inertia::render('Portal/Line', [

@@ -83,10 +83,10 @@ class TestDataSeeder extends Seeder
     /** Líneas: nombre => [dirección, color, km, [paradas en orden]]. */
     /** Cada línea tiene ida y vuelta (la vuelta es la ida invertida): nombre => [color, km de ida, paradas de la ida]. */
     private const LINES = [
-        'Línea 101' => ['#0ea5e9', 5.20, ['Terminal de Buses', 'Mercado Central', 'Plaza 10 Noviembre', 'Casa de la Moneda']],
-        'Línea 102' => ['#f97316', 4.60, ['Casa de la Moneda', 'Plaza 10 Noviembre', 'Mercado Central', 'Hosp. Bracamonte', 'Terminal de Buses']],
-        'Línea 103' => ['#22c55e', 6.10, ['Estación Ferroviaria', 'Plaza del Minero', 'Av. Villazón', 'Universidad UATF', 'Plaza 10 Noviembre']],
-        'Línea 104' => ['#a855f7', 7.30, ['Plaza 10 Noviembre', 'Universidad UATF', 'Av. Villazón', 'Hosp. Bracamonte', 'Mirador Cerro Rico']],
+        '101' => ['#0ea5e9', 5.20, ['Terminal de Buses', 'Mercado Central', 'Plaza 10 Noviembre', 'Casa de la Moneda']],
+        '102' => ['#f97316', 4.60, ['Casa de la Moneda', 'Plaza 10 Noviembre', 'Mercado Central', 'Hosp. Bracamonte', 'Terminal de Buses']],
+        '103' => ['#22c55e', 6.10, ['Estación Ferroviaria', 'Plaza del Minero', 'Av. Villazón', 'Universidad UATF', 'Plaza 10 Noviembre']],
+        '104' => ['#a855f7', 7.30, ['Plaza 10 Noviembre', 'Universidad UATF', 'Av. Villazón', 'Hosp. Bracamonte', 'Mirador Cerro Rico']],
     ];
 
     private const CHARGES = [
@@ -325,6 +325,14 @@ class TestDataSeeder extends Seeder
         }
 
         foreach (self::LINES as $name => [$color, $km, $stopNames]) {
+            $name = (string) $name;   // PHP convierte las claves numéricas en enteros
+
+            // Si la línea ya se renombró en algún sentido (p. ej. 101/B), no se recrea.
+            $existing = Line::where('name', $name)->first();
+            if ($existing?->pair && $existing->pair->name !== $name) {
+                continue;
+            }
+
             $rows = [];
             foreach (['ida' => $stopNames, 'vuelta' => array_reverse($stopNames)] as $direction => $names) {
                 $line = Line::firstOrCreate(

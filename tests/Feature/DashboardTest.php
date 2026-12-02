@@ -130,7 +130,7 @@ describe('bloques por rol', function () {
         expect(array_keys($props['blocks']))->toEqualCanonicalizing(['account', 'my_line', 'my_receipts'])
             // m1: cobrado 100 + 50 + 30 + 40 = 220; pagado 100 + 40 = 140; saldo 80.
             ->and($props['blocks']['account'])->toBe(['charged' => 220.0, 'paid' => 140.0, 'balance' => 80.0])
-            ->and($props['blocks']['my_line'])->toBe(['name' => 'A', 'color' => '0ea5e9'])
+            ->and($props['blocks']['my_line'])->toBe(['label' => 'A', 'color' => '0ea5e9'])
             ->and($props['blocks']['my_receipts'])->toHaveCount(2)
             ->and(collect($props['blocks']['my_receipts'])->pluck('id')->sort()->values()->all())
             ->toBe(PaymentTransaction::whereIn('payment_id', $d['m1']->payments()->pluck('id'))->pluck('id')->sort()->values()->all());
@@ -162,7 +162,7 @@ describe('bloques por rol', function () {
 
         // m2: cobrado 100 + 50 + 30 = 180; pagado 100 + 20 + 30 = 150; saldo 30.
         expect($props['blocks']['account'])->toBe(['charged' => 180.0, 'paid' => 150.0, 'balance' => 30.0])
-            ->and($props['blocks']['my_line'])->toBe(['name' => 'B', 'color' => 'f43f5e']);
+            ->and($props['blocks']['my_line'])->toBe(['label' => 'B', 'color' => 'f43f5e']);
     });
 
     it('un afiliado sin línea hoy recibe my_line en null', function () {

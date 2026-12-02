@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Reporte de línea {{ $line['name'] }}</title>
+<title>Reporte de línea {{ $line['label'] }}</title>
 @php
     $hex = '#'.$line['color'];
     $ink = \App\Support\ColorContrast::textOn($line['color']);
@@ -55,7 +55,7 @@
     </tr>
 </table>
 
-<h1>Reporte de línea {{ $line['name'] }}</h1>
+<h1>Reporte de línea {{ $line['label'] }}</h1>
 <table class="kv" style="margin-top:6px">
     <tr><td class="k">Estado</td><td>{{ $line['active'] ? 'Activa' : 'Inactiva' }}</td>
         <td class="k">Color</td><td>#{{ $line['color'] }}</td></tr>
@@ -66,8 +66,8 @@
 <table class="cartel">
     <tr>
         <td class="badge">
-            <div class="big">{{ $line['name'] }}</div>
-            <div>Línea {{ $line['name'] }}</div>
+            <div class="big" @if(mb_strlen($line['label']) > 4) style="font-size:18px" @endif>{{ $line['label'] }}</div>
+            <div>Línea {{ $line['label'] }}</div>
             <div>{{ $line['active'] ? 'Activa' : 'Inactiva' }}</div>
         </td>
         @foreach(['ida', 'vuelta'] as $key)

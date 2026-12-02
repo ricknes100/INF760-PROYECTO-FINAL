@@ -237,8 +237,8 @@ describe('informe de asignaciones', function () {
         $a = rpProps($this->actingAs(rpUser('manager'))->get('/reports?tab=assignments&date_from=2026-03-01&date_to=2026-03-31'))['assignments'];
 
         expect($a['by_line'])->toBe([
-            ['name' => 'A', 'color' => '0ea5e9', 'total' => 2],
-            ['name' => 'B', 'color' => 'f43f5e', 'total' => 2],
+            ['id' => Line::where('name', 'A')->where('direction', 'ida')->value('id'), 'label' => 'A', 'color' => '0ea5e9', 'total' => 2],
+            ['id' => Line::where('name', 'B')->where('direction', 'ida')->value('id'), 'label' => 'B', 'color' => 'f43f5e', 'total' => 2],
         ])
             ->and($a['by_day'])->toBe([['date' => '2026-03-10', 'total' => 2], ['date' => '2026-03-11', 'total' => 2]])
             ->and($a['totals'])->toBe(['assignments' => 4, 'members' => 2, 'days' => 2])
@@ -254,8 +254,8 @@ describe('informe de asignaciones', function () {
 
         expect($totals('date_from=2026-03-10&date_to=2026-03-10'))->toBe(2)
             ->and($totals('date_from=2026-03-01&date_to=2026-04-30'))->toBe(5)
-            ->and($totals('date_from=2026-03-01&date_to=2026-04-30&line=A'))->toBe(3)
-            ->and($totals('date_from=2026-03-01&date_to=2026-04-30&line=B'))->toBe(2)
+            ->and($totals('date_from=2026-03-01&date_to=2026-04-30&line='.Line::where('name', 'A')->where('direction', 'ida')->value('id')))->toBe(3)
+            ->and($totals('date_from=2026-03-01&date_to=2026-04-30&line='.Line::where('name', 'B')->where('direction', 'ida')->value('id')))->toBe(2)
             ->and($totals('date_from=2026-01-01&date_to=2026-02-28'))->toBe(0);
     });
 });
