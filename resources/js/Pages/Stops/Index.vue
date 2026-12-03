@@ -45,6 +45,7 @@ const flashSuccess = computed(() => page.props.flash?.success);
 const showForm = ref(false);
 const editing = ref(null);
 const viewing = ref(null);
+const viewingOpen = ref(false);   // separado del dato: se conserva durante la animación de cierre
 
 const openCreate = () => {
     editing.value = null;
@@ -52,7 +53,7 @@ const openCreate = () => {
 };
 
 const openEdit = (stop) => {
-    viewing.value = null;
+    viewingOpen.value = false;
     editing.value = stop;
     showForm.value = true;
 };
@@ -125,7 +126,7 @@ const hiddenTitle = (lines) => lines.map(l => `Línea ${l.label}`).join(', ');
                                     </div>
                                 </td>
                                 <td class="text-slate-500 whitespace-nowrap">
-                                    <button v-if="can('stops.view')" type="button" class="btn-icon" title="Ver" aria-label="Ver" @click="viewing = stop">
+                                    <button v-if="can('stops.view')" type="button" class="btn-icon" title="Ver" aria-label="Ver" @click="viewing = stop; viewingOpen = true">
                                         <Eye />
                                     </button>
                                     <button v-if="can('stops.edit')" type="button" class="btn-icon" title="Editar" aria-label="Editar" @click="openEdit(stop)">
@@ -147,6 +148,6 @@ const hiddenTitle = (lines) => lines.map(l => `Línea ${l.label}`).join(', ');
         </div>
 
         <StopFormModal :key="editing?.id ?? 'new'" :open="showForm" :stop="editing" @close="showForm = false" />
-        <DetailModal :open="!!viewing" :stop="viewing" @close="viewing = null" @edit="openEdit" />
+        <DetailModal :open="viewingOpen" :stop="viewing" @close="viewingOpen = false" @edit="openEdit" />
     </AuthenticatedLayout>
 </template>

@@ -56,6 +56,7 @@ onBeforeUnmount(() => clearTimeout(timer));
 const showForm = ref(false);
 const editing = ref(null);
 const detail = ref(null);
+const detailOpen = ref(false);   // separado del dato: se conserva durante la animación de cierre
 
 const openCreate = () => {
     editing.value = null;
@@ -63,7 +64,7 @@ const openCreate = () => {
 };
 
 const openEdit = (minute) => {
-    detail.value = null;
+    detailOpen.value = false;
     editing.value = minute;
     showForm.value = true;
 };
@@ -137,7 +138,7 @@ const closeForm = () => {
                                 <td class="uppercase whitespace-nowrap">{{ minute.file_format }} · {{ formatSize(minute.file_size) }}</td>
                                 <td>{{ minute.user ?? '—' }}</td>
                                 <td class="text-slate-500 whitespace-nowrap">
-                                    <button v-if="can('minutes.view')" type="button" class="btn-icon" aria-label="Ver detalle" @click="detail = minute">
+                                    <button v-if="can('minutes.view')" type="button" class="btn-icon" aria-label="Ver detalle" @click="detail = minute; detailOpen = true">
                                         <Eye />
                                     </button>
                                     <button v-if="can('minutes.edit')" type="button" class="btn-icon" aria-label="Editar" @click="openEdit(minute)">
@@ -166,6 +167,6 @@ const closeForm = () => {
         </div>
 
         <FormModal :open="showForm" :minute="editing" :types="types" @close="closeForm" />
-        <DetailModal :open="!!detail" :minute="detail" @close="detail = null" @edit="openEdit" />
+        <DetailModal :open="detailOpen" :minute="detail" @close="detailOpen = false" @edit="openEdit" />
     </AuthenticatedLayout>
 </template>

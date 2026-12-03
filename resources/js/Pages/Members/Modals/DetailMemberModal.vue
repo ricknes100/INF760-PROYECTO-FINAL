@@ -106,7 +106,7 @@ const removeDocument = (doc) => {
 
                             <template v-if="member">
                             <div class="flex flex-col gap-2">
-                                <MemberAvatar :person="member.person" :photo-url="member.photo_url" size="lg" />
+                                <MemberAvatar class="self-start" :person="member.person" :photo-url="member.photo_url" size="lg" />
                                 <div class="flex items-center gap-x-2">
                                     <h3 class="text-slate-700 text-xl">{{ member.person.name }} {{ member.person.first_surname }}</h3>
                                     <span

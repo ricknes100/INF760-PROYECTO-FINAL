@@ -89,6 +89,7 @@ const dismissPassword = () => {
 const showForm = ref(false);
 const editing = ref(null);
 const resetting = ref(null);
+const resettingOpen = ref(false);   // separado del dato: se conserva durante la animación de cierre
 const viewing = ref(null);
 
 const openCreate = () => {
@@ -205,7 +206,7 @@ const remove = (user) => {
                                     </button>
                                     <UserActionsMenu
                                         :user="user"
-                                        @reset-password="resetting = user"
+                                        @reset-password="resetting = user; resettingOpen = true"
                                         @toggle-active="toggleActive(user)"
                                         @delete="remove(user)" />
                                 </td>
@@ -231,7 +232,7 @@ const remove = (user) => {
         </div>
 
         <UserFormModal :open="showForm" :user="editing" :roles="assignableRoles" @close="showForm = false" />
-        <ResetPasswordModal :open="!!resetting" :user="resetting" @close="resetting = null" />
+        <ResetPasswordModal :open="resettingOpen" :user="resetting" @close="resettingOpen = false" />
         <DetailModal :open="!!viewing" :user="viewing" @close="viewing = null" @edit="openEdit" />
     </AuthenticatedLayout>
 </template>
