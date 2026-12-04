@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Line;
+use App\Models\Segment;
 use App\Models\Stop;
 use App\Support\RouteCoverage;
 use Illuminate\Foundation\Http\FormRequest;
@@ -124,6 +125,11 @@ class StoreLineRequest extends FormRequest
             "$dir.stops"                  => [$with, 'array', 'min:2'],
             "$dir.stops.*.id"             => ['required', 'integer', 'distinct', 'exists:stops,id'],
             "$dir.stops.*.inBanner"       => ['sometimes', 'boolean'],
+            // Tramos registrados de los que salió el trazo (opcional).
+            "$dir.segments"               => ['sometimes', 'array'],
+            "$dir.segments.*.order"       => ['required', 'integer', 'min:1', 'distinct'],
+            "$dir.segments.*.segment_id"  => ['required', 'integer', 'exists:segments,id'],
+            "$dir.segments.*.reversed"    => ['required', 'boolean'],
         ];
     }
 
@@ -144,6 +150,7 @@ class StoreLineRequest extends FormRequest
 
             // Antes que el cartel: este también escribe en "$dir.stops" y no es un error de formato.
             $this->checkCoverage($validator);
+            $this->checkSegments($validator);
 
             foreach (Line::DIRECTIONS as $dir) {
                 $stops = $this->input("$dir.stops");
@@ -208,6 +215,40 @@ class StoreLineRequest extends FormRequest
         }
     }
 
+    /** Cada tramo vinculado debe ir entre las paradas de ese punto de la ruta (no se compara el trazo). */
+    private function checkSegments($validator): void
+    {
+        foreach (Line::DIRECTIONS as $dir) {
+            $links = $this->input("$dir.segments");
+            $stops = $this->input("$dir.stops");
+            $keys = collect($validator->errors()->keys());
+            $broken = $keys->contains(fn ($k) => str_starts_with($k, "$dir.segments") || str_starts_with($k, "$dir.stops"));
+
+            if (! is_array($links) || $links === [] || ! is_array($stops) || $broken) {
+                continue;
+            }
+
+            $ids = array_map(fn ($s) => (int) $s['id'], array_values($stops));
+            $segments = Segment::findMany(array_column($links, 'segment_id'))->keyBy('id');
+            $label = $dir === 'ida' ? 'la ida' : 'la vuelta';
+
+            foreach ($links as $link) {
+                $order = (int) $link['order'];
+                $segment = $segments[(int) $link['segment_id']];
+                $ends = [$segment->origin_stop_id, $segment->destination_stop_id];
+
+                if (filter_var($link['reversed'], FILTER_VALIDATE_BOOLEAN)) {
+                    $ends = array_reverse($ends);
+                }
+
+                if ($order >= count($ids) || $ends !== [$ids[$order - 1], $ids[$order]]) {
+                    $validator->errors()->add("$dir.segments", "El tramo «{$segment->name}» no corresponde a las paradas del tramo $order de $label.");
+                    break;
+                }
+            }
+        }
+    }
+
     public function messages(): array
     {
         $messages = [
@@ -234,6 +275,8 @@ class StoreLineRequest extends FormRequest
                 "$dir.stops.min"           => "$label necesita al menos origen y destino.",
                 "$dir.stops.*.id.exists"   => "Una de las paradas de $label no existe.",
                 "$dir.stops.*.id.distinct" => "No repitas paradas en $label.",
+                "$dir.segments.*.segment_id.exists" => "Uno de los tramos usados en $label ya no existe.",
+                "$dir.segments.*.order.distinct"    => "Hay tramos repetidos en la misma posición de $label.",
             ];
         }
 

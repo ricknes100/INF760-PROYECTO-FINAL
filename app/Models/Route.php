@@ -26,6 +26,14 @@ class Route extends Model
         return $this->belongsTo(Line::class, 'line_id');
     }
 
+    /** Tramos de los que salió el trazo (`order` = nº de tramo entre paradas, desde 1). */
+    public function segments(): BelongsToMany
+    {
+        return $this->belongsToMany(Segment::class, 'route_segment')
+            ->withPivot('order', 'reversed')
+            ->orderBy('route_segment.order');
+    }
+
     public function stops(): BelongsToMany
     {
         return $this->belongsToMany(Stop::class, 'route_stop', 'route_id', 'stop_id')

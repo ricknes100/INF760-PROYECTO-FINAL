@@ -57,7 +57,7 @@ test('/register está deshabilitado', function () {
 
 test('un invitado es enviado al login en las rutas protegidas', function (string $url) {
     $this->get($url)->assertRedirect('/login');
-})->with(['/members', '/lines', '/stops', '/charges', '/my-account', '/my-line']);
+})->with(['/members', '/lines', '/stops', '/segments', '/segments/lookup', '/charges', '/my-account', '/my-line']);
 
 // ---------------------------------------------------------------------------
 // Matriz de acceso por rol: GET de listados (true = permitido)
@@ -69,14 +69,14 @@ test('acceso a listados según el rol', function (string $role, string $url, boo
     $allowed ? $response->assertOk() : $response->assertForbidden();
 })->with(function () {
     $matrix = [
-        //            members lines  stops  charges my-account my-line
+        //            members lines  stops  charges my-account my-line segments
         // El gerente (Directiva) solo tiene Principal, actas e informes; el secretario ve paradas en solo lectura.
-        'admin'     => [true,  true,  true,  true,  false, false],
-        'manager'   => [false, false, false, false, false, false],
-        'secretary' => [true,  true,  true,  true,  false, false],
-        'member'    => [false, false, false, false, true,  true],
+        'admin'     => [true,  true,  true,  true,  false, false, true],
+        'manager'   => [false, false, false, false, false, false, false],
+        'secretary' => [true,  true,  true,  true,  false, false, true],
+        'member'    => [false, false, false, false, true,  true,  false],
     ];
-    $urls = ['/members', '/lines', '/stops', '/charges', '/my-account', '/my-line'];
+    $urls = ['/members', '/lines', '/stops', '/charges', '/my-account', '/my-line', '/segments'];
 
     foreach ($matrix as $role => $flags) {
         foreach ($urls as $i => $url) {
@@ -113,6 +113,7 @@ test('acciones de escritura según el rol', function (string $role, string $meth
         ['get',    '/charges/{charge}/payments', true, false, true,  false],
         ['post',   '/lines',                     true, false, false, false],
         ['post',   '/stops',                     true, false, false, false],
+        ['post',   '/segments',                  true, false, false, false],
     ];
     $roles = ['admin', 'manager', 'secretary', 'member'];
 
@@ -160,11 +161,11 @@ test('el menú recibe solo los permisos que cada rol puede usar', function (stri
         });
 })->with([
     'manager'   => ['manager', ['minutes.view', 'minutes.create', 'minutes.edit', 'minutes.delete', 'reports.view'],
-                    ['payments.view', 'stops.view', 'lines.view', 'members.view', 'charges.view', 'assignments.view', 'users.view']],
-    'secretary' => ['secretary', ['members.edit', 'vehicles.create', 'charges.create', 'payments.create', 'lines.view', 'stops.view'],
-                    ['lines.create', 'stops.create', 'stops.edit', 'minutes.view', 'users.view']],
+                    ['payments.view', 'stops.view', 'lines.view', 'members.view', 'charges.view', 'assignments.view', 'users.view', 'segments.view']],
+    'secretary' => ['secretary', ['members.edit', 'vehicles.create', 'charges.create', 'payments.create', 'lines.view', 'stops.view', 'segments.view'],
+                    ['segments.create', 'segments.edit', 'segments.delete', 'lines.create', 'stops.create', 'stops.edit', 'minutes.view', 'users.view']],
     'member'    => ['member', ['account.view', 'assignment.view'],
-                    ['members.view', 'lines.view', 'charges.view', 'payments.view']],
+                    ['members.view', 'lines.view', 'charges.view', 'payments.view', 'segments.view']],
 ]);
 
 // ---------------------------------------------------------------------------
@@ -201,7 +202,7 @@ test('el gerente recibe 403 en todo lo demás, también en rutas con solo sesió
     $manager = userWithRole('manager');
 
     foreach ([
-        '/members', '/lines', '/stops', '/charges', '/assignments', '/users', '/my-account', '/my-line',
+        '/members', '/lines', '/stops', '/segments', '/segments/lookup', '/charges', '/assignments', '/users', '/my-account', '/my-line',
         "/lines/{$line->id}/report",
         "/members/{$member->id}/statement",
         "/members/{$member->id}/photo",

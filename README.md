@@ -54,6 +54,25 @@ El alta de un afiliado puede enviar una foto (2 MB) y hasta 5 documentos (5 MB c
 
 Comprueba los valores con `php -i | findstr /i "post_max_size upload_max_filesize max_file_uploads"` (en Linux, `grep -E`).
 
+## Tramos
+
+Un **tramo** (menú «Tramos») es un camino registrado de una parada A a una parada B: `[A, puntos de paso, B]`.
+Los extremos salen siempre de las coordenadas actuales de las paradas. En el editor de líneas, al elegir A y luego B
+se usa el tramo A→B registrado (el predeterminado primero); los de sentido contrario solo se ofrecen como sugerencia.
+
+**Las líneas guardan una copia del trazo:** editar o eliminar un tramo después no cambia ninguna línea ya guardada.
+`route_segment` solo registra de qué tramo salió cada parte de la ruta.
+
+Al actualizar una instalación existente:
+
+```bash
+php artisan migrate --force
+php artisan db:seed --class=RolePermissionSeeder --force
+php artisan permission:cache-reset
+```
+
+Para aprovechar trazos ya dibujados: `php artisan segments:extract --dry-run` (solo lista) y `php artisan segments:extract`.
+
 ## Datos de demostración del panel (solo desarrollo)
 
 Para que los gráficos no estén vacíos al probar (requiere afiliados y líneas, p. ej. de `TestDataSeeder`):

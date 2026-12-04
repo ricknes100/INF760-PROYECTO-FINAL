@@ -1,3 +1,5 @@
+import axios from 'axios';
+
 // Regla "el trazo pasa por todas las paradas, en orden".
 // MISMO ALGORITMO que app/Support/RouteCoverage.php: si cambias uno, cambia el otro.
 // La tolerancia (metros) la define el servidor (RouteCoverage::TOLERANCE_M).
@@ -83,9 +85,43 @@ export function anchorIndexes(path, stops, toleranceM) {
 
 export const stopPoint = (stop) => ({ lat: Number(stop.latitude), lng: Number(stop.longitude) });
 
-/** Tramo entre dos paradas consecutivas. Hoy es una recta; es async para poder cambiarlo sin tocar el resto. */
+// Tramos registrados por par de paradas (caché en memoria; se limpia al abrir el modal de línea).
+const lookupCache = new Map();
+
+export const clearLegCache = () => lookupCache.clear();
+
+/** Candidatos para ir de una parada a otra: exactos primero, luego invertidos. [] si falla. */
+export async function fetchCandidates(from, to) {
+    const key = `${from.id}-${to.id}`;
+    if (!lookupCache.has(key)) {
+        lookupCache.set(key, axios.get(route('segments.lookup'), { params: { from: from.id, to: to.id } })
+            .then(({ data }) => (Array.isArray(data) ? data : []))
+            .catch(() => {
+                lookupCache.delete(key);
+
+                return [];
+            }));
+    }
+
+    return lookupCache.get(key);
+}
+
+/** Puntos de un tramo con los extremos en las coordenadas actuales de las paradas (sin candidato: recta). */
+export const legPoints = (from, to, candidate = null) => [
+    stopPoint(from), ...(candidate ? candidate.points.slice(1, -1) : []), stopPoint(to),
+];
+
+/**
+ * Tramo entre dos paradas consecutivas: el primer tramo registrado en ese mismo sentido, o la recta.
+ * Los invertidos nunca se aplican solos (quedan como sugerencia en el editor).
+ */
 export async function buildLeg(from, to) {
-    return [stopPoint(from), stopPoint(to)];
+    const exact = (await fetchCandidates(from, to)).find((c) => !c.reversed) ?? null;
+
+    return {
+        points: legPoints(from, to, exact),
+        segment: exact ? { id: exact.id, reversed: false, name: exact.name } : null,
+    };
 }
 
 /** Mensajes iguales a los del servidor (StoreLineRequest), en un solo texto de varias líneas. */

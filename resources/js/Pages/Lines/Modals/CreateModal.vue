@@ -5,7 +5,7 @@ import { TransitionRoot, TransitionChild, Dialog, DialogPanel, DialogTitle, TabG
 import { X, Bus } from '@boxicons/vue';
 import DirectionEditor from '../Components/DirectionEditor.vue';
 import LineCartel from '../Components/LineCartel.vue';
-import { checkCoverage, coverageMessage } from '@/Composables/useRouteCoverage';
+import { checkCoverage, clearLegCache, coverageMessage } from '@/Composables/useRouteCoverage';
 
 const props = defineProps({
     open: Boolean,
@@ -24,7 +24,7 @@ const DIRECTIONS = ['ida', 'vuelta'];
 const SIGN_STOPS = 5;
 const colors = ['#0ea5e9', '#f43f5e', '#22c55e', '#eab308', '#6366f1', '#14b8a6', '#f97316'];
 
-const emptyDirection = () => ({ path: [], stops: [] });
+const emptyDirection = () => ({ path: [], stops: [], segments: [] });
 
 // Igual que el servidor: mayúsculas al guardar; se compara sin mayúsculas, tildes ni espacios.
 const ACCENTS = { á: 'a', é: 'e', í: 'i', ó: 'o', ú: 'u', ü: 'u' };
@@ -116,11 +116,13 @@ const directionFromLine = (direction) => ({
     stops: (direction?.stops ?? []).map(s => ({
         id: s.id, name: s.name, latitude: s.latitude, longitude: s.longitude, inBanner: !!s.on_sign,
     })),
+    segments: (direction?.segments ?? []).map(l => ({ ...l })),
 });
 
 // Al abrir en modo edición se precarga la línea (los dos sentidos); al crear se limpia.
 watch(() => props.open, (isOpen) => {
     if (!isOpen) return;
+    clearLegCache();
     form.clearErrors();
     tabIndex.value = 0;
     copyNotice.value = '';
@@ -156,6 +158,12 @@ const copyReversed = () => {
     form.vuelta = {
         path: [...form.ida.path].reverse().map(p => ({ lat: p.lat, lng: p.lng })),
         stops: [...form.ida.stops].reverse().map(s => ({ ...s })),
+        // Los tramos quedan en sentido contrario, numerados desde el otro extremo.
+        segments: (form.ida.segments ?? []).map(l => ({
+            order: form.ida.stops.length - l.order,
+            segment_id: l.segment_id,
+            reversed: !l.reversed,
+        })).sort((a, b) => a.order - b.order),
     };
     form.clearErrors();
 };
@@ -250,6 +258,7 @@ const submit = () => {
             ...(data.mode === 'different' ? { name: data[`${dir}Name`] } : {}),
             path: data[dir].path,
             stops: data[dir].stops.map(s => ({ id: s.id, inBanner: s.inBanner })),
+            segments: data[dir].segments ?? [],
         }])),
     }));
 

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Stop extends Model
 {
@@ -17,6 +18,16 @@ class Stop extends Model
         'latitude'  => 'decimal:7',
         'longitude' => 'decimal:7',
     ];
+
+    public function segmentsFrom(): HasMany
+    {
+        return $this->hasMany(Segment::class, 'origin_stop_id');
+    }
+
+    public function segmentsTo(): HasMany
+    {
+        return $this->hasMany(Segment::class, 'destination_stop_id');
+    }
 
     public function routes(): BelongsToMany
     {

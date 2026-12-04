@@ -17,6 +17,7 @@ use App\Http\Controllers\LineReportController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\MemberPortalController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SegmentController;
 use App\Http\Controllers\StopController;
 use Illuminate\Support\Facades\Route;
 
@@ -164,6 +165,28 @@ Route::middleware(['auth', 'permission:stops.create'])->group(function () {
 });
 Route::middleware(['auth', 'permission:stops.edit'])->group(function () {
     Route::put('/stops/{stop}', [StopController::class, 'update'])->name('stops.update');
+});
+
+Route::middleware(['auth', 'permission:stops.delete'])->group(function () {
+    Route::delete('/stops/{stop}', [StopController::class, 'destroy'])->name('stops.destroy');
+});
+
+// --- Tramos (caminos reutilizables entre dos paradas) ---
+// La consulta del editor de líneas va antes de /segments/{segment}.
+Route::middleware(['auth', 'permission:lines.create|lines.edit|segments.view'])
+    ->get('/segments/lookup', [SegmentController::class, 'lookup'])->name('segments.lookup');
+Route::middleware(['auth', 'permission:segments.view'])->group(function () {
+    Route::get('/segments', [SegmentController::class, 'index'])->name('segments.index');
+    Route::get('/segments/{segment}', [SegmentController::class, 'show'])->whereNumber('segment')->name('segments.show');
+});
+Route::middleware(['auth', 'permission:segments.create'])->group(function () {
+    Route::post('/segments', [SegmentController::class, 'store'])->name('segments.store');
+});
+Route::middleware(['auth', 'permission:segments.edit'])->group(function () {
+    Route::put('/segments/{segment}', [SegmentController::class, 'update'])->name('segments.update');
+});
+Route::middleware(['auth', 'permission:segments.delete'])->group(function () {
+    Route::delete('/segments/{segment}', [SegmentController::class, 'destroy'])->name('segments.destroy');
 });
 
 require __DIR__.'/auth.php';

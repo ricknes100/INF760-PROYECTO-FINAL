@@ -13,7 +13,7 @@ class LineView
     {
         $ordered = fn ($q) => $q->orderBy('route_stop.stop_order');
 
-        return ['route.stops' => $ordered, 'pair.route.stops' => $ordered];
+        return ['route.stops' => $ordered, 'pair.route.stops' => $ordered, 'route.segments', 'pair.route.segments'];
     }
 
     /** Fila representante (la ida) de cualquier fila de una línea, con todo lo necesario cargado. */
@@ -73,6 +73,7 @@ class LineView
             'stops'       => $mapped->all(),
             // Paradas del cartel, en el orden del recorrido.
             'sign'        => $mapped->where('on_sign', true)->sortBy('order')->values()->all(),
+            'segments'    => $route ? LineBuilder::segmentLinks($route) : [],
         ];
     }
 }

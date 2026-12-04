@@ -18,6 +18,8 @@ const props = defineProps({
     availableStops: { type: Array, default: () => [] },
     invalidStopIds: { type: Array, default: () => [] },
     routeToleranceM: { type: Number, default: null },
+    // Texto del botón de una parada disponible; recibe la posición que ocuparía.
+    addStopLabel: { type: Function, default: (n) => `Agregar como parada ${n}` },
 });
 
 const emit = defineEmits(['update:modelValue', 'add-stop']);
@@ -188,7 +190,7 @@ function onAvailableClick(e) {
     name.style.cssText = 'font-weight: 600; margin-bottom: 6px;';
     const button = document.createElement('button');
     button.type = 'button';
-    button.textContent = `Agregar como parada ${props.stops.length + 1}`;
+    button.textContent = props.addStopLabel(props.stops.length + 1);
     button.className = 'px-2 py-1 rounded bg-primary text-white text-xs';
     button.addEventListener('click', () => {
         addPopup?.remove();

@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Line;
 use App\Models\Route;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Escritura de una dirección (ida o vuelta) de una línea: ruta, trazo, distancia y paradas.
@@ -16,8 +17,9 @@ class LineBuilder
      *
      * @param  array<int, array{lat: float|int|string, lng: float|int|string}>  $path
      * @param  array<int, array{id: int, inBanner?: bool}>  $stops  en el orden definitivo
+     * @param  array<int, array{order: int, segment_id: int, reversed: bool}>  $segments  vínculos con tramos
      */
-    public static function saveDirection(Line $line, array $path, array $stops): Route
+    public static function saveDirection(Line $line, array $path, array $stops, array $segments = []): Route
     {
         $path = self::cleanPath($path);
 
@@ -25,8 +27,33 @@ class LineBuilder
         $route->fill(['path' => $path, 'distance_km' => Geo::distanceKm($path)])->save();
 
         $route->stops()->sync(self::pivotData($stops));
+        self::saveSegments($route, $segments);
 
         return $route;
+    }
+
+    /** Reemplaza los vínculos de la ruta con los tramos (un mismo tramo podría repetirse: no sirve sync). */
+    public static function saveSegments(Route $route, array $segments): void
+    {
+        DB::table('route_segment')->where('route_id', $route->id)->delete();
+        DB::table('route_segment')->insert(array_map(fn ($link) => [
+            'route_id'   => $route->id,
+            'segment_id' => (int) $link['segment_id'],
+            'order'      => (int) $link['order'],
+            'reversed'   => filter_var($link['reversed'], FILTER_VALIDATE_BOOLEAN),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ], array_values($segments)));
+    }
+
+    /** Vínculos de una ruta como [{order, segment_id, reversed}]. */
+    public static function segmentLinks(Route $route): array
+    {
+        return $route->segments->map(fn ($s) => [
+            'order'      => (int) $s->pivot->order,
+            'segment_id' => $s->id,
+            'reversed'   => (bool) $s->pivot->reversed,
+        ])->values()->all();
     }
 
     /** Solo lat/lng numéricos, sin datos extra del cliente. */
@@ -100,6 +127,14 @@ class LineBuilder
             'path' => $path ?: null,
         ]);
         $new->stops()->sync(self::pivotData($stops));
+
+        // Los tramos van en sentido contrario: se numeran desde el otro extremo.
+        $count = count($stops) - 1;
+        self::saveSegments($new, array_map(fn ($link) => [
+            'order'      => $count - $link['order'] + 1,
+            'segment_id' => $link['segment_id'],
+            'reversed'   => ! $link['reversed'],
+        ], $route ? self::segmentLinks($route) : []));
 
         LinePairing::link($line, $partner);
 

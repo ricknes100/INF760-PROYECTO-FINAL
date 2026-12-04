@@ -82,6 +82,24 @@ class StopController extends Controller
         return back()->with('success', 'Parada actualizada correctamente.');
     }
 
+    /** No se elimina una parada en uso: es extremo de un tramo o parte del recorrido de una línea. */
+    public function destroy(Stop $stop): RedirectResponse
+    {
+        $segments = $stop->segmentsFrom()->count() + $stop->segmentsTo()->count();
+
+        if ($segments > 0) {
+            return back()->withErrors(['stop' => "No se puede eliminar: es origen o destino de {$segments} tramo(s)."]);
+        }
+
+        if ($stop->routes()->exists()) {
+            return back()->withErrors(['stop' => 'No se puede eliminar: la parada forma parte del recorrido de una línea.']);
+        }
+
+        $stop->delete();
+
+        return redirect()->route('stops.index')->with('success', 'Parada eliminada correctamente.');
+    }
+
     /** Total de paradas por ruta (una sola consulta agregada). */
     private function stopTotals($stops): array
     {

@@ -125,7 +125,7 @@ class LineController extends Controller
                     'active'    => $data['active'] ?? true,
                 ]);
 
-                LineBuilder::saveDirection($rows[$direction], $data[$direction]['path'], $data[$direction]['stops']);
+                LineBuilder::saveDirection($rows[$direction], $data[$direction]['path'], $data[$direction]['stops'], $data[$direction]['segments'] ?? []);
             }
 
             // La FK exige crear primero ambas filas y luego enlazarlas.
@@ -195,7 +195,7 @@ class LineController extends Controller
                     LinePairing::link($first->fresh(), $row);
                 }
 
-                LineBuilder::saveDirection($row, $data[$direction]['path'], $data[$direction]['stops']);
+                LineBuilder::saveDirection($row, $data[$direction]['path'], $data[$direction]['stops'], $data[$direction]['segments'] ?? []);
             }
         });
 

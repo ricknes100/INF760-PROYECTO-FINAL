@@ -16,7 +16,7 @@ class RolePermissionSeeder extends Seeder
      */
     private const CRUD_MODULES = [
         'users', 'members', 'vehicles', 'lines', 'stops',
-        'charges', 'payments', 'minutes',
+        'charges', 'payments', 'minutes', 'segments',
     ];
 
     /**
@@ -76,13 +76,13 @@ class RolePermissionSeeder extends Seeder
         ]);
 
         // Secretario: afiliados y vehículos (crear/editar), cobros y pagos
-        // (registrar, recibos), líneas y paradas (solo ver).
+        // (registrar, recibos), líneas, paradas y tramos (solo ver).
         Role::firstOrCreate(['name' => 'secretary'])->syncPermissions([
             'members.view', 'members.create', 'members.edit',
             'vehicles.view', 'vehicles.create', 'vehicles.edit',
             'charges.view', 'charges.create', 'charges.edit',
             'payments.view', 'payments.create',
-            'lines.view', 'stops.view',
+            'lines.view', 'stops.view', 'segments.view',
             'assignments.view',
         ]);
 

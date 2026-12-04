@@ -7,7 +7,7 @@ import { Link, router } from '@inertiajs/vue3';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useAuth } from '@/Composables/useAuth';
 import { Dialog, DialogPanel, DialogTitle, TransitionChild, TransitionRoot } from '@headlessui/vue';
-import { Dashboard, Community, SchoolBus, Wallet, Location, BookContent, BarChart, UserCircle, Menu, X } from '@boxicons/vue';
+import { Dashboard, Community, SchoolBus, Wallet, Location, BookContent, BarChart, UserCircle, Menu, X, Path } from '@boxicons/vue';
 
 const { can } = useAuth();
 
@@ -15,6 +15,7 @@ const navLinks = [
     { label: 'Principal', routeName: 'dashboard',    activePattern: 'dashboard',   icon: Dashboard },
     { label: 'Afiliados', routeName: 'members.index', activePattern: 'members.*',  icon: Community,  permission: 'members.view' },
     { label: 'Líneas',    routeName: 'lines.index',   activePattern: 'lines.*',    icon: SchoolBus, permission: 'lines.view' },
+    { label: 'Tramos',    routeName: 'segments.index', activePattern: 'segments.*', icon: Path, permission: 'segments.view' },
     { label: 'Asignaciones', routeName: 'assignments.index', activePattern: 'assignments.*', icon: SchoolBus, permission: 'assignments.view' },
     { label: 'Paradas',   routeName: 'stops.index',   activePattern: 'stops.*',    icon: Location, permission: 'stops.view' },
     { label: 'Cobros',    routeName: 'charges.index',  activePattern: 'charges.*', icon: Wallet, permission: 'charges.view' },
