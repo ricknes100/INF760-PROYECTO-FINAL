@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, onBeforeUnmount } from 'vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, router } from '@inertiajs/vue3';
 import { useAuth } from '@/Composables/useAuth';
 import { useFormat } from '@/Composables/useFormat';
 import { Pencil, Plus, Eye, Bus, Search } from '@boxicons/vue';
@@ -14,10 +14,12 @@ import VehicleModal from './Modals/VehicleModal.vue';
 import DeleteMemberModal from './Modals/DeleteMemberModal.vue';
 import MemberActionsMenu from './MemberActionsMenu.vue';
 import MemberAvatar from '@/Components/MemberAvatar.vue';
+import Pagination from '@/Components/Pagination.vue';
 
 const props = defineProps({
     members: Object,
-    filters: { type: Object, default: () => ({ search: '', status: '' }) },
+    filters: { type: Object, default: () => ({ search: '', status: '', per_page: 10 }) },
+    perPageOptions: { type: Array, default: () => [10, 25, 50] },
 });
 
 const { can } = useAuth();
@@ -28,18 +30,28 @@ const search = ref(props.filters.search ?? '');
 const status = ref(props.filters.status ?? '');
 let debounceTimer = null;
 
-const applyFilters = () => {
+const filterParams = (perPage = props.filters.per_page) => {
     const params = {};
     if (search.value.trim() !== '') params.search = search.value.trim();
     if (status.value !== '') params.status = status.value;
+    if (perPage && perPage !== props.perPageOptions[0]) params.per_page = perPage;
 
-    router.get(route('members.index'), params, {
-        preserveState: true,
-        preserveScroll: true,
-        replace: true,
-    });
+    return params;
 };
 
+// Sin `page`: filtrar o cambiar el tamaño de página vuelve a la primera.
+const visit = (params) => router.get(route('members.index'), params, {
+    preserveState: true,
+    preserveScroll: true,
+    replace: true,
+});
+
+const applyFilters = () => visit(filterParams());
+
+const changePerPage = (perPage) => {
+    clearTimeout(debounceTimer);
+    visit({ ...filterParams(perPage), per_page: perPage });
+};
 const onSearchInput = () => {
     clearTimeout(debounceTimer);
     debounceTimer = setTimeout(applyFilters, 300);
@@ -83,13 +95,11 @@ const closeEdit = () => {
 
 const selectedMember = ref(null);
 
-// El detalle lee al afiliado de las props ACTUALES: así la lista de documentos
-// se refresca sola al subir o eliminar uno (selectedMember quedaría desactualizado).
+// El detalle lee al afiliado de las props ACTUALES (selectedMember quedaría desactualizado).
 const detailMember = computed(() =>
     props.members.data.find((m) => m.id === selectedMember.value?.id) ?? selectedMember.value
 );
 
-const isOpenCreateMemberModal = ref(false);
 const isOpenVehicleModal = ref(false);
 const isOpenDetailMemberModal = ref(false);
 
@@ -106,7 +116,6 @@ const openModalCreateVehicle = (member) => {
 const closeAll = () => {
     selectedMember.value = null;
     isOpenDetailMemberModal.value = false;
-    isOpenCreateMemberModal.value = false;
     isOpenVehicleModal.value = false;
 }
 
@@ -131,6 +140,8 @@ const closeAll = () => {
             </div>
             <div class="px-8">
                 <h2 class="text-xl text-slate-700 font-medium">Listado de afiliados</h2>
+
+                <p v-if="$page.props.flash?.success" class="mt-3 rounded-lg bg-green-50 px-4 py-2 text-sm text-green-800" role="status">{{ $page.props.flash.success }}</p>
 
                 <div class="mt-4 flex flex-wrap items-center gap-3">
                     <div class="relative">
@@ -229,11 +240,14 @@ const closeAll = () => {
                     </table>
                 </div>
 
-                <div v-if="members.prev_page_url || members.next_page_url" class="flex items-center gap-4 mt-3 text-sm text-slate-600">
-                    <Link v-if="members.prev_page_url" :href="members.prev_page_url" preserve-scroll preserve-state class="text-primary">← Anterior</Link>
-                    <span>Página {{ members.current_page }} de {{ members.last_page }} · {{ members.total }} afiliados</span>
-                    <Link v-if="members.next_page_url" :href="members.next_page_url" preserve-scroll preserve-state class="text-primary">Siguiente →</Link>
-                </div>
+                <Pagination
+                    :paginator="members"
+                    label="afiliados"
+                    :per-page="filters.per_page"
+                    :per-page-options="perPageOptions"
+                    :filtered="hasFilters()"
+                    :only="['members', 'filters', 'flash']"
+                    @per-page="changePerPage" />
             </div>
         </div>
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Document;
 use App\Models\License;
 use App\Models\Member;
 use App\Models\Person;
@@ -13,16 +14,20 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Illuminate\Support\Str;
 
 class MemberController extends Controller
 {
+    /** Tamaños de página permitidos en el listado; el primero es el predeterminado. */
+    public const PER_PAGE_OPTIONS = [10, 25, 50];
+
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request): Response
+    public function index(Request $request): Response|RedirectResponse
     {
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
@@ -31,6 +36,10 @@ class MemberController extends Controller
 
         $search = trim($filters['search'] ?? '');
         $status = $filters['status'] ?? '';
+        // Un valor no permitido cae al predeterminado, sin error.
+        $perPage = in_array($request->query('per_page'), array_map('strval', self::PER_PAGE_OPTIONS), true)
+            ? (int) $request->query('per_page')
+            : self::PER_PAGE_OPTIONS[0];
 
         $query = Member::query();
 
@@ -49,12 +58,26 @@ class MemberController extends Controller
             ])
             ->withCount(['payments', 'lines'])
             ->orderByDesc('affiliation_date')
-            ->paginate(10)
+            ->orderByDesc('id')   // desempate: sin él un afiliado puede repetirse o saltarse entre páginas
+            ->paginate($perPage)
             ->withQueryString();
+
+        // Página fuera de rango (p. ej. se eliminó el último de la última página).
+        if ($members->isEmpty() && $members->currentPage() > 1) {
+            $request->session()->reflash();   // no perder el mensaje de la acción anterior
+
+            return redirect()->route('members.index', array_filter([
+                'search' => $search,
+                'status' => $status,
+                'per_page' => $perPage === self::PER_PAGE_OPTIONS[0] ? null : $perPage,
+                'page' => $members->lastPage(),
+            ]));
+        }
 
         return Inertia::render('Members/Index', [
             'members' => $members,
-            'filters' => ['search' => $search, 'status' => $status],
+            'filters' => ['search' => $search, 'status' => $status, 'per_page' => $perPage],
+            'perPageOptions' => self::PER_PAGE_OPTIONS,
         ]);
     }
 
@@ -101,16 +124,32 @@ class MemberController extends Controller
     {
         MemberFiles::failIfUploadRejected($request->file('photo'), 'photo', 'la foto', '2 MB');
 
+        foreach ((array) $request->file('documents', []) as $i => $item) {
+            $file = is_array($item) ? ($item['file'] ?? null) : null;
+            MemberFiles::failIfUploadRejected($file, "documents.$i.file", 'el documento '.((int) $i + 1), '5 MB');
+        }
+
         $request->validate(
-            ['photo' => MemberFiles::photoRules()] + MemberRules::form(),
-            MemberFiles::photoMessages() + MemberRules::messages(),
-            MemberRules::attributes()
+            [
+                'photo' => MemberFiles::photoRules(),
+                'documents' => ['nullable', 'array', 'max:'.MemberFiles::DOCUMENTS_MAX_COUNT],
+                'documents.*.type' => ['required', Rule::in(Document::TYPES)],
+                'documents.*.file' => MemberFiles::documentRules(),
+            ] + MemberRules::form(),
+            [
+                'documents.max' => 'Máximo '.MemberFiles::DOCUMENTS_MAX_COUNT.' documentos por afiliado.',
+                'documents.*.type.required' => 'Selecciona el tipo de documento.',
+                'documents.*.type.in' => 'El tipo de documento no es válido.',
+            ] + MemberFiles::documentMessages('documents.*.file') + MemberFiles::photoMessages() + MemberRules::messages(),
+            MemberRules::attributes() + ['documents.*.file' => 'documento', 'documents.*.type' => 'tipo de documento']
         );
 
+        $documents = $request->input('documents', []);
         $photoPath = null;
+        $storedPaths = [];
 
         try {
-            DB::transaction(function () use ($request, $files, &$photoPath) {
+            DB::transaction(function () use ($request, $files, $documents, &$photoPath, &$storedPaths) {
 
                 // 1. Crear Person (con la ruta de la foto, nunca el archivo en la base de datos)
                 if ($request->hasFile('photo')) {
@@ -141,7 +180,7 @@ class MemberController extends Controller
                 }
 
                 // 4. Crear Member
-                Member::create([
+                $member = Member::create([
                     'person_id'        => $person->ci,
                     'user_id'          => $user->id,
                     'license_id'       => $licenseNumber,
@@ -149,16 +188,24 @@ class MemberController extends Controller
                     'affiliation_date' => $request->affiliation_date,
                     'status'           => $request->status,
                 ]);
+
+                // 5. Documentos adjuntos (opcionales)
+                foreach ($documents as $i => $document) {
+                    $storedPaths[] = $files->storeDocument($member, $request->file("documents.$i.file"), $document['type'])->path;
+                }
             });
         } catch (\Throwable $e) {
-            $files->delete($photoPath);   // no dejar la foto suelta si falló el registro
+            // No dejar archivos sueltos si falló el registro.
+            $files->delete($photoPath);
+            $files->delete($storedPaths);
 
             throw $e;
         }
 
         return redirect()
             ->route('members.index')
-            ->with('success', 'Afiliado registrado correctamente.');
+            ->with('success', 'Afiliado registrado correctamente.'
+                .($storedPaths ? ' Documentos adjuntos: '.count($storedPaths).'.' : ''));
     }
 
     /**
@@ -221,9 +268,7 @@ class MemberController extends Controller
             $files->delete($oldPhoto);
         }
 
-        return redirect()
-            ->route('members.index')
-            ->with('success', 'Afiliado actualizado correctamente.');
+        return back()->with('success', 'Afiliado actualizado correctamente.');
     }
 
     /**
@@ -295,9 +340,7 @@ class MemberController extends Controller
             ]);
         }
 
-        return redirect()
-            ->route('members.index')
-            ->with('success', "Afiliado {$name} eliminado correctamente.");
+        return back()->with('success', "Afiliado {$name} eliminado correctamente.");
     }
 
     /** Marca al afiliado como inactivo (alternativa cuando no se puede eliminar). */
@@ -334,8 +377,6 @@ class MemberController extends Controller
             }
         });
 
-        return redirect()
-            ->route('members.index')
-            ->with('success', 'Vehículo registrado correctamente.');
+        return back()->with('success', 'Vehículo registrado correctamente.');
     }
 }

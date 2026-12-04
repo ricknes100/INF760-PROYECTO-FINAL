@@ -20,6 +20,7 @@ class MemberFiles
 
     public const PHOTO_MAX_KB = 2048;      // 2 MB
     public const DOCUMENT_MAX_KB = 5120;   // 5 MB
+    public const DOCUMENTS_MAX_COUNT = 5;  // por alta de afiliado (useUploads.js: DOCUMENT_LIMITS)
 
     /** MIME real => formato guardado. */
     public const FORMATS = [
@@ -43,6 +44,31 @@ class MemberFiles
             'photo.mimes' => 'La foto debe ser una imagen JPG o PNG válida.',
             'photo.mimetypes' => 'La foto debe ser una imagen JPG o PNG válida.',
             'photo.max' => 'La foto no debe superar los 2 MB.',
+        ];
+    }
+
+    /** Reglas de un documento: extensión del nombre + tipo MIME REAL del contenido + tamaño. */
+    public static function documentRules(bool $required = true): array
+    {
+        return [
+            $required ? 'required' : 'nullable', 'file',
+            'extensions:jpg,jpeg,png,pdf',
+            'mimes:jpg,jpeg,png,pdf',
+            'mimetypes:image/jpeg,image/png,application/pdf',
+            'max:'.self::DOCUMENT_MAX_KB,
+        ];
+    }
+
+    public static function documentMessages(string $prefix = 'file'): array
+    {
+        return [
+            "$prefix.required" => 'Selecciona un archivo.',
+            "$prefix.file" => 'El documento debe ser un archivo.',
+            "$prefix.uploaded" => 'No se pudo subir el archivo: el servidor rechazó la subida.',
+            "$prefix.extensions" => 'El archivo debe ser JPG, PNG o PDF.',
+            "$prefix.mimes" => 'El contenido del archivo debe ser una imagen JPG, PNG o un PDF válido.',
+            "$prefix.mimetypes" => 'El contenido del archivo debe ser una imagen JPG, PNG o un PDF válido.',
+            "$prefix.max" => 'El archivo no debe superar los 5 MB.',
         ];
     }
 

@@ -128,7 +128,7 @@ describe('búsqueda y filtros', function () {
     test('devuelve los filtros aplicados', function () {
         $props = $this->actingAs($this->secretary)->get('/members?search=juan&status=activo')->viewData('page')['props'];
 
-        expect($props['filters'])->toBe(['search' => 'juan', 'status' => 'activo']);
+        expect($props['filters'])->toBe(['search' => 'juan', 'status' => 'activo', 'per_page' => 10]);
     });
 
     test('la paginación conserva búsqueda y estado', function () {
@@ -172,9 +172,12 @@ describe('eliminar afiliados', function () {
         $other->lines()->attach($line->id, ['date' => '2026-03-10', 'status' => 'aprobado']);
         $gone = (object) $member->only(['id', 'license_id', 'user_id', 'person_id']);
 
+        $from = route('members.index', ['page' => 2, 'status' => 'activo']);
+
         $this->actingAs(msUser('admin'))
+            ->from($from)
             ->delete("/members/{$member->id}")
-            ->assertRedirect(route('members.index'))
+            ->assertRedirect($from)
             ->assertSessionHas('success')
             ->assertSessionHasNoErrors();
 
@@ -200,7 +203,8 @@ describe('eliminar afiliados', function () {
     test('un afiliado sin vehículos ni licencia compartida se elimina igual', function () {
         $member = msMember('1111111', 'Juan', 'Pérez', 'Mamani', vehicle: false);
 
-        $this->actingAs(msUser('admin'))->delete("/members/{$member->id}")->assertRedirect(route('members.index'));
+        $from = route('members.index', ['page' => 2, 'status' => 'activo']);
+        $this->actingAs(msUser('admin'))->from($from)->delete("/members/{$member->id}")->assertRedirect($from);
 
         expect(Member::count())->toBe(0)->and(Person::count())->toBe(0)->and(License::count())->toBe(0);
     });

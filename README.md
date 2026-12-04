@@ -44,3 +44,12 @@ php artisan permission:cache-reset
 ```
 
 En producción, antes ejecuta `php artisan migrate --force`.
+
+### Límites de subida (despliegue)
+
+El alta de un afiliado puede enviar una foto (2 MB) y hasta 5 documentos (5 MB c/u): unos 27 MB. El servidor debe tener:
+
+- PHP (`php.ini`): `upload_max_filesize >= 5M` (las actas necesitan `>= 10M`), `post_max_size >= 32M` y `max_file_uploads >= 6`.
+- Nginx: `client_max_body_size 32m;`
+
+Comprueba los valores con `php -i | findstr /i "post_max_size upload_max_filesize max_file_uploads"` (en Linux, `grep -E`).

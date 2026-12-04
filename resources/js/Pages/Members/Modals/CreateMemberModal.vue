@@ -1,9 +1,10 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useForm } from '@inertiajs/vue3';
-import { User, X } from '@boxicons/vue';
+import { File as FileIcon, Image as ImageIcon, Paperclip, User, X } from '@boxicons/vue';
 import { TransitionRoot, TransitionChild, Dialog, DialogPanel, DialogTitle } from '@headlessui/vue';
 import PhotoField from '../PhotoField.vue';
+import { DOCUMENT_LIMITS, DOCUMENT_RULES, DOCUMENT_TYPE_LABELS, formatSize, validateFile } from '@/Composables/useUploads';
 
 const props = defineProps({
     open: Boolean
@@ -55,11 +56,58 @@ const form = useForm({
     status: 'inactivo',
 });
 
+// --- Documentos (opcionales) ----------------------------------------------
+const docs = ref([]);          // { uid, type, file }
+const docErrors = ref([]);     // rechazos en el cliente (el servidor valida de nuevo)
+const docInput = ref(null);
+let nextUid = 0;
+const DEFAULT_TYPES = ['carnet', 'licencia'];
+const docsFull = computed(() => docs.value.length >= DOCUMENT_LIMITS.maxFiles);
+
+// Los errores del servidor van por posición: al cambiar la lista dejan de corresponder.
+const clearDocumentErrors = () => {
+    docErrors.value = [];
+    const keys = Object.keys(form.errors).filter((key) => key.startsWith('documents'));
+    if (keys.length) form.clearErrors(...keys);
+};
+
+const addDocuments = (event) => {
+    clearDocumentErrors();
+    let total = (form.photo?.size ?? 0) + docs.value.reduce((sum, d) => sum + d.file.size, 0);
+
+    for (const file of event.target.files ?? []) {
+        let message = validateFile(file, DOCUMENT_RULES);
+        if (!message && docsFull.value) message = `Máximo ${DOCUMENT_LIMITS.maxFiles} documentos.`;
+        if (!message && total + file.size > DOCUMENT_LIMITS.maxTotalBytes) {
+            message = `La foto y los documentos no deben superar los ${formatSize(DOCUMENT_LIMITS.maxTotalBytes)} en total.`;
+        }
+        if (message) {
+            docErrors.value.push(`${file.name}: ${message}`);
+            continue;
+        }
+        total += file.size;
+        docs.value.push({ uid: ++nextUid, type: DEFAULT_TYPES[docs.value.length] ?? 'otro', file });
+    }
+
+    event.target.value = '';   // permite elegir el mismo archivo otra vez
+};
+
+const removeDocument = (uid) => {
+    clearDocumentErrors();
+    docs.value = docs.value.filter((d) => d.uid !== uid);
+};
+
+const isImage = (file) => /\.(jpe?g|png)$/i.test(file.name);
+
 const submit = () => {
+    form.transform((data) => ({ ...data, documents: docs.value.map(({ type, file }) => ({ type, file })) }));
     form.post('/members', {
+        forceFormData: true,
         onSuccess: () => {
             form.reset();
             form.affiliation_date = todayStr; // reset() la vacía, la volvemos a fijar
+            docs.value = [];
+            docErrors.value = [];
             emit('close');
         },
     });
@@ -81,7 +129,7 @@ const submit = () => {
                         leave-to="opacity-0 scale-95">
 
                         <DialogPanel
-                            class="w-3/5 min-h-max transform overflow-hidden rounded-2xl bg-white p-8 text-left align-middle shadow-xl transition-all relative">
+                            class="w-full max-w-4xl min-h-max transform overflow-hidden rounded-2xl bg-white p-8 text-left align-middle shadow-xl transition-all relative">
 
                             <DialogTitle as="h3"
                                 class="text-lg font-medium leading-6 text-gray-900 flex gap-x-4 items-center">
@@ -168,7 +216,7 @@ const submit = () => {
                                             </div>
                                         </div>
                                         <div class="flex flex-1 flex-col gap-4">
-                                            <h3 class="font-semibold text-slate-700 text-base">Documentos</h3>
+                                            <h3 class="font-semibold text-slate-700 text-base">Licencia y afiliación</h3>
                                             <div>
                                                 <label for="nroLicense" class="text-slate-600 mb-2">Nro. de
                                                     licencia</label>
@@ -196,6 +244,44 @@ const submit = () => {
                                             </div>
                                         </div>
                                     </div>
+
+                                    <section class="mb-8" aria-labelledby="member-docs-title">
+                                        <h3 id="member-docs-title" class="font-semibold text-slate-700 text-base">Documentos del afiliado (opcional)</h3>
+
+                                        <div class="mt-3 flex flex-wrap items-center gap-3">
+                                            <button type="button" class="btn btn-light" :disabled="docsFull || form.processing" @click="docInput.click()">
+                                                <Paperclip size="sm" aria-hidden="true" />
+                                                Adjuntar documentos
+                                            </button>
+                                            <input ref="docInput" type="file" multiple class="hidden" :accept="DOCUMENT_RULES.accept" @change="addDocuments" />
+                                            <span v-if="docsFull" class="text-sm text-slate-600">Máximo {{ DOCUMENT_LIMITS.maxFiles }} documentos</span>
+                                            <span class="text-xs text-slate-500">{{ DOCUMENT_RULES.typesLabel }}, máximo {{ DOCUMENT_RULES.maxLabel }} por archivo.</span>
+                                        </div>
+
+                                        <p v-for="(message, i) in docErrors" :key="i" class="text-error text-sm mt-2 break-all" role="alert">{{ message }}</p>
+
+                                        <ul v-if="docs.length" class="mt-3 divide-y divide-gray-200 rounded-lg border border-gray-200">
+                                            <li v-for="(doc, i) in docs" :key="doc.uid" class="px-3 py-2">
+                                                <div class="flex flex-wrap items-center gap-3">
+                                                    <component :is="isImage(doc.file) ? ImageIcon : FileIcon" class="shrink-0 text-slate-500" aria-hidden="true" />
+                                                    <span class="min-w-0 flex-1 truncate text-sm text-slate-700" :title="doc.file.name">{{ doc.file.name }}</span>
+                                                    <span class="text-xs text-slate-500 whitespace-nowrap">{{ formatSize(doc.file.size) }}</span>
+                                                    <select v-model="doc.type" class="input w-36" :aria-label="`Tipo de ${doc.file.name}`">
+                                                        <option v-for="(label, value) in DOCUMENT_TYPE_LABELS" :key="value" :value="value">{{ label }}</option>
+                                                    </select>
+                                                    <button type="button" class="btn-icon" :disabled="form.processing" :aria-label="`Quitar ${doc.file.name}`"
+                                                        @click="removeDocument(doc.uid)">
+                                                        <X size="sm" />
+                                                    </button>
+                                                </div>
+                                                <p v-if="form.errors[`documents.${i}.file`]" class="text-error text-sm mt-1">{{ form.errors[`documents.${i}.file`] }}</p>
+                                                <p v-if="form.errors[`documents.${i}.type`]" class="text-error text-sm mt-1">{{ form.errors[`documents.${i}.type`] }}</p>
+                                            </li>
+                                        </ul>
+                                        <p v-else class="mt-3 text-sm text-slate-500">Sin documentos adjuntos. Puedes agregarlos ahora o más tarde desde el padrón.</p>
+
+                                        <p v-if="form.errors.documents" class="text-error text-sm mt-2" role="alert">{{ form.errors.documents }}</p>
+                                    </section>
 
                                     <div class="pt-4 flex gap-2 justify-end border-t border-gray-300">
                                         <button type="button" class="btn btn-light"

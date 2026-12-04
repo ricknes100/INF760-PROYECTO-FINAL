@@ -20,6 +20,9 @@ export const DOCUMENT_RULES = {
     accept: '.jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf',
 };
 
+// Documentos al dar de alta un afiliado; debe coincidir con MemberFiles::DOCUMENTS_MAX_COUNT.
+export const DOCUMENT_LIMITS = { maxFiles: 5, maxTotalBytes: 25 * 1024 * 1024 };
+
 // Actas de la Directiva: mismo conjunto de formatos, hasta 10 MB (App\Support\MinuteFiles).
 export const MINUTE_RULES = {
     ...DOCUMENT_RULES,
