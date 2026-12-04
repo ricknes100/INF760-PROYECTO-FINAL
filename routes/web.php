@@ -36,7 +36,7 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'permission:account.view'])->get('/my-account', [MemberPortalController::class, 'account'])->name('portal.account');
 Route::middleware(['auth', 'permission:account.view'])->get('/my-account/statement', [AccountStatementController::class, 'mine'])->name('portal.statement');
 
-// Recibo: solo con sesión; PaymentTransaction::receiptViewableBy decide (payments.view o dueño del movimiento).
+// Recibo: solo con sesión; PaymentTransaction::receiptViewableBy decide (payments.view (secretario y admin) o dueño del movimiento).
 Route::middleware('auth')->get('/payment-transactions/{transaction}/receipt', [ReceiptController::class, 'show'])->name('payment-transactions.receipt');
 Route::middleware(['auth', 'permission:assignment.view'])->get('/my-line', [MemberPortalController::class, 'line'])->name('portal.line');
 
@@ -116,7 +116,7 @@ Route::middleware(['auth', 'permission:payments.create'])->group(function () {
     Route::post('/payments/{payment}/transactions', [PaymentTransactionController::class, 'store'])->name('payments.transactions.store');
 });
 
-// --- Actas (solo Directiva/gerente y admin; los archivos están en el disco PRIVADO) ---
+// --- Actas (minutes.*: solo Directiva/gerente y admin; los archivos están en el disco PRIVADO) ---
 Route::middleware(['auth', 'permission:minutes.view'])->group(function () {
     Route::get('/minutes', [MinuteController::class, 'index'])->name('minutes.index');
     Route::get('/minutes/{minute}', [MinuteController::class, 'show'])->name('minutes.show');

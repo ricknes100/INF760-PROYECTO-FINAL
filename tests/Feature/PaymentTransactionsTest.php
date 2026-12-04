@@ -149,11 +149,14 @@ describe('permisos', function () {
             ->and($payment->fresh()->status)->toBe('pendiente');
     })->with(['afiliado' => 'member', 'gerente' => 'manager']);
 
-    it('el gerente puede ver el historial pero solo con payments.view', function () {
+    it('el historial exige payments.view: el secretario sí; el gerente y el afiliado no', function () {
         $payment = ptPayment();
         ptPost($this, ptUser('secretary'), $payment, ptBody(['method' => 'transferencia', 'reference' => 'TR-9']))->assertOk();
 
         $this->actingAs(ptUser('manager'))
+            ->getJson(route('payments.transactions.index', $payment))->assertForbidden();
+
+        $this->actingAs(ptUser('secretary'))
             ->getJson(route('payments.transactions.index', $payment))
             ->assertOk()
             ->assertJsonPath('0.reference', 'TR-9')

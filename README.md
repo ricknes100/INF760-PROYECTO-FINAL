@@ -31,3 +31,16 @@ Verifica la programación con `php artisan schedule:list` (debe aparecer `assign
 
 Respaldo: si el scheduler no corrió y alguien abre «Mi línea de hoy» o la pantalla de Asignaciones sin que exista
 ninguna asignación aprobada de hoy, se genera automáticamente (queda registrada como automática).
+
+## Roles, permisos y despliegue
+
+El Gerente (Directiva) solo accede a Principal, Actas e Informes. La matriz de permisos está en
+`database/seeders/RolePermissionSeeder.php`. Cuando cambie (y en cada despliegue), aplícala tanto en
+desarrollo como en producción; en una base existente los permisos sobrantes se retiran:
+
+```bash
+php artisan db:seed --class=RolePermissionSeeder --force
+php artisan permission:cache-reset
+```
+
+En producción, antes ejecuta `php artisan migrate --force`.

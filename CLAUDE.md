@@ -5,7 +5,7 @@ Proyecto académico UATF (INF760). Idioma de la interfaz y mensajes: español.
 
 ## Roles (4): admin, manager (Directiva/Gerente), secretary (Secretario), member (Afiliado)
 - admin: todos los permisos EXCEPTO account.view, assignment.view y reports.view (RolePermissionSeeder::ADMIN_EXCLUDED): esos son del afiliado (su cuenta y su línea) y de la Directiva (informes). No ve informes ni el portal del afiliado; los permisos nuevos que se agreguen llegan solos al admin. Gestiona usuarios (users.*).
-- manager (Directiva): ve pagos, paradas y líneas (solo lectura, incluido el reporte PDF de línea), gestiona actas y es el ÚNICO rol (junto a quien tenga reports.view) con informes y exportación a Excel. NO ve ni edita afiliados, cobros ni asignaciones, ni edita líneas ni paradas (permisos reales en RolePermissionSeeder).
+- manager (Directiva): SOLO Principal (dashboard), Actas (CRUD) e Informes con exportación a Excel (es el único rol con reports.view). Sin acceso a afiliados, líneas, paradas, cobros, pagos, asignaciones ni usuarios (permisos reales en RolePermissionSeeder).
 - secretary: afiliados y vehículos (crear/editar), cobros y pagos (registrar, recibos), líneas y paradas (solo ver).
 - member: solo ve su propio estado de cuenta y su línea asignada.
 - Actas (minutes): solo para la Directiva (gerente/manager) y admin. El secretario y el afiliado NO las ven, listan ni descargan. Los archivos van en el disco privado (nunca en /storage público) y se sirven solo por rutas con permiso minutes.*.
@@ -37,7 +37,7 @@ Rol=Spatie roles. El código manda; el diagrama se actualizará al final.
 - Respaldo: si no hay asignación aprobada de hoy, "Mi línea" y Asignaciones la generan (idempotente).
 
 ## Informes y dashboard
-- Informes (pagos, afiliados, asignaciones) y su exportación a Excel (.xlsx): solo con reports.view (gerente y admin). Los saldos salen SIEMPRE de PaymentBalances (suma de payment_transactions); los totales se calculan en la base de datos.
+- Informes (pagos, afiliados, asignaciones) y su exportación a Excel (.xlsx): solo con reports.view (gerente; el admin no lo tiene). Los saldos salen SIEMPRE de PaymentBalances (suma de payment_transactions); los totales se calculan en la base de datos.
 - Todo texto exportado a Excel pasa por ExcelSafe (sin inyección de fórmulas).
 - Dashboard (DashboardController): el servidor solo calcula y envía los bloques para los que el usuario tiene permiso; nunca datos de otro rol.
 

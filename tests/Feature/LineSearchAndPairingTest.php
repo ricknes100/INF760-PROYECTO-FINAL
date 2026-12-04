@@ -178,15 +178,15 @@ describe('lines:pair manual y lines:check', function () {
 
     it('la pantalla ofrece unificar solo con filas sueltas y lines.edit', function () {
         $loose = fn (User $u) => $this->actingAs($u)->get('/lines')->viewData('page')['props']['loose'];
-        $manager = User::factory()->create()->assignRole('manager');
+        $secretary = User::factory()->create()->assignRole('secretary');
         expect($loose($this->admin))->toBe(['ida' => [], 'vuelta' => []]);
 
         $x = lsLoose('X', 'ida');
         $b = lsLoose('B', 'vuelta');
-        expect($loose($this->admin)['ida'])->toBe([['id' => $x->id, 'name' => 'X']])->and($loose($manager))->toBeNull();
+        expect($loose($this->admin)['ida'])->toBe([['id' => $x->id, 'name' => 'X']])->and($loose($secretary))->toBeNull();
 
         $data = ['ida' => $x->id, 'vuelta' => $b->id];
-        $this->actingAs($manager)->post('/lines/pair', $data)->assertForbidden();
+        $this->actingAs($secretary)->post('/lines/pair', $data)->assertForbidden();
         $this->actingAs($this->admin)->post('/lines/pair', ['ida' => $b->id, 'vuelta' => $x->id])->assertSessionHasErrors(['ida', 'vuelta']);
         $this->actingAs($this->admin)->post('/lines/pair', $data)->assertSessionHasNoErrors();
         expect($x->fresh()->label)->toBe('X/B');

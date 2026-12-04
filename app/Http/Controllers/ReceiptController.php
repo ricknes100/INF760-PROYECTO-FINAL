@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class ReceiptController extends Controller
 {
-    /** Recibo en PDF: payments.view o ser el afiliado dueño del movimiento (nunca solo por el ID). */
+    /** Recibo en PDF: payments.view (secretario y admin) o ser el afiliado dueño del movimiento (nunca solo por el ID). */
     public function show(Request $request, PaymentTransaction $transaction): Response
     {
         abort_unless($transaction->receiptViewableBy($request->user()), 403);

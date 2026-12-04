@@ -22,7 +22,7 @@ use Inertia\Response;
  *   members           members.view       (admin: + inactivos y suspendidos, con users.view)
  *   pending_charges   payments.create    (secretario y admin)
  *   payments_today    payments.create
- *   month_collection  reports.view       (gerente y admin)
+ *   month_collection  reports.view       (solo gerente)
  *   delinquency       reports.view
  *   assignments_today assignments.view
  *   minutes_recent    minutes.view

@@ -5,6 +5,7 @@ use App\Models\License;
 use App\Models\Line;
 use App\Models\Member;
 use App\Models\Payment;
+use App\Models\PaymentTransaction;
 use App\Models\Person;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
@@ -69,9 +70,9 @@ test('acceso a listados según el rol', function (string $role, string $url, boo
 })->with(function () {
     $matrix = [
         //            members lines  stops  charges my-account my-line
-        // El gerente (Directiva) ve pagos, líneas y paradas (solo lectura), actas e informes; el secretario ve paradas en solo lectura.
+        // El gerente (Directiva) solo tiene Principal, actas e informes; el secretario ve paradas en solo lectura.
         'admin'     => [true,  true,  true,  true,  false, false],
-        'manager'   => [false, true,  true,  false, false, false],
+        'manager'   => [false, false, false, false, false, false],
         'secretary' => [true,  true,  true,  true,  false, false],
         'member'    => [false, false, false, false, true,  true],
     ];
@@ -109,7 +110,7 @@ test('acciones de escritura según el rol', function (string $role, string $meth
         ['post',   '/members/{member}/vehicles', true, false, true,  false],
         ['post',   '/charges',                   true, false, true,  false],
         ['put',    '/charges/{charge}',          true, false, true,  false],
-        ['get',    '/charges/{charge}/payments', true, true,  true,  false],
+        ['get',    '/charges/{charge}/payments', true, false, true,  false],
         ['post',   '/lines',                     true, false, false, false],
         ['post',   '/stops',                     true, false, false, false],
     ];
@@ -158,13 +159,61 @@ test('el menú recibe solo los permisos que cada rol puede usar', function (stri
             }
         });
 })->with([
-    'manager'   => ['manager', ['payments.view', 'stops.view', 'lines.view', 'minutes.view', 'minutes.create', 'reports.view'],
-                    ['members.view', 'members.edit', 'charges.view', 'charges.edit', 'lines.edit', 'assignments.view', 'users.view']],
+    'manager'   => ['manager', ['minutes.view', 'minutes.create', 'minutes.edit', 'minutes.delete', 'reports.view'],
+                    ['payments.view', 'stops.view', 'lines.view', 'members.view', 'charges.view', 'assignments.view', 'users.view']],
     'secretary' => ['secretary', ['members.edit', 'vehicles.create', 'charges.create', 'payments.create', 'lines.view', 'stops.view'],
                     ['lines.create', 'stops.create', 'stops.edit', 'minutes.view', 'users.view']],
     'member'    => ['member', ['account.view', 'assignment.view'],
                     ['members.view', 'lines.view', 'charges.view', 'payments.view']],
 ]);
+
+// ---------------------------------------------------------------------------
+// Gerente: solo Principal, Actas e Informes
+// ---------------------------------------------------------------------------
+
+test('los permisos del gerente son exactamente actas e informes', function () {
+    expect(\Spatie\Permission\Models\Role::findByName('manager')->permissions->pluck('name')->sort()->values()->all())
+        ->toBe(['minutes.create', 'minutes.delete', 'minutes.edit', 'minutes.view', 'reports.view']);
+});
+
+test('el gerente accede a Principal, perfil, actas, informes y exportaciones', function (string $url) {
+    $this->actingAs(userWithRole('manager'))->get($url)->assertOk();
+})->with([
+    '/dashboard', '/profile', '/minutes', '/reports',
+    '/reports/payments/export', '/reports/members/export', '/reports/assignments/export',
+]);
+
+test('el gerente recibe 403 en todo lo demás, también en rutas con solo sesión', function () {
+    $member = makeMember('888');
+    $charge = Charge::create(['name' => 'Cuota', 'description' => null, 'amount' => 50]);
+    $payment = Payment::create([
+        'member_id' => $member->id, 'charge_id' => $charge->id, 'amount' => 50,
+        'payment_method' => 'efectivo', 'date' => now()->toDateString(), 'status' => 'pendiente',
+    ]);
+    $transaction = PaymentTransaction::create([
+        'receipt_number' => 'R-000001', 'payment_id' => $payment->id, 'amount' => 10,
+        'method' => 'efectivo', 'date' => now()->toDateString(), 'registered_by' => userWithRole('secretary')->id,
+    ]);
+    $document = $member->documents()->create([
+        'type' => 'carnet', 'name' => 'ci.pdf', 'path' => 'x/ci.pdf', 'format' => 'pdf', 'size' => 1,
+    ]);
+    $line = Line::create(['name' => 'A', 'direction' => 'ida', 'color' => '000', 'active' => true]);
+    $manager = userWithRole('manager');
+
+    foreach ([
+        '/members', '/lines', '/stops', '/charges', '/assignments', '/users', '/my-account', '/my-line',
+        "/lines/{$line->id}/report",
+        "/members/{$member->id}/statement",
+        "/members/{$member->id}/photo",
+        "/payment-transactions/{$transaction->id}/receipt",
+        "/documents/{$document->id}",
+        "/documents/{$document->id}/download",
+        "/charges/{$charge->id}/payments",
+        "/payments/{$payment->id}/transactions",
+    ] as $url) {
+        expect($this->actingAs($manager)->get($url)->status())->toBe(403, $url);
+    }
+});
 
 // ---------------------------------------------------------------------------
 // El afiliado solo ve lo suyo

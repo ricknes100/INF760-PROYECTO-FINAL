@@ -208,11 +208,11 @@ describe('autorización', function () {
         $this->actingAs($mine->user)->get(route('payment-transactions.receipt', $otherReceipt))->assertForbidden();
     });
 
-    it('el gerente, el secretario y el admin (payments.view) abren cualquier recibo', function (string $role) {
+    it('el secretario y el admin (payments.view) abren cualquier recibo', function (string $role) {
         $t = rcRegister($this, rcPayment());
 
         $this->actingAs(rcUser($role))->get(route('payment-transactions.receipt', $t))->assertOk();
-    })->with(['manager', 'secretary', 'admin']);
+    })->with(['secretary', 'admin']);
 
     it('un usuario sin sesión es redirigido al login', function () {
         $t = rcRegister($this, rcPayment());

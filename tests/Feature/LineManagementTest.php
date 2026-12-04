@@ -403,7 +403,7 @@ test('ver el listado requiere lines.view', function (string $role, int $status) 
     $this->actingAs(lineUser($role))->get('/lines')->assertStatus($status);
 })->with([
     'admin' => ['admin', 200],
-    'manager' => ['manager', 200],   // la Directiva ve las líneas (solo lectura)
+    'manager' => ['manager', 403],
     'secretary' => ['secretary', 200],
     'member' => ['member', 403],
 ]);

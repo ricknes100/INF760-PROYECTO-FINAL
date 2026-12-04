@@ -16,7 +16,7 @@ use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Actas de la Directiva: solo gerente (manager) y admin. Cada ruta lleva su middleware
+ * Actas de la Directiva: solo gerente (manager) y admin (minutes.*). Cada ruta lleva su middleware
  * permission:minutes.*, y aquí se repite con $request->user()->can() como segunda barrera
  * (sin policies: el Gate::before de Spatie trata toda habilidad como un permiso).
  */

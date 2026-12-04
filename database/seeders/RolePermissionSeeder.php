@@ -21,10 +21,10 @@ class RolePermissionSeeder extends Seeder
 
     /**
      * Permisos fuera del esquema CRUD.
-     *  - reports.view:    informes (Directiva).
+     *  - reports.view:    informes (solo la Directiva/gerente).
      *  - account.view:    el afiliado ve su propio estado de cuenta.
      *  - assignment.view: el afiliado ve su propia línea asignada.
-     *  - assignments.view: secretario/gerente ven la asignación del día y el historial.
+     *  - assignments.view: secretario/admin ven la asignación del día y el historial.
      *  - assignments.edit: solo el admin regenera la asignación de un día.
      */
     private const EXTRA_PERMISSIONS = [
@@ -68,13 +68,11 @@ class RolePermissionSeeder extends Seeder
         Role::firstOrCreate(['name' => 'admin'])
             ->syncPermissions(Permission::whereNotIn('name', self::ADMIN_EXCLUDED)->get());
 
-        // Directiva/Gerente: ve pagos, paradas y líneas (solo lectura), gestiona actas y ve informes.
-        // NO edita cuotas ni afiliados.
+        // Directiva/Gerente: solo Principal, Actas (CRUD) e Informes; sin acceso a afiliados, líneas,
+        // paradas, cobros, pagos, asignaciones ni usuarios.
         Role::firstOrCreate(['name' => 'manager'])->syncPermissions([
-            'payments.view',
-            'stops.view', 'lines.view',
             'minutes.view', 'minutes.create', 'minutes.edit', 'minutes.delete',
-            'reports.view'
+            'reports.view',
         ]);
 
         // Secretario: afiliados y vehículos (crear/editar), cobros y pagos

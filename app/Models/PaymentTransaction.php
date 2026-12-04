@@ -33,7 +33,7 @@ class PaymentTransaction extends Model
         });
     }
 
-    /** members.view no aplica: payments.view, o el movimiento es del propio afiliado. */
+    /** members.view no aplica: payments.view (secretario y admin), o el movimiento es del propio afiliado. */
     public function receiptViewableBy(User $user): bool
     {
         return $user->can('payments.view')

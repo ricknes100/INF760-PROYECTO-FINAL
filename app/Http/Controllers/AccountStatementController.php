@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class AccountStatementController extends Controller
 {
-    /** Personal con payments.view (lo exige la ruta): estado de cuenta de cualquier afiliado. */
+    /** Secretario y admin (payments.view, lo exige la ruta): estado de cuenta de cualquier afiliado. */
     public function member(Member $member): Response
     {
         return $this->pdf($member);

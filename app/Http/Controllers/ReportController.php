@@ -16,7 +16,7 @@ use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
- * Informes de la Directiva: solo reports.view (gerente y admin). Cada ruta lleva el middleware
+ * Informes de la Directiva: solo reports.view (gerente; el admin no lo tiene). Cada ruta lleva el middleware
  * y aquí se repite con can() como segunda barrera. Los totales se calculan en la base de datos.
  */
 class ReportController extends Controller

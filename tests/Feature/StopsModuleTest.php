@@ -260,8 +260,8 @@ describe('permisos', function () {
         $this->actingAs($admin)->put("/stops/{$stop->id}", stPayload(['name' => 'S1b']))->assertRedirect();
     });
 
-    it('gerente y secretario ven el listado pero no crean ni editan', function (string $role) {
-        $user = stUser($role);
+    it('el secretario ve el listado pero no crea ni edita', function () {
+        $user = stUser('secretary');
         $stop = Stop::create(['name' => 'S1', 'latitude' => -19.5, 'longitude' => -65.7]);
 
         $this->actingAs($user)->get('/stops')->assertOk();
@@ -269,18 +269,19 @@ describe('permisos', function () {
         $this->actingAs($user)->put("/stops/{$stop->id}", stPayload(['name' => 'X']))->assertForbidden();
 
         expect($stop->fresh()->name)->toBe('S1')->and(Stop::count())->toBe(1);
-    })->with(['manager', 'secretary']);
+    });
 
-    it('el gerente (solo lectura) también ve las líneas de cada parada', function () {
+    it('el secretario (solo lectura) también ve las líneas de cada parada', function () {
         $stop = Stop::create(['name' => 'S1', 'latitude' => -19.5, 'longitude' => -65.7]);
         stLine('A', ['ida' => [$stop, Stop::create(['name' => 'S2', 'latitude' => -19.5, 'longitude' => -65.7])]]);
 
-        $rows = stProps($this->actingAs(stUser('manager'))->get('/stops'))['stops']['data'];
+        $rows = stProps($this->actingAs(stUser('secretary'))->get('/stops'))['stops']['data'];
 
         expect($rows[0]['lines'])->toHaveCount(1)->and($rows[0]['lines'][0]['label'])->toBe('A');
     });
 
-    it('el afiliado recibe 403 y sin sesión redirige al login', function () {
+    it('el gerente y el afiliado reciben 403 y sin sesión redirige al login', function () {
+        $this->actingAs(stUser('manager'))->get('/stops')->assertForbidden();
         $this->actingAs(stUser('member'))->get('/stops')->assertForbidden();
 
         auth()->logout();

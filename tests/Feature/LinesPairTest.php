@@ -285,7 +285,7 @@ describe('cartel', function () {
 
 // ---------------------------------------------------------------------------
 describe('reporte PDF', function () {
-    it('admin, gerente y secretario reciben un PDF en línea', function (string $role) {
+    it('admin y secretario reciben un PDF en línea', function (string $role) {
         $line = lpLine('A', lpStops(3));
 
         $response = $this->actingAs(lpUser($role))->get("/lines/{$line->id}/report");
@@ -294,7 +294,7 @@ describe('reporte PDF', function () {
         expect($response->headers->get('content-type'))->toContain('application/pdf')
             ->and($response->headers->get('content-disposition'))->toContain('inline')
             ->and(substr($response->getContent(), 0, 4))->toBe('%PDF');
-    })->with(['admin', 'manager', 'secretary']);
+    })->with(['admin', 'secretary']);
 
     it('el afiliado recibe 403 y sin sesión va al login', function () {
         $line = lpLine('A');
@@ -505,7 +505,7 @@ describe('permisos', function () {
         $line = lpLine('A', $stops);
         $payload = lpPayload($stops, ['name' => 'Nueva2']);
 
-        foreach (['admin' => [true, true, true, true], 'secretary' => [true, false, false, false], 'manager' => [true, false, false, false], 'member' => [false, false, false, false]] as $role => [$view, $create, $edit, $delete]) {
+        foreach (['admin' => [true, true, true, true], 'secretary' => [true, false, false, false], 'manager' => [false, false, false, false], 'member' => [false, false, false, false]] as $role => [$view, $create, $edit, $delete]) {
             $user = lpUser($role);
             $ok = fn ($response, bool $allowed) => $allowed ? expect($response->status())->not->toBe(403) : $response->assertForbidden();
 

@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
-/** Reporte PDF del detalle de una línea (permiso lines.view en la ruta). */
+/** Reporte PDF del detalle de una línea (lines.view en la ruta: secretario y admin). */
 class LineReportController extends Controller
 {
     public function show(Request $request, Line $line): Response
