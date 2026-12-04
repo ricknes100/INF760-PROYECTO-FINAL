@@ -2,6 +2,7 @@
 import { ref, computed } from 'vue';
 import MapView from '@/Components/mapview/MapView.vue';
 import { X } from '@boxicons/vue';
+import { markerTheme } from '@/Composables/useContrast';
 import { anchorIndexes, buildLeg, checkCoverage, stopPoint } from '@/Composables/useRouteCoverage';
 
 const props = defineProps({
@@ -194,12 +195,16 @@ function resetSign() {
                         @drop="onDrop(index)"
                         class="flex justify-between items-center bg-slate-50 p-2 rounded border border-slate-200 text-sm cursor-move hover:bg-slate-100 select-none">
                         <div class="flex items-center gap-2 truncate">
-                            <span class="w-5 h-5 text-white text-xs font-bold rounded flex items-center justify-center flex-shrink-0"
-                                :class="index === 0 ? 'bg-green-600' : index === dir.stops.length - 1 ? 'bg-red-600' : 'bg-slate-600'">
+                            <span class="w-5 h-5 text-xs font-bold rounded flex items-center justify-center flex-shrink-0"
+                                :style="{ backgroundColor: color, color: markerTheme(color).ink }">
                                 {{ index + 1 }}
                             </span>
                             <span class="min-w-0">
-                                <span class="block font-medium text-slate-700 truncate" :title="stop.name">{{ stop.name }}</span>
+                                <span class="flex items-baseline gap-1">
+                                    <span class="font-medium text-slate-700 truncate" :title="stop.name">{{ stop.name }}</span>
+                                    <span v-if="dir.stops.length >= 2 && (index === 0 || index === dir.stops.length - 1)"
+                                        class="shrink-0 text-[10px] text-slate-500">{{ index === 0 ? 'Origen' : 'Destino' }}</span>
+                                </span>
                                 <span v-if="showCoverage && !coverage.perStop[index].ok" class="block text-xs text-red-600">{{ coverageLabel(coverage.perStop[index]) }}</span>
                             </span>
                             <span v-if="showCoverage && coverage.perStop[index].ok" class="text-green-600" title="En el trazo" aria-label="En el trazo">✓</span>

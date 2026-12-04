@@ -1,4 +1,5 @@
 <script setup>
+import { markerTheme } from '@/Composables/useContrast';
 import { ref, computed, onBeforeUnmount } from 'vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, router, usePage } from '@inertiajs/vue3';
@@ -116,9 +117,9 @@ const hiddenTitle = (lines) => lines.map(l => `Línea ${l.label}`).join(', ');
                                     <div class="flex flex-wrap gap-1">
                                         <span v-if="!stop.lines.length" class="text-sm text-slate-400">Sin líneas</span>
                                         <span v-for="line in visibleLines(stop.lines)" :key="line.id"
-                                            class="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-white"
+                                            class="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium border"
                                             :class="{ 'opacity-50': !line.active }"
-                                            :style="{ backgroundColor: '#' + line.color }"
+                                            :style="{ backgroundColor: '#' + line.color, color: markerTheme('#' + line.color).ink, borderColor: markerTheme('#' + line.color).edge }"
                                             :title="lineTitle(line)">{{ line.label }}</span>
                                         <span v-if="hiddenLines(stop.lines).length"
                                             class="inline-flex items-center rounded-lg bg-gray-100 px-2 py-1 text-xs font-medium text-slate-600"

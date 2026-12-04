@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
+import { markerTheme } from '@/Composables/useContrast';
 
 const props = defineProps({
     // Puntos del trazo [{lat, lng}, ...] (v-model).
@@ -27,6 +28,7 @@ const SNAP_PX = 12;   // distancia (px) para considerar que el clic cae sobre un
 const SOURCE_ID = 'line-route';
 const LAYER_ID = 'line-route-layer';
 const AVAILABLE_ID = 'available-stops';
+const HIT_ID = 'available-stops-hit';   // círculo invisible: área de clic algo mayor
 const ANCHOR_M = 1;   // un vértice a <= 1 m de una parada lo fija la parada: no se edita
 
 const token = import.meta.env.VITE_MAPBOX_TOKEN;
@@ -157,7 +159,7 @@ function onMapClick(e) {
     if (props.readonly || !ready) return;
     // Clics sobre un marcador o sobre una parada disponible tienen su propio manejo.
     if (e.originalEvent?.target?.closest?.('.mapboxgl-marker')) return;
-    if (map.queryRenderedFeatures(e.point, { layers: [AVAILABLE_ID] }).length) return;
+    if (map.queryRenderedFeatures(e.point, { layers: [HIT_ID] }).length) return;
 
     const seg = nearestSegment(e.lngLat);
     if (seg && seg.distance <= SNAP_PX) insertPoint(seg.index, seg.lngLat.lng, seg.lngLat.lat);
@@ -206,21 +208,26 @@ function addAvailableLayer() {
         source: AVAILABLE_ID,
         paint: { 'circle-radius': 5, 'circle-color': '#94a3b8', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1.5 },
     });
-    map.on('click', AVAILABLE_ID, onAvailableClick);
-    map.on('mouseenter', AVAILABLE_ID, () => { map.getCanvas().style.cursor = 'pointer'; });
-    map.on('mouseleave', AVAILABLE_ID, () => { map.getCanvas().style.cursor = ''; });
+    map.addLayer({
+        id: HIT_ID,
+        type: 'circle',
+        source: AVAILABLE_ID,
+        paint: { 'circle-radius': 12, 'circle-color': '#000000', 'circle-opacity': 0 },
+    });
+    map.on('click', HIT_ID, onAvailableClick);
+    map.on('mouseenter', HIT_ID, () => { map.getCanvas().style.cursor = 'pointer'; });
+    map.on('mouseleave', HIT_ID, () => { map.getCanvas().style.cursor = ''; });
 }
 
 // ---------------------------------------------------------------- marcadores
+// Vértice del trazo: punto pequeño sin número, para no confundirlo con las paradas.
 function pointEl(index) {
+    const theme = markerTheme(props.color);
     const el = document.createElement('div');
-    el.textContent = index + 1;
     el.title = `Punto ${index + 1}`;
     el.style.cssText = `
-        width: 20px; height: 20px; border-radius: 9999px; background: ${props.color};
-        color: white; font-size: 10px; font-weight: bold; display: flex;
-        align-items: center; justify-content: center; border: 2px solid white;
-        box-shadow: 0 1px 4px rgba(0,0,0,0.4); cursor: grab;
+        width: 12px; height: 12px; box-sizing: border-box; border-radius: 9999px; background: ${theme.bg};
+        border: 2px solid ${theme.edge}; cursor: grab;
     `;
     return el;
 }
@@ -272,10 +279,10 @@ function rebuildStopMarkers() {
     if (!map) return;
 
     const last = props.stops.length - 1;
+    const theme = markerTheme(props.color);
     props.stops.forEach((stop, i) => {
         if (stop.latitude == null || stop.longitude == null) return;
 
-        const bg = i === 0 ? '#16a34a' : i === last ? '#dc2626' : '#475569';   // origen / destino / intermedias
         const role = i === 0 ? 'Origen' : i === last ? 'Destino' : 'Parada';
 
         const el = document.createElement('div');
@@ -286,11 +293,25 @@ function rebuildStopMarkers() {
             el.title += props.routeToleranceM ? ` · fuera del trazo (más de ${props.routeToleranceM} m) o de orden` : ' · fuera del trazo';
         }
         el.style.cssText = `
-            width: 26px; height: 26px; border-radius: 6px; background: ${bg}; color: white;
+            width: 28px; height: 28px; box-sizing: border-box; border-radius: 6px;
+            background: ${theme.bg}; color: ${theme.ink};
             font-size: 12px; font-weight: bold; display: flex; align-items: center; justify-content: center;
-            border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.35); cursor: pointer;
-            ${invalid ? 'border: 3px solid #dc2626; outline: 2px solid white;' : ''}
+            cursor: pointer;
+            box-shadow: ${invalid ? '0 0 0 2px #ffffff, 0 0 0 5px #dc2626, ' : ''}0 2px 4px rgba(0,0,0,0.35);
         `;
+
+        // Origen y destino se distinguen con una etiqueta encima (no con otro color).
+        if (last > 0 && (i === 0 || i === last)) {
+            const tag = document.createElement('span');
+            tag.textContent = role;
+            tag.style.cssText = `
+                position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%);
+                padding: 0 6px; border-radius: 9999px; background: #ffffff; color: #0f172a;
+                border: 1px solid ${theme.edge};
+                font-size: 10px; line-height: 14px; white-space: nowrap; pointer-events: none;
+            `;
+            el.appendChild(tag);
+        }
 
         const popup = new mapboxgl.Popup({ offset: 18, closeButton: false })
             .setText(`${i + 1}. ${stop.name} — ${role}`);
@@ -416,6 +437,7 @@ watch(() => props.color, (color) => {
     if (ready && map.getLayer(LAYER_ID)) {
         map.setPaintProperty(LAYER_ID, 'line-color', color);
         rebuildMarkers();
+        rebuildStopMarkers();
     }
 });
 
@@ -442,8 +464,18 @@ defineExpose({ undo, clearRoute, fit });
                     :disabled="!points.length" @click="clearRoute">Limpiar</button>
             </div>
         </div>
+        <div v-if="!readonly" class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
+            <span class="flex items-center gap-1.5">
+                <span class="inline-block h-3.5 w-3.5 rounded-full border-2 border-white bg-slate-400 shadow" aria-hidden="true"></span>
+                Parada disponible (clic para agregar)
+            </span>
+            <span class="flex items-center gap-1.5">
+                <span class="inline-block h-3.5 w-3.5 rounded-sm" :style="{ backgroundColor: color }" aria-hidden="true"></span>
+                Parada de la ruta
+            </span>
+        </div>
         <p v-if="!readonly" class="text-xs text-slate-400">
-            Haz clic en una parada gris para agregarla a la ruta. Arrastra un punto para moverlo, clic derecho para quitarlo y clic sobre la línea para insertar uno nuevo.
+            Haz clic en una parada del mapa (círculo gris) para agregarla a la ruta. Arrastra un punto para moverlo, clic derecho para quitarlo y clic sobre la línea para insertar uno nuevo.
         </p>
         <p v-if="notice" class="text-xs text-amber-700" role="status">{{ notice }}</p>
         <p v-if="readonly && points.length" class="text-sm text-slate-500">{{ distanceKm.toFixed(2) }} km</p>

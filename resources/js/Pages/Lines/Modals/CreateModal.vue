@@ -4,6 +4,7 @@ import { useForm } from '@inertiajs/vue3';
 import { TransitionRoot, TransitionChild, Dialog, DialogPanel, DialogTitle, TabGroup, TabList, Tab, TabPanels, TabPanel } from '@headlessui/vue';
 import { X, Bus } from '@boxicons/vue';
 import DirectionEditor from '../Components/DirectionEditor.vue';
+import LineCartel from '../Components/LineCartel.vue';
 import { checkCoverage, coverageMessage } from '@/Composables/useRouteCoverage';
 
 const props = defineProps({
@@ -80,6 +81,26 @@ const preview = computed(() => {
     if (form.mode === 'same') return normalize(form.name) || '?';
     return `${normalize(form.idaName) || '?'}/${normalize(form.vueltaName) || '?'}`;
 });
+
+// Vista previa en vivo del cartel, con la misma forma que usa el detalle de la línea.
+const cartelLine = computed(() => ({
+    label: preview.value,
+    color: form.color.replace('#', ''),
+    active: form.active,
+    identifiers: {
+        ida: normalize(form.mode === 'same' ? form.name : form.idaName),
+        vuelta: normalize(form.mode === 'same' ? form.name : form.vueltaName),
+    },
+    directions: Object.fromEntries(DIRECTIONS.map(dir => [dir, {
+        stops: form[dir].stops.map((s, i, all) => ({
+            id: s.id,
+            name: s.name,
+            order: i + 1,
+            type: i === 0 ? 'origen' : i === all.length - 1 ? 'destino' : 'intermedio',
+            on_sign: !!s.inBanner,
+        })),
+    }])),
+}));
 
 // Al cambiar de modo se conservan los valores ya escritos.
 const onModeChange = () => {
@@ -318,7 +339,7 @@ const close = () => {
                                     <div class="px-4 py-2 rounded-lg flex items-center gap-3 border"
                                         :style="{ backgroundColor: form.color + '22', borderColor: form.color }">
                                         <span class="text-xs text-slate-600">Se mostrará como:</span>
-                                        <span class="text-2xl font-black select-none" :style="{ color: form.color }">{{ preview }}</span>
+                                        <span class="text-2xl font-black select-none" :style="{ color: '#0f172a' }">{{ preview }}</span>
                                     </div>
                                 </div>
 
@@ -352,6 +373,11 @@ const close = () => {
                                         </TabPanel>
                                     </TabPanels>
                                 </TabGroup>
+
+                                <section aria-labelledby="cartel-preview-title">
+                                    <h4 id="cartel-preview-title" class="mb-2 text-sm font-semibold text-slate-600">Vista previa del cartel</h4>
+                                    <LineCartel :line="cartelLine" preview />
+                                </section>
 
                                 <div class="pt-4 flex gap-2 justify-end border-t border-gray-300">
                                     <button type="button" class="btn btn-light px-4 py-2 rounded-md bg-gray-100" @click="close">Cancelar</button>

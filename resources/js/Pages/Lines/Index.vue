@@ -219,8 +219,8 @@ const closeAll = () => {
                         </div>
                         <div class="flex items-start justify-between">
                             <div class="flex gap-x-4">
-                                <div class="min-w-10 h-10 px-1 flex justify-center items-center rounded-lg text-primary"
-                                    :style="{ backgroundColor: '#' + line.color + '4D', color: '#' + line.color }">
+                                <div class="min-w-10 h-10 px-1 flex justify-center items-center rounded-lg text-[#0f172a]"
+                                    :style="{ backgroundColor: '#' + line.color + '4D' }">
                                     <span class="font-bold whitespace-nowrap" :class="line.label.length > 3 ? 'text-sm' : 'text-xl'">{{ line.label }}</span>
                                 </div>
                                 <span>

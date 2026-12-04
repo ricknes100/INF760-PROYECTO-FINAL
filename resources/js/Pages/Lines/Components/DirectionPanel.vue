@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import MapView from '@/Components/mapview/MapView.vue';
 import { Location, Directions, Path, FileReport } from '@boxicons/vue';
 import { useAuth } from '@/Composables/useAuth';
+import { markerTheme } from '@/Composables/useContrast';
 
 const props = defineProps({
     // Un sentido de la línea: { distance_km, path, stops: [{ id, name, latitude, longitude, order, on_sign }] }
@@ -47,9 +48,11 @@ const destination = computed(() => (stops.value.length > 1 ? stops.value[stops.v
                 <p class="font-semibold text-slate-600 mb-1">Paradas en orden</p>
                 <ol class="space-y-1 pr-1 lg:max-h-48 lg:overflow-y-auto">
                     <li v-for="(stop, i) in stops" :key="stop.id" class="flex items-center gap-2">
-                        <span class="w-5 h-5 text-white text-xs font-bold rounded flex items-center justify-center flex-shrink-0"
-                            :class="i === 0 ? 'bg-[#15803d]' : i === stops.length - 1 ? 'bg-[#dc2626]' : 'bg-slate-600'">{{ stop.order }}</span>
+                        <span class="w-5 h-5 text-xs font-bold rounded flex items-center justify-center flex-shrink-0"
+                            :style="{ backgroundColor: hex, color: markerTheme(hex).ink }">{{ stop.order }}</span>
                         <span class="min-w-0 break-words lg:truncate">{{ stop.name }}</span>
+                        <span v-if="stops.length >= 2 && (i === 0 || i === stops.length - 1)"
+                            class="shrink-0 text-[10px] text-slate-500">{{ i === 0 ? 'Origen' : 'Destino' }}</span>
                         <span v-if="stop.on_sign" class="badge badge-success">Cartel</span>
                     </li>
                 </ol>

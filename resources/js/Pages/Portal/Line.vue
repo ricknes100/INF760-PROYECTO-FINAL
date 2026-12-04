@@ -34,8 +34,8 @@ const { formatDate } = useFormat();
 
                     <section v-else>
                         <div class="flex items-center gap-x-4 mb-4">
-                            <div class="h-16 w-16 shrink-0 flex flex-col items-center justify-center rounded-lg"
-                                :style="{ backgroundColor: '#' + line.color + '4D', color: '#' + line.color }">
+                            <div class="h-16 w-16 shrink-0 flex flex-col items-center justify-center rounded-lg text-[#0f172a]"
+                                :style="{ backgroundColor: '#' + line.color + '4D' }">
                                 <span class="uppercase text-xs">Línea</span>
                                 <span class="font-bold whitespace-nowrap px-1" :class="line.label.length > 3 ? 'text-lg' : 'text-3xl'">{{ line.label }}</span>
                             </div>
