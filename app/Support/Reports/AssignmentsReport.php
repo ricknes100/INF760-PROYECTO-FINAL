@@ -4,6 +4,7 @@ namespace App\Support\Reports;
 
 use App\Support\LineIdentifier;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\LazyCollection;
 
@@ -20,15 +21,19 @@ class AssignmentsReport
     {
     }
 
-    /** Rango por defecto: del primer día del mes a hoy (hora de la app). */
+    /**
+     * Rango efectivo (hora de la app), nunca invertido. Sin "desde": el primer día del mes de
+     * "hasta" (o del mes actual). Sin "hasta": hoy, o "desde" si es una fecha futura.
+     */
     public function from(): string
     {
-        return $this->filters['date_from'] ?? today()->startOfMonth()->toDateString();
+        return $this->filters['date_from']
+            ?? Carbon::parse($this->filters['date_to'] ?? today()->toDateString())->startOfMonth()->toDateString();
     }
 
     public function to(): string
     {
-        return $this->filters['date_to'] ?? today()->toDateString();
+        return $this->filters['date_to'] ?? max(today()->toDateString(), $this->from());
     }
 
     public function query(): Builder
@@ -89,7 +94,7 @@ class AssignmentsReport
 
     public function paginate(int $perPage = 20)
     {
-        return $this->rowsQuery()->paginate($perPage)->withQueryString()->through(fn ($r) => $this->row($r));
+        return $this->rowsQuery()->paginate($perPage)->through(fn ($r) => $this->row($r));
     }
 
     public function lazyRows(): LazyCollection

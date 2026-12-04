@@ -14,13 +14,13 @@ const props = defineProps({
 
 const classes = computed(() =>
     props.active
-        ? 'bg-primary rounded-2xl inline-flex gap-x-4 items-center px-4 py-3 leading-5 text-white transition duration-150 ease-in-out'
-        : 'inline-flex rounded-2xl gap-x-4 items-center px-4 py-3 leading-5 text-gray-600 hover:bg-primary/20 hover:text-primary transition duration-150 ease-in-out',
+        ? 'bg-primary rounded-2xl inline-flex min-h-11 min-w-0 shrink-0 gap-x-4 items-center px-4 py-3 leading-5 text-white transition duration-150 ease-in-out'
+        : 'inline-flex min-h-11 min-w-0 shrink-0 rounded-2xl gap-x-4 items-center px-4 py-3 leading-5 text-gray-600 hover:bg-primary/20 hover:text-primary transition duration-150 ease-in-out',
 );
 </script>
 
 <template>
-    <Link :href="href" :class="classes">
+    <Link :href="href" :class="[classes, '[&>span]:truncate [&>svg]:shrink-0']" :aria-current="active ? 'page' : undefined">
         <slot />
     </Link>
 </template>

@@ -17,14 +17,16 @@ class ReportRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'tab' => ['nullable', Rule::in(['payments', 'members', 'assignments'])],
-            'charge_id' => ['nullable', 'integer', 'exists:charges,id'],
-            'date_from' => ['nullable', 'date_format:Y-m-d'],
-            'date_to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:date_from'],
-            'method' => ['nullable', Rule::in(['efectivo', 'transferencia'])],
-            'status' => ['nullable', Rule::in(['pendiente', 'realizado'])],
-            'member_status' => ['nullable', Rule::in(['activo', 'inactivo', 'suspendido', 'todos'])],
-            'line' => ['nullable', 'integer', 'min:1'],
+            // "bail" y "string": un valor en forma de arreglo (?status[]=x) es un error de validación, no un 500.
+            'tab' => ['bail', 'nullable', 'string', Rule::in(['payments', 'members', 'assignments'])],
+            'charge_id' => ['bail', 'nullable', 'integer', 'exists:charges,id'],
+            'date_from' => ['bail', 'nullable', 'string', 'date_format:Y-m-d'],
+            // Solo se comparan si "desde" es un texto: con un arreglo, after_or_equal lanza un TypeError.
+            'date_to' => ['bail', 'nullable', 'string', 'date_format:Y-m-d', ...(is_string($this->query('date_from')) ? ['after_or_equal:date_from'] : [])],
+            'method' => ['bail', 'nullable', 'string', Rule::in(['efectivo', 'transferencia'])],
+            'status' => ['bail', 'nullable', 'string', Rule::in(['pendiente', 'realizado'])],
+            'member_status' => ['bail', 'nullable', 'string', Rule::in(['activo', 'inactivo', 'suspendido', 'todos'])],
+            'line' => ['bail', 'nullable', 'integer', 'min:1'],
         ];
     }
 
@@ -43,9 +45,15 @@ class ReportRequest extends FormRequest
         ];
     }
 
-    /** Filtros validados, sin valores vacíos. */
+    /** Filtros validados, sin valores vacíos. Los pendientes no tienen método de pago: se ignora. */
     public function filters(): array
     {
-        return array_filter($this->validated(), fn ($v) => $v !== null && $v !== '');
+        $filters = array_filter($this->validated(), fn ($v) => $v !== null && $v !== '');
+
+        if (($filters['status'] ?? null) === 'pendiente') {
+            unset($filters['method']);
+        }
+
+        return $filters;
     }
 }

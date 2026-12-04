@@ -62,7 +62,7 @@
     }
 
     .input {
-        @apply block w-full rounded-md border-0 py-2.5 px-4 text-black shadow-sm ring-1 ring-inset ring-gray-400 focus:ring-2 focus:ring-inset focus:ring-primary focus:outline-none max-md:text-sm text-[15px] placeholder-gray-500 disabled:text-gray-600 disabled:bg-gray-100;
+        @apply block w-full rounded-md border-0 py-2.5 px-4 text-black shadow-sm ring-1 ring-inset ring-gray-400 focus:ring-2 focus:ring-inset focus:ring-primary focus:outline-none text-base md:text-[15px] max-lg:min-h-[44px] placeholder-gray-500 disabled:text-gray-600 disabled:bg-gray-100;
     }
 
     .invalid-feedback {
@@ -70,7 +70,7 @@
     }
 
     .btn {
-        @apply flex items-center gap-x-2 px-4 py-2.5 text-center text-[15px] rounded-full font-medium shadow-md focus:outline-none focus:ring-2 focus:ring-opacity-75 disabled:bg-black/10 disabled:text-gray-700;
+        @apply max-lg:min-h-[44px] flex items-center gap-x-2 px-4 py-2.5 text-center text-[15px] rounded-full font-medium shadow-md focus:outline-none focus:ring-2 focus:ring-opacity-75 disabled:bg-black/10 disabled:text-gray-700;
     }
 
     .btn-sm {

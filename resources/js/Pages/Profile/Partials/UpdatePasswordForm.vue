@@ -37,7 +37,7 @@ const updatePassword = () => {
     <section>
         <header>
             <h2 class="text-lg font-medium text-gray-900">
-                Actualizar Contraseña
+                Cambiar contraseña
             </h2>
 
             <p class="mt-1 text-sm text-gray-600">
@@ -99,8 +99,8 @@ const updatePassword = () => {
                 />
             </div>
 
-            <div class="flex items-center gap-4">
-                <PrimaryButton :disabled="form.processing">Guardar</PrimaryButton>
+            <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+                <PrimaryButton class="w-full justify-center sm:w-auto" :disabled="form.processing">Guardar</PrimaryButton>
 
                 <Transition
                     enter-active-class="transition ease-in-out"
@@ -110,6 +110,7 @@ const updatePassword = () => {
                 >
                     <p
                         v-if="form.recentlySuccessful"
+                        role="status"
                         class="text-sm text-gray-600"
                     >
                         Guardado.

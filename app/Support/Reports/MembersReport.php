@@ -45,7 +45,7 @@ class MembersReport
 
     public function paginate(int $perPage = 20)
     {
-        return $this->rowsQuery()->paginate($perPage)->withQueryString()->through(fn ($m) => $this->row($m));
+        return $this->rowsQuery()->paginate($perPage)->through(fn ($m) => $this->row($m));
     }
 
     public function lazyRows(): LazyCollection

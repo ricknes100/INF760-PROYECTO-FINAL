@@ -2,12 +2,12 @@
 import ApplicationLogo from '@/Components/ApplicationLogo.vue';
 import DropdownLink from '@/Components/DropdownLink.vue';
 import NavLink from '@/Components/NavLink.vue';
-import UserAvatar from '@/Components/UserAvatar.vue';
-import { Link } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import UserMenu from '@/Components/UserMenu.vue';
+import { Link, router } from '@inertiajs/vue3';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useAuth } from '@/Composables/useAuth';
-import { Popover, PopoverButton, PopoverPanel } from '@headlessui/vue';
-import { Dashboard, Community, SchoolBus, Wallet, Location, ChevronDown, BookContent, BarChart, UserCircle } from '@boxicons/vue';
+import { Dialog, DialogPanel, DialogTitle, TransitionChild, TransitionRoot } from '@headlessui/vue';
+import { Dashboard, Community, SchoolBus, Wallet, Location, BookContent, BarChart, UserCircle, Menu, X } from '@boxicons/vue';
 
 const { can } = useAuth();
 
@@ -31,63 +31,107 @@ const visibleLinks = computed(() => {
     });
 });
 
+// Sección actual, para la barra superior de escritorio.
+const section = computed(() => (route().current('profile.edit')
+    ? 'Mi perfil'
+    : navLinks.find(link => route().current(link.activePattern))?.label ?? ''));
+
+// Panel lateral (menos de lg). Se cierra al navegar y al pasar a escritorio.
+const menuOpen = ref(false);
+const closeMenu = () => (menuOpen.value = false);
+let stopNavigate = null;
+let desktop = null;
+const onDesktop = (event) => event.matches && closeMenu();
+
+onMounted(() => {
+    stopNavigate = router.on('navigate', closeMenu);
+    desktop = window.matchMedia('(min-width: 1024px)');
+    desktop.addEventListener('change', onDesktop);
+});
+onBeforeUnmount(() => {
+    stopNavigate?.();
+    desktop?.removeEventListener('change', onDesktop);
+});
 </script>
 
 <template>
-    <main>
-        <section class="w-full h-screen">
-            <div class="flex h-[calc(100%-64px)]">
-                <aside class="flex flex-col gap-y-1 h-screen border-r border-gray-200 w-[18%] px-4">
-                    <div class="flex shrink-0 items-center h-20 gap-x-2">
-                        <Link :href="route('dashboard')" class="shrink-0">
-                            <ApplicationLogo class="block h-12 w-12 object-contain" alt="Ir al panel" />
-                        </Link>
-                        <div class="min-w-0 leading-tight max-lg:hidden">
-                            <p class="truncate text-sm font-semibold text-slate-700">Sindicato de Microbuses</p>
-                            <p class="truncate text-xs text-slate-500">16 de Noviembre</p>
-                        </div>
-                    </div>
-                    <NavLink 
-                        v-for="link in visibleLinks"
-                        :key="link.routeName"
-                        :href="route(link.routeName)" 
-                        :active="route().current(link.activePattern)">
-                        <component :is="link.icon"/>
-                        <span>{{ link.label }}</span>
-                    </NavLink>
-                </aside>
-                <div class="w-full">
-                    <nav class="w-full h-16 flex px-8 justify-end">
-                        <Popover class="relative max-lg:hidden mt-1.5 w-56">
-                                <PopoverButton>
-                                    <div class="flex gap-4 items-center justify-end">
-                                        <UserAvatar
-                                            :photo-url="$page.props.auth.user.avatar_url"
-                                            :name="$page.props.auth.user.name"
-                                            size="sm" />
-                                        <span class="font-medium text-slate-700 text-sm">{{ $page.props.auth.user.name }}</span>
-                                        <div class="bg-white rounded-full fill-slate-600">
-                                            <ChevronDown/>
-                                        </div>
-                                    </div>
-                                </PopoverButton>
-
-                                <PopoverPanel class="absolute left-1/2 z-10 w-full min-w-max -translate-x-28 transform sm:px-0 lg:max-w-3xl">
-                                    <div class="overflow-hidden rounded-lg shadow-lg ring-1 ring-black ring-opacity-5 p-6 bg-white">
-                                        <DropdownLink :href="route('profile.edit')">
-                                            Mi perfil
-                                        </DropdownLink>
-                                        <DropdownLink :href="route('logout')" method="post" as="button">
-                                            Cerrar sesión
-                                        </DropdownLink>
-                                    </div>
-                                </PopoverPanel>
-                        </Popover>
-                    </nav>
-                    <slot />
+    <main class="min-h-screen lg:flex">
+        <!-- Escritorio: barra lateral fija -->
+        <aside class="hidden lg:flex flex-col gap-y-1 w-64 shrink-0 sticky top-0 h-screen overflow-y-auto border-r border-gray-200 px-4">
+            <div class="flex shrink-0 items-center h-20 gap-x-2">
+                <Link :href="route('dashboard')" class="shrink-0">
+                    <ApplicationLogo class="block h-12 w-12 object-contain" alt="Ir al panel" />
+                </Link>
+                <div class="min-w-0 leading-tight">
+                    <p class="truncate text-sm font-semibold text-slate-700">Sindicato de Microbuses</p>
+                    <p class="truncate text-xs text-slate-500">16 de Noviembre</p>
                 </div>
             </div>
-        </section>
-    </main>
+            <NavLink v-for="link in visibleLinks" :key="link.routeName" :href="route(link.routeName)" :active="route().current(link.activePattern)">
+                <component :is="link.icon"/>
+                <span>{{ link.label }}</span>
+            </NavLink>
+        </aside>
 
+        <div class="flex min-h-screen min-w-0 flex-1 flex-col">
+            <!-- Celular y tablet: barra superior -->
+            <header class="lg:hidden sticky top-0 z-[9] border-b border-gray-200 bg-white pt-[env(safe-area-inset-top)]">
+                <div class="flex h-14 items-center gap-2 px-2">
+                    <button type="button" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-700"
+                        aria-label="Abrir menú" :aria-expanded="menuOpen" @click="menuOpen = true">
+                        <Menu />
+                    </button>
+                    <Link :href="route('dashboard')" class="flex min-h-11 min-w-0 flex-1 items-center gap-2">
+                        <ApplicationLogo class="h-9 w-9 shrink-0 object-contain" alt="" />
+                        <span class="truncate text-sm font-semibold text-slate-700">16 de Noviembre</span>
+                    </Link>
+                    <UserMenu compact />
+                </div>
+            </header>
+
+            <!-- Escritorio: sección actual y menú de usuario -->
+            <header class="hidden lg:flex sticky top-0 z-[9] h-16 w-full shrink-0 items-center justify-between border-b border-slate-200 bg-white/90 px-8 backdrop-blur">
+                <span class="text-sm font-medium text-slate-500">{{ section }}</span>
+                <UserMenu />
+            </header>
+
+            <slot />
+        </div>
+
+        <TransitionRoot :show="menuOpen" as="template">
+            <Dialog class="relative z-50 lg:hidden" @close="closeMenu">
+                <TransitionChild as="template" enter="duration-200 ease-out motion-reduce:duration-0" enter-from="opacity-0" enter-to="opacity-100"
+                    leave="duration-150 ease-in motion-reduce:duration-0" leave-from="opacity-100" leave-to="opacity-0">
+                    <div class="fixed inset-0 bg-black/40" aria-hidden="true"></div>
+                </TransitionChild>
+                <div class="fixed inset-0 flex">
+                    <TransitionChild as="template" enter="transition-transform duration-200 ease-out motion-reduce:transition-none" enter-from="-translate-x-full" enter-to="translate-x-0"
+                        leave="transition-transform duration-150 ease-in motion-reduce:transition-none" leave-from="translate-x-0" leave-to="-translate-x-full">
+                        <DialogPanel class="flex h-full w-72 max-w-[85vw] flex-col gap-y-1 overflow-y-auto bg-white px-4 pb-4 pt-[env(safe-area-inset-top)]">
+                            <div class="flex shrink-0 items-center gap-2 py-3">
+                                <ApplicationLogo class="h-10 w-10 shrink-0 object-contain" alt="" />
+                                <DialogTitle as="div" class="min-w-0 flex-1 leading-tight">
+                                    <span class="block truncate text-sm font-semibold text-slate-700">Sindicato de Microbuses</span>
+                                    <span class="block truncate text-xs text-slate-500">16 de Noviembre</span>
+                                </DialogTitle>
+                                <button type="button" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-700" aria-label="Cerrar menú" @click="closeMenu">
+                                    <X />
+                                </button>
+                            </div>
+                            <nav class="flex flex-col gap-y-1" aria-label="Principal">
+                                <NavLink v-for="link in visibleLinks" :key="link.routeName" :href="route(link.routeName)" :active="route().current(link.activePattern)" @click="closeMenu">
+                                    <component :is="link.icon"/>
+                                    <span>{{ link.label }}</span>
+                                </NavLink>
+                            </nav>
+                            <div class="mt-auto border-t border-gray-200 pt-2">
+                                <DropdownLink :href="route('profile.edit')" class="py-3" @click="closeMenu">Mi perfil</DropdownLink>
+                                <DropdownLink :href="route('logout')" method="post" as="button" class="py-3">Cerrar sesión</DropdownLink>
+                            </div>
+                        </DialogPanel>
+                    </TransitionChild>
+                </div>
+            </Dialog>
+        </TransitionRoot>
+    </main>
 </template>

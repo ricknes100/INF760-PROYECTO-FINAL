@@ -11,6 +11,8 @@ defineProps({
 
 const { formatDate } = useFormat();
 const money = (value) => Number(value ?? 0).toFixed(2);
+// Punto de color del estado; el texto va en gris oscuro para mantener el contraste.
+const statusDot = (status) => (status === 'realizado' ? 'bg-[#16a34a]' : 'bg-[#d97706]');
 </script>
 
 <template>
@@ -18,29 +20,48 @@ const money = (value) => Number(value ?? 0).toFixed(2);
 
     <AuthenticatedLayout>
         <div class="flex-1 content">
-            <div class="px-8 py-6 flex items-center justify-between">
-                <h1 class="text-2xl text-slate-700">Mi estado de cuenta</h1>
-                <a :href="route('portal.statement')" class="btn-primary px-4 py-2 rounded-lg text-sm">
+            <div class="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-6 lg:px-8">
+                <h1 class="text-xl text-slate-700 sm:text-2xl">Mi estado de cuenta</h1>
+                <a :href="route('portal.statement')" class="btn btn-primary w-full justify-center sm:w-auto">
                     Descargar PDF
                 </a>
             </div>
-            <div class="px-8">
-                <div class="flex flex-wrap gap-4 mb-4 text-slate-700">
-                    <div class="rounded-lg border border-gray-200 px-4 py-3">
+            <div class="px-4 sm:px-6 lg:px-8">
+                <div class="mb-4 grid grid-cols-1 gap-3 text-slate-700 min-[420px]:grid-cols-3 lg:max-w-2xl">
+                    <div class="min-w-0 rounded-lg border border-gray-200 px-3 py-3 sm:px-4">
                         <p class="text-sm">Cobrado</p>
-                        <p class="text-xl font-medium">Bs {{ money(totals.charged) }}</p>
+                        <p class="break-words text-lg font-medium tabular-nums sm:text-xl">Bs {{ money(totals.charged) }}</p>
                     </div>
-                    <div class="rounded-lg border border-gray-200 px-4 py-3">
+                    <div class="min-w-0 rounded-lg border border-gray-200 px-3 py-3 sm:px-4">
                         <p class="text-sm">Pagado</p>
-                        <p class="text-xl font-medium">Bs {{ money(totals.paid) }}</p>
+                        <p class="break-words text-lg font-medium tabular-nums sm:text-xl">Bs {{ money(totals.paid) }}</p>
                     </div>
-                    <div class="rounded-lg border border-gray-200 px-4 py-3">
+                    <div class="min-w-0 rounded-lg border border-gray-200 px-3 py-3 sm:px-4">
                         <p class="text-sm">Saldo</p>
-                        <p class="text-xl font-medium">Bs {{ money(totals.balance) }}</p>
+                        <p class="break-words text-lg font-medium tabular-nums sm:text-xl">Bs {{ money(totals.balance) }}</p>
                     </div>
                 </div>
 
-                <div class="overflow-hidden rounded-lg border border-gray-200">
+                <!-- Celular: tarjetas -->
+                <ul class="space-y-3 md:hidden">
+                    <li v-for="item in items" :key="item.id" class="rounded-xl border border-slate-200 p-4 text-slate-700">
+                        <div class="flex items-start justify-between gap-3">
+                            <p class="min-w-0 break-words font-semibold leading-6">{{ item.concept }}</p>
+                            <span class="flex shrink-0 items-center gap-1.5 text-sm capitalize">
+                                <span class="h-2.5 w-2.5 rounded-full" :class="statusDot(item.status)" aria-hidden="true"></span>{{ item.status }}
+                            </span>
+                        </div>
+                        <dl class="mt-2 grid grid-cols-3 gap-2 text-sm tabular-nums">
+                            <div v-for="[label, value] in [['Monto', item.amount], ['Pagado', item.paid], ['Saldo', item.balance]]" :key="label" class="min-w-0">
+                                <dt class="text-xs text-slate-500">{{ label }}</dt>
+                                <dd class="break-words">Bs {{ money(value) }}</dd>
+                            </div>
+                        </dl>
+                    </li>
+                    <li v-if="!items.length" class="rounded-xl border border-slate-200 p-4 text-center text-slate-500">Sin cobros registrados.</li>
+                </ul>
+
+                <div class="hidden overflow-x-auto rounded-lg border border-gray-200 md:block">
                     <table>
                         <thead class="text-slate-700 text-sm bg-primary/10">
                             <tr>
@@ -67,7 +88,26 @@ const money = (value) => Number(value ?? 0).toFixed(2);
                 </div>
 
                 <h2 class="text-lg text-slate-700 mt-8 mb-2">Mis recibos</h2>
-                <div class="overflow-hidden rounded-lg border border-gray-200 mb-8">
+                <ul class="mb-8 space-y-3 md:hidden">
+                    <li v-for="receipt in receipts" :key="receipt.id" class="rounded-xl border border-slate-200 p-4 text-slate-700">
+                        <div class="flex flex-wrap items-baseline justify-between gap-x-3">
+                            <p class="min-w-0 break-all font-semibold">{{ receipt.receipt_number }}</p>
+                            <p class="text-sm text-slate-500">{{ formatDate(receipt.date) }}</p>
+                        </div>
+                        <p class="break-words">{{ receipt.concept }}</p>
+                        <p class="flex justify-between gap-3 text-sm">
+                            <span class="capitalize text-slate-500">{{ receipt.method }}</span>
+                            <span class="font-medium tabular-nums">Bs {{ money(receipt.amount) }}</span>
+                        </p>
+                        <a :href="route('payment-transactions.receipt', receipt.id)" target="_blank" rel="noopener"
+                            class="btn btn-outline-primary mt-2 w-full justify-center" :aria-label="`Descargar recibo ${receipt.receipt_number}`">
+                            Descargar
+                        </a>
+                    </li>
+                    <li v-if="!receipts.length" class="rounded-xl border border-slate-200 p-4 text-center text-slate-500">Aún no tienes recibos emitidos.</li>
+                </ul>
+
+                <div class="mb-8 hidden overflow-x-auto rounded-lg border border-gray-200 md:block">
                     <table>
                         <thead class="text-slate-700 text-sm bg-primary/10">
                             <tr>
@@ -88,7 +128,7 @@ const money = (value) => Number(value ?? 0).toFixed(2);
                                 <td>{{ money(receipt.amount) }}</td>
                                 <td>
                                     <a :href="route('payment-transactions.receipt', receipt.id)" target="_blank" rel="noopener"
-                                        class="text-primary text-sm hover:underline">
+                                        class="inline-flex min-h-[44px] items-center text-primary text-sm hover:underline lg:min-h-0">
                                         Descargar
                                     </a>
                                 </td>

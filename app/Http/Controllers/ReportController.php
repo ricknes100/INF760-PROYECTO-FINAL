@@ -21,6 +21,12 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
  */
 class ReportController extends Controller
 {
+    private const FILTER_KEYS = [
+        'payments' => ['charge_id', 'date_from', 'date_to', 'method', 'status'],
+        'members' => ['member_status'],
+        'assignments' => ['date_from', 'date_to', 'line'],
+    ];
+
     public function index(ReportRequest $request): Response
     {
         $this->authorizeView($request);
@@ -28,37 +34,46 @@ class ReportController extends Controller
         $filters = $request->filters();
         $tab = $filters['tab'] ?? 'payments';
 
+        // Cada pestaña usa solo sus filtros; los valores por defecto se devuelven ya resueltos.
+        $applied = array_intersect_key($filters, array_flip(self::FILTER_KEYS[$tab]));
+        if ($tab === 'members') {
+            $applied['member_status'] = (new MembersReport($applied))->status();
+        } elseif ($tab === 'assignments') {
+            $range = new AssignmentsReport($applied);
+            $applied = ['date_from' => $range->from(), 'date_to' => $range->to()] + $applied;
+        }
+
         $props = [
             'tab' => $tab,
-            'filters' => $filters + ['tab' => $tab],
+            'filters' => $applied + ['tab' => $tab],
             // Solo se calcula la pestaña activa.
             'payments' => null, 'members' => null, 'assignments' => null,
         ];
 
         if ($tab === 'payments') {
-            $report = new PaymentsReport($filters);
+            $report = new PaymentsReport($applied);
             $props['payments'] = [
-                'rows' => $report->paginate(),
+                'rows' => $report->paginate()->appends($applied + ['tab' => $tab]),
                 'totals' => $report->totals(),
                 'by_method' => $report->byMethod(),
                 'charges' => Charge::orderBy('name')->get(['id', 'name']),
             ];
         } elseif ($tab === 'members') {
-            $report = new MembersReport($filters);
+            $report = new MembersReport($applied);
             $props['members'] = [
-                'rows' => $report->paginate(),
+                'rows' => $report->paginate()->appends($applied + ['tab' => $tab]),
                 'totals' => $report->totals(),
                 'status' => $report->status(),
             ];
         } else {
-            $report = new AssignmentsReport($filters);
+            $report = new AssignmentsReport($applied);
             $props['assignments'] = [
                 'from' => $report->from(),
                 'to' => $report->to(),
                 'by_line' => $report->byLine(),
                 'by_day' => $report->byDay(),
                 'totals' => $report->totals(),
-                'rows' => $report->paginate(),
+                'rows' => $report->paginate()->appends($applied + ['tab' => $tab]),
                 'lines' => LineIdentifier::options(),
             ];
         }

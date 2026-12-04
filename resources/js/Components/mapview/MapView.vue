@@ -272,6 +272,13 @@ onMounted(() => {
         style: 'mapbox://styles/mapbox/streets-v12',
         center: props.center,
         zoom: props.zoom,
+        // Solo lectura: un dedo desplaza la página y dos mueven el mapa (no "atrapa" el scroll).
+        cooperativeGestures: props.readonly,
+        locale: {
+            'TouchPanBlocker.Message': 'Usa dos dedos para mover el mapa',
+            'ScrollZoomBlocker.CtrlMessage': 'Usa Ctrl + scroll para acercar el mapa',
+            'ScrollZoomBlocker.CmdMessage': 'Usa ⌘ + scroll para acercar el mapa',
+        },
     });
     map.addControl(new mapboxgl.NavigationControl(), 'top-right');
 
@@ -347,7 +354,7 @@ defineExpose({ undo, clearRoute, fit });
             role="alert">
             No se puede mostrar el mapa: falta configurar el token de Mapbox (VITE_MAPBOX_TOKEN en el archivo .env).
         </div>
-        <div v-else ref="mapContainer" class="flex-1 w-full rounded-lg overflow-hidden min-h-[20rem]"></div>
+        <div v-else ref="mapContainer" class="flex-1 w-full rounded-lg overflow-hidden" :class="readonly ? 'min-h-0' : 'min-h-[20rem]'"></div>
 
         <div v-if="!readonly" class="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-500">
             <div class="flex items-center gap-2">

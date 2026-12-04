@@ -29,12 +29,12 @@ const destination = computed(() => (stops.value.length > 1 ? stops.value[stops.v
         Esta línea todavía no tiene el sentido de {{ label }}.
     </div>
 
-    <div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="lg:col-span-2 h-[26rem]">
+    <div v-else class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div class="min-w-0 h-72 sm:h-96 lg:col-span-2 lg:h-[26rem]">
             <MapView :model-value="direction.path" :stops="stops" :color="hex" readonly />
         </div>
 
-        <div class="flex flex-col gap-4 text-slate-700 text-sm">
+        <div class="flex min-w-0 flex-col gap-4 text-slate-700 text-sm">
             <p v-if="lineLabel" class="font-semibold">Línea {{ lineLabel }}</p>
             <div class="flex flex-wrap gap-x-4 gap-y-1">
                 <span class="flex items-center gap-1"><Directions size="sm" /> Sentido: <strong class="capitalize">{{ label }}</strong></span>
@@ -45,11 +45,11 @@ const destination = computed(() => (stops.value.length > 1 ? stops.value[stops.v
 
             <div>
                 <p class="font-semibold text-slate-600 mb-1">Paradas en orden</p>
-                <ol class="space-y-1 max-h-48 overflow-y-auto pr-1">
+                <ol class="space-y-1 pr-1 lg:max-h-48 lg:overflow-y-auto">
                     <li v-for="(stop, i) in stops" :key="stop.id" class="flex items-center gap-2">
                         <span class="w-5 h-5 text-white text-xs font-bold rounded flex items-center justify-center flex-shrink-0"
-                            :class="i === 0 ? 'bg-green-600' : i === stops.length - 1 ? 'bg-red-600' : 'bg-slate-600'">{{ stop.order }}</span>
-                        <span class="truncate">{{ stop.name }}</span>
+                            :class="i === 0 ? 'bg-[#15803d]' : i === stops.length - 1 ? 'bg-[#dc2626]' : 'bg-slate-600'">{{ stop.order }}</span>
+                        <span class="min-w-0 break-words lg:truncate">{{ stop.name }}</span>
                         <span v-if="stop.on_sign" class="badge badge-success">Cartel</span>
                     </li>
                 </ol>

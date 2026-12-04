@@ -3,15 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\Assignment;
-use App\Models\Member;
 use App\Models\Minute;
 use App\Models\Payment;
 use App\Models\PaymentTransaction;
 use App\Models\User;
 use App\Support\AccountStatement;
+use App\Support\DashboardCharts;
 use App\Support\PaymentBalances;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Carbon;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -29,23 +29,86 @@ use Inertia\Response;
  *   users             users.view
  *   shortcuts         reports.view
  *   account / my_line / my_receipts: account.view / assignment.view, y solo si el usuario ES un afiliado.
+ *
+ * La prop diferida `charts` sigue la misma regla (cada clave existe solo con su permiso):
+ *   members_by_status    members.view + users.view
+ *   payments_daily       payments.create
+ *   charge_progress      payments.create o reports.view (el id del cobro, para enlazar)
+ *   month_trend          reports.view
+ *   collection_monthly   reports.view
+ *   assignments_by_line  assignments.view
+ *   assignments_trend    assignments.view
+ *   users_by_role        users.view
+ *   my_payments_monthly  account.view y ser afiliado
  */
 class DashboardController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request, DashboardCharts $data): Response
     {
         $user = $request->user();
         $today = today();
+        $ranges = [
+            'collection' => DashboardCharts::range($request->query('range_collection'), DashboardCharts::COLLECTION_RANGES, 6),
+            'days' => DashboardCharts::range($request->query('range_days'), DashboardCharts::DAY_RANGES, 14),
+        ];
+
+        return Inertia::render('Dashboard', [
+            'blocks' => fn () => $this->blocks($user, $today, $data),
+            'today' => $today->toDateString(),
+            'ranges' => $ranges,
+            // Diferida: las tarjetas se pintan primero y los gráficos llegan después.
+            'charts' => Inertia::defer(fn () => $this->charts($user, $ranges, $data)),
+        ]);
+    }
+
+    private function charts(User $user, array $ranges, DashboardCharts $data): array
+    {
+        $charts = [];
+
+        if ($user->can('members.view') && $user->can('users.view')) {
+            $charts['members_by_status'] = $data->membersByStatus();
+        }
+
+        if ($user->can('payments.create')) {
+            $charts['payments_daily'] = $data->paymentsDaily($ranges['days']);
+        }
+
+        if ($user->can('payments.create') || $user->can('reports.view')) {
+            $charts['charge_progress'] = $data->chargeProgress();
+        }
+
+        if ($user->can('reports.view')) {
+            $charts['month_trend'] = $data->monthTrend();
+            $charts['collection_monthly'] = $data->collectionMonthly($ranges['collection']);
+        }
+
+        if ($user->can('assignments.view')) {
+            $charts['assignments_by_line'] = $data->assignmentsByLine($ranges['days']);
+            $charts['assignments_trend'] = $data->assignmentsTrend();
+        }
+
+        if ($user->can('users.view')) {
+            $users = $data->usersByRole();
+            $charts['users_by_role'] = ['by_role' => $users['by_role'], 'inactive' => $users['inactive']];
+        }
+
+        if ($user->can('account.view') && $user->member) {
+            $charts['my_payments_monthly'] = $data->memberPaymentsMonthly($user->member);
+        }
+
+        return $charts;
+    }
+
+    private function blocks(User $user, Carbon $today, DashboardCharts $data): array
+    {
         $blocks = [];
 
         if ($user->can('members.view')) {
-            $blocks['members'] = ['active' => Member::where('status', 'activo')->count()];
+            $status = $data->membersByStatus();
+            $blocks['members'] = ['active' => $status['activo']];
 
             if ($user->can('users.view')) {
-                $blocks['members'] += [
-                    'inactive' => Member::where('status', 'inactivo')->count(),
-                    'suspended' => Member::where('status', 'suspendido')->count(),
-                ];
+                $blocks['members'] += ['inactive' => $status['inactivo'], 'suspended' => $status['suspendido']];
             }
         }
 
@@ -95,22 +158,7 @@ class DashboardController extends Controller
         }
 
         if ($user->can('users.view')) {
-            // Activos por rol (una consulta agrupada) e inactivos.
-            $byRole = DB::table('model_has_roles as mhr')
-                ->join('roles', 'roles.id', '=', 'mhr.role_id')
-                ->join('users', 'users.id', '=', 'mhr.model_id')
-                ->where('mhr.model_type', User::class)
-                ->where('users.active', true)
-                ->groupBy('roles.name')
-                ->selectRaw('roles.name as role, COUNT(*) as total')
-                ->pluck('total', 'role');
-
-            $blocks['users'] = [
-                'active' => User::where('active', true)->count(),
-                'inactive' => User::where('active', false)->count(),
-                'by_role' => collect(['admin', 'manager', 'secretary', 'member'])
-                    ->mapWithKeys(fn ($role) => [$role => (int) ($byRole[$role] ?? 0)])->all(),
-            ];
+            $blocks['users'] = $data->usersByRole();
         }
 
         if ($user->can('reports.view')) {
@@ -142,6 +190,6 @@ class DashboardController extends Controller
             }
         }
 
-        return Inertia::render('Dashboard', ['blocks' => $blocks, 'today' => $today->toDateString()]);
+        return $blocks;
     }
 }

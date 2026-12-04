@@ -1,0 +1,25 @@
+/* Colores de los gráficos: cámbialos aquí. */
+:root {
+    --chart-context: #94a3b8;   /* barras de contexto */
+    --chart-strong: #334155;    /* periodo actual o seleccionado */
+    --chart-hover: #3185FC;     /* hover y foco */
+    --chart-cash: #257de0;      /* efectivo */
+    --chart-transfer: #f47230;  /* transferencia */
+    --chart-soft: #cbd5e1;
+    --chart-grid: #e2e8f0;
+    --chart-axis: #64748b;
+}
+
+.chart-axis { fill: var(--chart-axis); font-size: 11px; }
+.chart-focus:focus { outline: none; }
+.chart-focus:focus-visible { outline: 2px solid var(--chart-hover); outline-offset: 1px; }
+
+/* Entrada: crecer desde la línea base. */
+.chart-grow { transform-box: fill-box; transform-origin: bottom; animation: chart-grow-y 300ms ease-out; }
+.chart-grow-x { transform-origin: left; animation: chart-grow-x 300ms ease-out; }
+@keyframes chart-grow-y { from { transform: scaleY(0); } }
+@keyframes chart-grow-x { from { transform: scaleX(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .chart-grow, .chart-grow-x, .chart-skeleton { animation: none !important; }
+}

@@ -62,7 +62,7 @@ class PaymentsReport
 
     public function paginate(int $perPage = 20)
     {
-        return $this->rowsQuery()->paginate($perPage)->withQueryString()
+        return $this->rowsQuery()->paginate($perPage)
             ->through(fn ($p) => $this->row($p));
     }
 

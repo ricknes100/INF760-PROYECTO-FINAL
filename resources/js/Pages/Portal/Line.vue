@@ -20,12 +20,12 @@ const { formatDate } = useFormat();
 
     <AuthenticatedLayout>
         <div class="flex-1 content">
-            <div class="px-8 py-6">
-                <h1 class="text-2xl text-slate-700">Mi línea de hoy</h1>
+            <div class="px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
+                <h1 class="text-xl text-slate-700 sm:text-2xl">Mi línea de hoy</h1>
             </div>
 
-            <div class="px-8 pb-8 text-slate-700">
-                <p v-if="!hasMember" class="rounded-lg border border-amber-300 bg-amber-50 text-amber-800 px-4 py-3">
+            <div class="px-4 pb-8 text-slate-700 sm:px-6 lg:px-8">
+                <p v-if="!hasMember" class="rounded-lg border border-[#fcd34d] bg-[#fffbeb] text-[#92400e] px-4 py-3">
                     Tu usuario no está asociado a un afiliado, por eso no tienes líneas asignadas. Consulta con la secretaría.
                 </p>
 
@@ -34,21 +34,21 @@ const { formatDate } = useFormat();
 
                     <section v-else>
                         <div class="flex items-center gap-x-4 mb-4">
-                            <div class="h-16 w-16 flex flex-col items-center justify-center rounded-lg"
+                            <div class="h-16 w-16 shrink-0 flex flex-col items-center justify-center rounded-lg"
                                 :style="{ backgroundColor: '#' + line.color + '4D', color: '#' + line.color }">
                                 <span class="uppercase text-xs">Línea</span>
                                 <span class="font-bold whitespace-nowrap px-1" :class="line.label.length > 3 ? 'text-lg' : 'text-3xl'">{{ line.label }}</span>
                             </div>
-                            <div>
+                            <div class="min-w-0 break-words">
                                 <p class="text-xl font-medium">Línea {{ line.label }}</p>
                                 <p class="text-sm text-gray-500">Asignación del {{ formatDate(today) }} · ida y vuelta</p>
                             </div>
                         </div>
 
                         <TabGroup>
-                            <TabList class="flex space-x-2 mb-3">
+                            <TabList class="mb-3 grid grid-cols-2 gap-2 sm:flex">
                                 <Tab v-for="dir in ['ida', 'vuelta']" :key="dir" v-slot="{ selected }" as="template">
-                                    <button type="button" class="px-3 py-1 rounded-md capitalize border border-slate-300 outline-none"
+                                    <button type="button" class="min-h-[44px] rounded-md border border-slate-300 px-4 py-1 text-center capitalize outline-none focus-visible:ring-2 focus-visible:ring-primary lg:min-h-0 lg:px-3"
                                         :class="selected ? 'bg-primary text-white' : 'bg-white text-slate-700'">
                                         {{ dir }}
                                     </button>
@@ -64,7 +64,7 @@ const { formatDate } = useFormat();
 
                     <section class="mt-8">
                         <h2 class="text-lg font-medium mb-2">Mi historial</h2>
-                        <div class="overflow-hidden rounded-lg border border-gray-200">
+                        <div class="overflow-x-auto rounded-lg border border-gray-200">
                             <table>
                                 <thead class="text-sm bg-primary/10">
                                     <tr>
@@ -86,9 +86,9 @@ const { formatDate } = useFormat();
                                 </tbody>
                             </table>
                         </div>
-                        <div v-if="history.prev_page_url || history.next_page_url" class="flex gap-4 mt-2 text-sm">
-                            <Link v-if="history.prev_page_url" :href="history.prev_page_url" class="text-primary" preserve-scroll>← Más recientes</Link>
-                            <Link v-if="history.next_page_url" :href="history.next_page_url" class="text-primary" preserve-scroll>Más antiguas →</Link>
+                        <div v-if="history.prev_page_url || history.next_page_url" class="mt-3 flex flex-wrap gap-3 text-sm">
+                            <Link v-if="history.prev_page_url" :href="history.prev_page_url" class="inline-flex min-h-[44px] items-center rounded-lg border border-slate-300 px-4 py-2 text-slate-700" preserve-scroll>← Más recientes</Link>
+                            <Link v-if="history.next_page_url" :href="history.next_page_url" class="inline-flex min-h-[44px] items-center rounded-lg border border-slate-300 px-4 py-2 text-slate-700" preserve-scroll>Más antiguas →</Link>
                         </div>
                     </section>
                 </template>

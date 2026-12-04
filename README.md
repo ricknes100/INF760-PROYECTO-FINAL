@@ -53,3 +53,13 @@ El alta de un afiliado puede enviar una foto (2 MB) y hasta 5 documentos (5 MB c
 - Nginx: `client_max_body_size 32m;`
 
 Comprueba los valores con `php -i | findstr /i "post_max_size upload_max_filesize max_file_uploads"` (en Linux, `grep -E`).
+
+## Datos de demostración del panel (solo desarrollo)
+
+Para que los gráficos no estén vacíos al probar (requiere afiliados y líneas, p. ej. de `TestDataSeeder`):
+
+```bash
+php artisan db:seed --class=DemoDashboardSeeder
+```
+
+Solo corre en el entorno `local` y no forma parte de `DatabaseSeeder`. Se puede repetir: borra y recrea únicamente lo marcado como demo (avanza el correlativo de recibos).

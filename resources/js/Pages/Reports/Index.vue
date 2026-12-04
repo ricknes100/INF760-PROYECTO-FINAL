@@ -1,5 +1,5 @@
 <script setup>
-import { reactive, computed } from 'vue';
+import { reactive, computed, watch } from 'vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { useFormat } from '@/Composables/useFormat';
@@ -20,7 +20,7 @@ const tabs = [
     { key: 'assignments', label: 'Asignaciones' },
 ];
 
-// Filtros editables (se envían al servidor al aplicar).
+// Filtros editables, precargados con los que el servidor aplicó (incluidos los valores por defecto).
 const form = reactive({
     charge_id: props.filters.charge_id ?? '',
     date_from: props.filters.date_from ?? '',
@@ -31,9 +31,6 @@ const form = reactive({
     line: props.filters.line ?? '',
 });
 
-const clean = (extra = {}) =>
-    Object.fromEntries(Object.entries({ ...form, ...extra }).filter(([, v]) => v !== '' && v !== null && v !== undefined));
-
 // Cada pestaña solo usa sus propios filtros.
 const FILTER_KEYS = {
     payments: ['charge_id', 'date_from', 'date_to', 'method', 'status'],
@@ -41,18 +38,29 @@ const FILTER_KEYS = {
     assignments: ['date_from', 'date_to', 'line'],
 };
 
-const activeFilters = computed(() =>
-    Object.fromEntries(Object.entries(clean()).filter(([k]) => FILTER_KEYS[props.tab].includes(k)))
+// Valores no vacíos de los filtros de la pestaña actual.
+const only = (source) => Object.fromEntries(
+    FILTER_KEYS[props.tab].map(k => [k, source[k]]).filter(([, v]) => v !== '' && v !== null && v !== undefined)
 );
 
-const apply = () => router.get(route('reports.index'), { tab: props.tab, ...activeFilters.value }, { preserveScroll: true, replace: true });
+const dirty = computed(() => FILTER_KEYS[props.tab].some(k => String(form[k] ?? '') !== String(props.filters[k] ?? '')));
+// Las fechas AAAA-MM-DD se comparan como texto.
+const rangeInvalid = computed(() => props.tab !== 'members' && !!form.date_from && !!form.date_to && form.date_to < form.date_from);
 
-const clear = () => {
-    FILTER_KEYS[props.tab].forEach(k => (form[k] = ''));
-    router.get(route('reports.index'), { tab: props.tab }, { preserveScroll: true, replace: true });
+// Los pendientes no tienen método de pago.
+watch(() => form.status, (status) => { if (status === 'pendiente') form.method = ''; }, { immediate: true });
+
+// Aplicar y Limpiar no envían `page`: siempre vuelven a la página 1.
+const apply = () => {
+    if (rangeInvalid.value) return;
+    // Si el servidor rechaza los filtros, se conserva lo escrito.
+    router.get(route('reports.index'), { tab: props.tab, ...only(form) }, { preserveScroll: true, preserveState: 'errors', replace: true });
 };
+// Sin filtros, el servidor devuelve los valores por defecto.
+const clear = () => router.get(route('reports.index'), { tab: props.tab }, { preserveScroll: true, replace: true });
 
-const exportUrl = computed(() => route(`reports.${props.tab}.export`, activeFilters.value));
+// La exportación usa lo APLICADO (lo que muestra la pantalla), no lo que se está escribiendo.
+const exportUrl = computed(() => route(`reports.${props.tab}.export`, only(props.filters)));
 
 const statusLabel = (s) => (s === 'realizado' ? 'Realizado' : 'Pendiente');
 const methodLabel = (m) => ({ efectivo: 'Efectivo', transferencia: 'Transferencia' }[m] ?? '—');
@@ -93,7 +101,8 @@ const page = computed(() => props[props.tab]);
                         </div>
                         <div>
                             <label for="r-method" class="block text-xs text-slate-500 mb-1">Método</label>
-                            <select id="r-method" v-model="form.method" class="rounded-md border-gray-300 text-sm">
+                            <select id="r-method" v-model="form.method" class="rounded-md border-gray-300 text-sm disabled:bg-gray-100"
+                                :disabled="form.status === 'pendiente'" :aria-describedby="form.status === 'pendiente' ? 'r-method-help' : undefined">
                                 <option value="">Todos</option>
                                 <option value="efectivo">Efectivo</option>
                                 <option value="transferencia">Transferencia</option>
@@ -112,23 +121,24 @@ const page = computed(() => props[props.tab]);
                     <div v-if="tab === 'members'">
                         <label for="r-mstatus" class="block text-xs text-slate-500 mb-1">Estado del afiliado</label>
                         <select id="r-mstatus" v-model="form.member_status" class="rounded-md border-gray-300 text-sm">
-                            <option value="">Activos (por defecto)</option>
+                            <option value="activo">Activos</option>
                             <option value="inactivo">Inactivos</option>
                             <option value="suspendido">Suspendidos</option>
                             <option value="todos">Todos</option>
                         </select>
                     </div>
 
-                    <template v-if="tab === 'payments' || tab === 'assignments'">
+                    <fieldset v-if="tab === 'payments' || tab === 'assignments'" class="flex flex-wrap items-end gap-3">
+                        <legend class="text-xs text-slate-500 mb-1">{{ tab === 'payments' ? 'Fecha del pago o del cobro' : 'Fecha de la asignación' }}</legend>
                         <div>
                             <label for="r-from" class="block text-xs text-slate-500 mb-1">Desde</label>
-                            <input id="r-from" v-model="form.date_from" type="date" class="rounded-md border-gray-300 text-sm" />
+                            <input id="r-from" v-model="form.date_from" type="date" :max="form.date_to || undefined" :aria-invalid="rangeInvalid" class="rounded-md border-gray-300 text-sm" />
                         </div>
                         <div>
                             <label for="r-to" class="block text-xs text-slate-500 mb-1">Hasta</label>
-                            <input id="r-to" v-model="form.date_to" type="date" class="rounded-md border-gray-300 text-sm" />
+                            <input id="r-to" v-model="form.date_to" type="date" :min="form.date_from || undefined" :aria-invalid="rangeInvalid" class="rounded-md border-gray-300 text-sm" />
                         </div>
-                    </template>
+                    </fieldset>
 
                     <div v-if="tab === 'assignments'">
                         <label for="r-line" class="block text-xs text-slate-500 mb-1">Línea</label>
@@ -138,11 +148,20 @@ const page = computed(() => props[props.tab]);
                         </select>
                     </div>
 
-                    <button type="submit" class="px-4 py-2 rounded-md bg-blue-600 text-white text-sm">Aplicar</button>
+                    <button type="submit" class="px-4 py-2 rounded-md bg-primary text-white text-sm disabled:opacity-50"
+                        :class="{ 'ring-2 ring-offset-2 ring-primary font-semibold': dirty && !rangeInvalid }"
+                        :disabled="rangeInvalid" :aria-describedby="rangeInvalid ? 'r-range-error' : undefined">Aplicar</button>
                     <button type="button" class="px-4 py-2 rounded-md bg-gray-100 text-sm" @click="clear">Limpiar</button>
+                    <span v-if="dirty" role="status" class="self-center text-xs text-slate-500">Hay filtros sin aplicar</span>
                 </form>
 
-                <p v-if="$page.props.errors && Object.keys($page.props.errors).length" class="text-red-500 text-sm mb-3">
+                <p v-if="tab === 'payments' && form.status === 'pendiente'" id="r-method-help" class="text-xs text-slate-500 mb-2">
+                    Los pendientes aún no tienen método de pago.
+                </p>
+                <p v-if="rangeInvalid" id="r-range-error" class="text-danger text-sm mb-3">
+                    La fecha «hasta» no puede ser anterior a «desde».
+                </p>
+                <p v-else-if="$page.props.errors && Object.keys($page.props.errors).length" role="alert" class="text-danger text-sm mb-3">
                     {{ Object.values($page.props.errors)[0] }}
                 </p>
 

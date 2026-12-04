@@ -679,22 +679,4 @@ describe('eliminar usuario', function () {
         $this->actingAs($editor)->delete("/users/{$admin->id}")->assertSessionHasErrors(['user' => 'No se puede dejar el sistema sin un administrador activo.']);
         expect(User::find($admin->id))->not->toBeNull();
     });
-
-    it('el borrado de cuenta desde el perfil respeta las mismas protecciones', function () {
-        // Último admin: no puede eliminar su propia cuenta desde el perfil.
-        $admin = umUser('admin');
-        $this->actingAs($admin)->delete('/profile', ['password' => 'password'])
-            ->assertSessionHasErrors(['password' => 'No se puede dejar el sistema sin un administrador activo.']);
-        expect(User::find($admin->id))->not->toBeNull();
-
-        // Un afiliado tampoco.
-        $member = rpMember('7400001', 'Eva', 'Soto', 'Lara');
-        $this->actingAs($member->user)->delete('/profile', ['password' => 'password'])
-            ->assertSessionHasErrors(['password' => 'Está asociado a un afiliado: desactívalo en lugar de eliminarlo']);
-
-        // Un usuario sin afiliado ni actividad sí puede (flujo original).
-        $free = umUser('secretary');
-        $this->actingAs($free)->delete('/profile', ['password' => 'password'])->assertRedirect('/');
-        expect(User::find($free->id))->toBeNull();
-    });
 });
