@@ -13,23 +13,27 @@ const props = defineProps({
     readonly: { type: Boolean, default: false },
     center: { type: Array, default: () => [-65.75282, -19.58912] },
     zoom: { type: Number, default: 13 },
+    // Solo en edición: paradas que se pueden agregar, ids con problemas de cobertura y su tolerancia.
+    availableStops: { type: Array, default: () => [] },
+    invalidStopIds: { type: Array, default: () => [] },
+    routeToleranceM: { type: Number, default: null },
 });
 
-const emit = defineEmits(['update:modelValue']);
+const emit = defineEmits(['update:modelValue', 'add-stop']);
 
 const MAX_POINTS = 500;
 const MIN_POINTS = 2;
 const SNAP_PX = 12;   // distancia (px) para considerar que el clic cae sobre un tramo
 const SOURCE_ID = 'line-route';
 const LAYER_ID = 'line-route-layer';
+const AVAILABLE_ID = 'available-stops';
+const ANCHOR_M = 1;   // un vértice a <= 1 m de una parada lo fija la parada: no se edita
 
 const token = import.meta.env.VITE_MAPBOX_TOKEN;
 const tokenMissing = !token;
 
 const mapContainer = ref(null);
 const points = ref(clonePoints(props.modelValue));
-// "Editar" por defecto si la línea ya tiene trazo; "Dibujar" si está vacío.
-const mode = ref(points.value.length >= MIN_POINTS ? 'edit' : 'draw');
 const notice = ref('');
 const history = ref([]);   // instantáneas anteriores para Deshacer
 
@@ -39,6 +43,7 @@ let markers = [];
 let stopMarkers = [];
 let resizeObserver = null;
 let noticeTimer = null;
+let addPopup = null;
 
 function clonePoints(list) {
     return (list ?? []).map(p => ({ lat: Number(p.lat), lng: Number(p.lng) }));
@@ -93,13 +98,6 @@ function updateLine() {
 }
 
 // ---------------------------------------------------------------- edición de puntos
-function addPoint(lng, lat) {
-    if (points.value.length >= MAX_POINTS) return flash(`El trazo admite como máximo ${MAX_POINTS} puntos.`);
-    snapshot();
-    points.value.push({ lat, lng });
-    commit();
-}
-
 function insertPoint(index, lng, lat) {
     if (points.value.length >= MAX_POINTS) return flash(`El trazo admite como máximo ${MAX_POINTS} puntos.`);
     snapshot();
@@ -125,7 +123,6 @@ function clearRoute() {
     if (!window.confirm('¿Quitar todos los puntos del trazo? Podrás recuperarlos con "Deshacer".')) return;
     snapshot();
     points.value = [];
-    mode.value = 'draw';
     commit();
 }
 
@@ -155,18 +152,63 @@ function nearestSegment(lngLat) {
     return best;
 }
 
+// Un clic en un lugar vacío no agrega puntos: solo se insertan sobre la línea.
 function onMapClick(e) {
-    if (props.readonly) return;
+    if (props.readonly || !ready) return;
+    // Clics sobre un marcador o sobre una parada disponible tienen su propio manejo.
+    if (e.originalEvent?.target?.closest?.('.mapboxgl-marker')) return;
+    if (map.queryRenderedFeatures(e.point, { layers: [AVAILABLE_ID] }).length) return;
 
-    if (mode.value === 'edit') {
-        const seg = nearestSegment(e.lngLat);
-        if (seg && seg.distance <= SNAP_PX) {
-            insertPoint(seg.index, seg.lngLat.lng, seg.lngLat.lat);
-        }
-        return;   // en modo "Editar" un clic en un lugar vacío no agrega nada
-    }
+    const seg = nearestSegment(e.lngLat);
+    if (seg && seg.distance <= SNAP_PX) insertPoint(seg.index, seg.lngLat.lng, seg.lngLat.lat);
+}
 
-    addPoint(e.lngLat.lng, e.lngLat.lat);
+// ---------------------------------------------------------------- paradas disponibles
+function availableData() {
+    return {
+        type: 'FeatureCollection',
+        features: props.availableStops.filter(s => s.latitude != null && s.longitude != null).map(s => ({
+            type: 'Feature',
+            geometry: { type: 'Point', coordinates: [Number(s.longitude), Number(s.latitude)] },
+            properties: { id: s.id },
+        })),
+    };
+}
+
+function onAvailableClick(e) {
+    const feature = e.features?.[0];
+    const stop = props.availableStops.find(s => s.id === feature?.properties.id);
+    if (!stop) return;
+
+    const content = document.createElement('div');
+    const name = document.createElement('p');
+    name.textContent = stop.name;
+    name.style.cssText = 'font-weight: 600; margin-bottom: 6px;';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = `Agregar como parada ${props.stops.length + 1}`;
+    button.className = 'px-2 py-1 rounded bg-primary text-white text-xs';
+    button.addEventListener('click', () => {
+        addPopup?.remove();
+        emit('add-stop', stop.id);
+    });
+    content.append(name, button);
+
+    addPopup?.remove();
+    addPopup = new mapboxgl.Popup({ offset: 8 }).setLngLat(feature.geometry.coordinates).setDOMContent(content).addTo(map);
+}
+
+function addAvailableLayer() {
+    map.addSource(AVAILABLE_ID, { type: 'geojson', data: availableData() });
+    map.addLayer({
+        id: AVAILABLE_ID,
+        type: 'circle',
+        source: AVAILABLE_ID,
+        paint: { 'circle-radius': 5, 'circle-color': '#94a3b8', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1.5 },
+    });
+    map.on('click', AVAILABLE_ID, onAvailableClick);
+    map.on('mouseenter', AVAILABLE_ID, () => { map.getCanvas().style.cursor = 'pointer'; });
+    map.on('mouseleave', AVAILABLE_ID, () => { map.getCanvas().style.cursor = ''; });
 }
 
 // ---------------------------------------------------------------- marcadores
@@ -183,12 +225,19 @@ function pointEl(index) {
     return el;
 }
 
+function isAnchored(point) {
+    return props.stops.some(s => s.latitude != null
+        && haversine(point, { lat: Number(s.latitude), lng: Number(s.longitude) }) * 1000 <= ANCHOR_M);
+}
+
 function rebuildMarkers() {
     markers.forEach(m => m.remove());
     markers = [];
     if (!map || props.readonly) return;
 
     points.value.forEach((point, index) => {
+        if (isAnchored(point)) return;
+
         const el = pointEl(index);
         const marker = new mapboxgl.Marker({ element: el, draggable: true })
             .setLngLat([point.lng, point.lat])
@@ -232,10 +281,15 @@ function rebuildStopMarkers() {
         const el = document.createElement('div');
         el.title = `${i + 1}. ${stop.name} (${role})`;
         el.textContent = i + 1;
+        const invalid = props.invalidStopIds.includes(stop.id);
+        if (invalid) {
+            el.title += props.routeToleranceM ? ` · fuera del trazo (más de ${props.routeToleranceM} m) o de orden` : ' · fuera del trazo';
+        }
         el.style.cssText = `
             width: 26px; height: 26px; border-radius: 6px; background: ${bg}; color: white;
             font-size: 12px; font-weight: bold; display: flex; align-items: center; justify-content: center;
             border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.35); cursor: pointer;
+            ${invalid ? 'border: 3px solid #dc2626; outline: 2px solid white;' : ''}
         `;
 
         const popup = new mapboxgl.Popup({ offset: 18, closeButton: false })
@@ -260,6 +314,12 @@ function fit() {
 
     const bounds = coords.reduce((b, c) => b.extend(c), new mapboxgl.LngLatBounds(coords[0], coords[0]));
     map.fitBounds(bounds, { padding: 50, maxZoom: 16, duration: 0 });
+}
+
+/** En edición solo se reencuadra si algo quedó fuera de la vista: no mover el mapa en cada parada. */
+function fitIfHidden(coords) {
+    const bounds = map.getBounds();
+    if (coords.some(c => !bounds.contains(c))) fit();
 }
 
 // ---------------------------------------------------------------- ciclo de vida
@@ -297,6 +357,7 @@ onMounted(() => {
             layout: { 'line-join': 'round', 'line-cap': 'round' },
             paint: { 'line-color': props.color, 'line-width': 4 },
         });
+        if (!props.readonly) addAvailableLayer();
         ready = true;
         redraw();
         rebuildStopMarkers();
@@ -314,6 +375,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
     clearTimeout(noticeTimer);
     resizeObserver?.disconnect();
+    addPopup?.remove();
     markers.forEach(m => m.remove());
     stopMarkers.forEach(m => m.remove());
     map?.remove();
@@ -324,18 +386,31 @@ watch(() => props.modelValue, (value) => {
     if (sameAs(clonePoints(value), points.value)) return;   // eco de nuestro propio emit
     points.value = clonePoints(value);
     history.value = [];
-    mode.value = points.value.length >= MIN_POINTS ? 'edit' : 'draw';
     if (ready) {
         redraw();
-        fit();
+        if (props.readonly) fit();
+        else fitIfHidden(points.value.map(p => [p.lng, p.lat]));
     }
 }, { deep: true });
 
 watch(() => props.stops, () => {
     if (!ready) return;
     rebuildStopMarkers();
-    if (!points.value.length) fit();
+    rebuildMarkers();   // qué vértices están fijados depende de las paradas
+    if (points.value.length) return;
+    if (props.readonly) fit();
+    else fitIfHidden(props.stops.filter(s => s.latitude != null).map(s => [Number(s.longitude), Number(s.latitude)]));
 }, { deep: true });
+
+watch(() => props.invalidStopIds.join(), () => {
+    if (ready) rebuildStopMarkers();
+});
+
+watch(() => props.availableStops.map(s => s.id).join(), () => {
+    if (!ready || props.readonly) return;
+    addPopup?.remove();
+    map.getSource(AVAILABLE_ID)?.setData(availableData());
+});
 
 watch(() => props.color, (color) => {
     if (ready && map.getLayer(LAYER_ID)) {
@@ -358,14 +433,6 @@ defineExpose({ undo, clearRoute, fit });
 
         <div v-if="!readonly" class="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-500">
             <div class="flex items-center gap-2">
-                <div class="inline-flex rounded overflow-hidden border border-gray-300" role="group" aria-label="Modo del mapa">
-                    <button type="button" class="px-2 py-1"
-                        :class="mode === 'draw' ? 'bg-primary text-white' : 'bg-gray-100'"
-                        @click="mode = 'draw'">Dibujar al final</button>
-                    <button type="button" class="px-2 py-1"
-                        :class="mode === 'edit' ? 'bg-primary text-white' : 'bg-gray-100'"
-                        @click="mode = 'edit'">Editar puntos</button>
-                </div>
                 <span>{{ points.length }} punto(s) · {{ distanceKm.toFixed(2) }} km</span>
             </div>
             <div class="flex gap-2">
@@ -376,8 +443,7 @@ defineExpose({ undo, clearRoute, fit });
             </div>
         </div>
         <p v-if="!readonly" class="text-xs text-slate-400">
-            <template v-if="mode === 'draw'">Clic en el mapa para agregar puntos al final.</template>
-            <template v-else>Arrastra un punto para moverlo, clic derecho para quitarlo y clic sobre la línea para insertar uno nuevo.</template>
+            Haz clic en una parada gris para agregarla a la ruta. Arrastra un punto para moverlo, clic derecho para quitarlo y clic sobre la línea para insertar uno nuevo.
         </p>
         <p v-if="notice" class="text-xs text-amber-700" role="status">{{ notice }}</p>
         <p v-if="readonly && points.length" class="text-sm text-slate-500">{{ distanceKm.toFixed(2) }} km</p>

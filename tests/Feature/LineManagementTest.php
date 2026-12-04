@@ -34,13 +34,23 @@ function makeStops(int $n = 3): array
     })->all();
 }
 
-function linePath(): array
+/** Trazo que pasa por las paradas dadas; con $extra, un punto intermedio (no parada) en cada tramo. */
+function pathOf(array $stops, bool $extra = false): array
 {
-    return [
-        ['lat' => -19.5836, 'lng' => -65.7531],
-        ['lat' => -19.5900, 'lng' => -65.7600],
-        ['lat' => -19.6000, 'lng' => -65.7700],
-    ];
+    $points = [];
+    foreach (array_values($stops) as $i => $stop) {
+        $point = ['lat' => (float) $stop->latitude, 'lng' => (float) $stop->longitude];
+        if ($extra && $i > 0) {
+            $previous = $points[array_key_last($points)];
+            $points[] = [
+                'lat' => round(($previous['lat'] + $point['lat']) / 2, 6),
+                'lng' => round(($previous['lng'] + $point['lng']) / 2, 6),
+            ];
+        }
+        $points[] = $point;
+    }
+
+    return $points;
 }
 
 /** Un sentido: trazo + paradas (por defecto el cartel lleva min(5, n) paradas desde el inicio). */
@@ -49,7 +59,7 @@ function dirPayload(array $stops, ?array $path = null, ?array $marked = null): a
     $marked ??= range(0, min(5, count($stops)) - 1);
 
     return [
-        'path' => $path ?? linePath(),
+        'path' => $path ?? pathOf($stops),
         'stops' => collect($stops)->map(fn ($s, $i) => ['id' => $s->id, 'inBanner' => in_array($i, $marked, true)])->all(),
     ];
 }
@@ -61,7 +71,7 @@ function linePayload(array $idaStops, ?array $vueltaStops = null, array $overrid
         'name' => 'A',
         'color' => '#0ea5e9',
         'ida' => dirPayload($idaStops),
-        'vuelta' => dirPayload($vueltaStops ?? array_reverse($idaStops), array_reverse(linePath())),
+        'vuelta' => dirPayload($vueltaStops ?? array_reverse($idaStops)),
     ], $override);
 }
 
@@ -92,9 +102,9 @@ test('crear una línea crea ida y vuelta con ruta, trazo, paradas ordenadas y di
         ->and($ida->active)->toBeTrue()
         ->and($vuelta->color)->toBe('0ea5e9');
 
-    expect($ida->route->path)->toBe(linePath())
-        ->and($vuelta->route->path)->toBe(array_reverse(linePath()))
-        ->and((float) $ida->route->distance_km)->toBe(Geo::distanceKm(linePath()))
+    expect($ida->route->path)->toBe(pathOf($stops))
+        ->and($vuelta->route->path)->toBe(array_reverse(pathOf($stops)))
+        ->and((float) $ida->route->distance_km)->toBe(Geo::distanceKm(pathOf($stops)))
         ->and((float) $ida->route->distance_km)->toBeGreaterThan(0);
 
     $pivot = $ida->route->stops()->orderBy('route_stop.stop_order')->get();
@@ -199,14 +209,14 @@ test('el listado devuelve exactamente los mismos puntos y paradas guardados', fu
             ->component('Lines/Index')
             ->has('lines.data', 1)
             ->where('lines.data.0.name', 'A')
-            ->where('lines.data.0.directions.ida.path', linePath())
-            ->where('lines.data.0.directions.vuelta.path', array_reverse(linePath()))
+            ->where('lines.data.0.directions.ida.path', pathOf($stops))
+            ->where('lines.data.0.directions.vuelta.path', array_reverse(pathOf($stops)))
             ->where('lines.data.0.directions.ida.origin', $stops[0]->name)
             ->where('lines.data.0.directions.ida.destination', $stops[2]->name)
             ->where('lines.data.0.directions.vuelta.origin', $stops[2]->name)
             ->where('lines.data.0.directions.ida.stops.1.order', 2)
             ->where('lines.data.0.directions.ida.stops.0.on_sign', true)
-            ->where('lines.data.0.directions.ida.distance_km', Geo::distanceKm(linePath()))
+            ->where('lines.data.0.directions.ida.distance_km', Geo::distanceKm(pathOf($stops)))
         );
 });
 
@@ -216,21 +226,22 @@ test('el listado devuelve exactamente los mismos puntos y paradas guardados', fu
 
 test('editar un solo punto cambia solo ese punto y recalcula la distancia', function () {
     $stops = makeStops(3);
-    $ida = createLine($this, $stops);
+    $original = pathOf($stops, extra: true);   // 5 puntos: paradas en los índices 0, 2 y 4
+    $ida = createLine($this, $stops, ['ida' => dirPayload($stops, $original)]);
     $before = $ida->route->fresh();
     $vueltaPath = Line::where('name', 'A')->where('direction', 'vuelta')->first()->route->path;
 
-    $path = linePath();
-    $path[1] = ['lat' => -19.6500, 'lng' => -65.8000];   // solo el punto 2
+    $path = $original;
+    $path[1] = ['lat' => -19.6500, 'lng' => -65.8000];   // solo el punto 2, que no es una parada
 
     $payload = linePayload($stops, null, ['ida' => dirPayload($stops, $path)]);
     $this->actingAs(lineUser('admin'))->put("/lines/{$ida->id}", $payload)->assertRedirect(route('lines.index'));
 
     $route = $ida->route()->first();
-    expect($route->path)->toHaveCount(3)
-        ->and($route->path[0])->toBe(linePath()[0])
+    expect($route->path)->toHaveCount(5)
+        ->and($route->path[0])->toBe($original[0])
         ->and($route->path[1])->toBe($path[1])
-        ->and($route->path[2])->toBe(linePath()[2])
+        ->and(array_slice($route->path, 2))->toBe(array_slice($original, 2))
         ->and((float) $route->distance_km)->toBe(Geo::distanceKm($path))
         ->and((float) $route->distance_km)->not->toBe((float) $before->distance_km);
 
@@ -245,7 +256,7 @@ test('editar solo un sentido deja intacto el otro', function () {
     $nuevo = [$stops[2], $stops[0]];
     $this->actingAs(lineUser('admin'))->put("/lines/{$ida->id}", [
         'name' => 'A', 'color' => '0ea5e9',
-        'ida' => dirPayload($nuevo, [['lat' => -19.58, 'lng' => -65.75], ['lat' => -19.70, 'lng' => -65.75]]),
+        'ida' => dirPayload($nuevo),
     ])->assertRedirect(route('lines.index'));
 
     $pivot = $ida->route->stops()->orderBy('route_stop.stop_order')->get();

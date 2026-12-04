@@ -13,6 +13,7 @@ import PairModal from './Modals/PairModal.vue';
 const props = defineProps({
     lines: Object,            // paginador: { data, from, to, total, ... }
     availableStops: Array,
+    routeToleranceM: Number,
     identifiers: Object,      // identificador (clave) → { label, ids } para el formulario
     loose: Object,            // filas sin pareja { ida, vuelta } (solo con lines.edit)
     filters: Object,          // { q, status, stop, assigned, sort }
@@ -273,6 +274,7 @@ const closeAll = () => {
             :open="isOpenCreateModal"
             :available-stops="availableStops"
             :identifiers="identifiers"
+            :route-tolerance-m="routeToleranceM"
             @close="closeAll"
         />
 
@@ -281,6 +283,7 @@ const closeAll = () => {
             :line="selectedLine"
             :available-stops="availableStops"
             :identifiers="identifiers"
+            :route-tolerance-m="routeToleranceM"
             @close="closeAll"
         />
 

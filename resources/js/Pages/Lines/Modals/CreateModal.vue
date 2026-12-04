@@ -4,6 +4,7 @@ import { useForm } from '@inertiajs/vue3';
 import { TransitionRoot, TransitionChild, Dialog, DialogPanel, DialogTitle, TabGroup, TabList, Tab, TabPanels, TabPanel } from '@headlessui/vue';
 import { X, Bus } from '@boxicons/vue';
 import DirectionEditor from '../Components/DirectionEditor.vue';
+import { checkCoverage, coverageMessage } from '@/Composables/useRouteCoverage';
 
 const props = defineProps({
     open: Boolean,
@@ -12,6 +13,8 @@ const props = defineProps({
     availableStops: { type: Array, default: () => [] },
     // Dueño de cada identificador ya usado: clave → { label, ids }.
     identifiers: { type: Object, default: () => ({}) },
+    // Tolerancia (m) de la regla "el trazo pasa por las paradas"; la define el servidor.
+    routeToleranceM: { type: Number, required: true },
 });
 
 const emit = defineEmits(['close']);
@@ -186,6 +189,16 @@ const validateClient = () => {
                 bad = true;
             }
         }
+        if (d.path.length > 500) {
+            form.setError(`${dir}.path`, `El trazo de ${label} no puede tener más de 500 puntos.`);
+            bad = true;
+        } else if (d.path.length >= 2 && d.stops.length >= 2) {
+            const { problems } = checkCoverage(d.path, d.stops, props.routeToleranceM);
+            if (problems.length) {
+                form.setError(`${dir}.path`, coverageMessage(problems, dir, props.routeToleranceM));
+                bad = true;
+            }
+        }
         if (bad && firstBad < 0) firstBad = i;
     });
 
@@ -334,7 +347,8 @@ const close = () => {
                                                 :dir="form[dir]"
                                                 :color="form.color"
                                                 :available-stops="availableStops"
-                                                :errors="errorsFor(dir)" />
+                                                :errors="errorsFor(dir)"
+                                                :route-tolerance-m="routeToleranceM" />
                                         </TabPanel>
                                     </TabPanels>
                                 </TabGroup>

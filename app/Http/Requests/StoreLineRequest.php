@@ -3,6 +3,8 @@
 namespace App\Http\Requests;
 
 use App\Models\Line;
+use App\Models\Stop;
+use App\Support\RouteCoverage;
 use Illuminate\Foundation\Http\FormRequest;
 use App\Support\LineIdentifier;
 
@@ -140,6 +142,9 @@ class StoreLineRequest extends FormRequest
                 }
             }
 
+            // Antes que el cartel: este también escribe en "$dir.stops" y no es un error de formato.
+            $this->checkCoverage($validator);
+
             foreach (Line::DIRECTIONS as $dir) {
                 $stops = $this->input("$dir.stops");
                 if (! is_array($stops) || count($stops) < 2) {
@@ -160,6 +165,47 @@ class StoreLineRequest extends FormRequest
                 }
             }
         }];
+    }
+
+    /** El trazo de cada sentido enviado debe pasar por todas sus paradas, en orden. */
+    private function checkCoverage($validator): void
+    {
+        $keys = $validator->errors()->keys();
+        $broken = fn (string $field) => collect($keys)->contains(fn ($k) => $k === $field || str_starts_with($k, "$field."));
+
+        $directions = collect(Line::DIRECTIONS)->filter(fn ($dir) => is_array($this->input("$dir.path"))
+            && is_array($this->input("$dir.stops"))
+            && ! $broken("$dir.path") && ! $broken("$dir.stops"));
+
+        if ($directions->isEmpty()) {
+            return;
+        }
+
+        $found = Stop::whereIn('id', $directions->flatMap(fn ($dir) => array_column($this->input("$dir.stops"), 'id')))
+            ->get(['id', 'name', 'latitude', 'longitude'])
+            ->keyBy('id');
+
+        foreach ($directions as $dir) {
+            $stops = collect($this->input("$dir.stops"))->map(fn ($s) => $found[(int) $s['id']]->toArray())->all();
+            $problems = RouteCoverage::check($this->input("$dir.path"), $stops);
+
+            if ($problems === []) {
+                continue;
+            }
+
+            $label = $dir === 'ida' ? 'la ida' : 'la vuelta';
+            $messages = array_map(fn ($p) => $p['kind'] === 'orden'
+                ? "El trazo de $label pasa por «{$p['name']}» fuera de orden: debe recorrer las paradas en el orden indicado."
+                : "El trazo de $label no pasa por la parada «{$p['name']}» (queda a {$p['distance_m']} m del trazo; máximo ".RouteCoverage::TOLERANCE_M.' m).',
+                array_slice($problems, 0, 3));
+
+            if (count($problems) > 3) {
+                $messages[] = '… y '.(count($problems) - 3).' más.';
+            }
+
+            // Un solo mensaje de varias líneas: Inertia solo envía el primero de cada clave.
+            $validator->errors()->add("$dir.path", implode("\n", $messages));
+        }
     }
 
     public function messages(): array

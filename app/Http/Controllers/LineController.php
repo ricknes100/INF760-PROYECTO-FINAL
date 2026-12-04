@@ -12,6 +12,7 @@ use App\Support\LinePairing;
 use App\Support\LineSearch;
 use App\Support\LineUnifier;
 use App\Support\LineView;
+use App\Support\RouteCoverage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -96,6 +97,7 @@ class LineController extends Controller
         return Inertia::render('Lines/Index', [
             'lines'          => $lines,
             'availableStops' => $availableStops,
+            'routeToleranceM' => RouteCoverage::TOLERANCE_M,
             // Para avisar al instante en el formulario; el servidor sigue siendo la autoridad.
             'identifiers'    => $request->user()->canAny(['lines.create', 'lines.edit']) ? LineIdentifier::owners() : (object) [],
             'loose'          => $request->user()->can('lines.edit') ? $this->looseRows() : null,
