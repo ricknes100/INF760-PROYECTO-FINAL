@@ -1,0 +1,3205 @@
+{
+    "comando": "BLACKBOX_LOG=<archivo.jsonl> php vendor/bin/pest tests/Feature/BlackBox --log-junit=docs/pruebas/junit-blackbox.xml",
+    "total": 342,
+    "ok": 336,
+    "fail": 6,
+    "ids_repetidos": [],
+    "resumen_por_modulo": [
+        {
+            "modulo": "Inicio de sesión",
+            "tecnica": "Partición de equivalencia + Valores límite + Tabla de decisión",
+            "total": 11,
+            "ok": 11,
+            "fail": 0,
+            "casos_fallidos": [],
+            "estado_general": "APROBADO"
+        },
+        {
+            "modulo": "Usuarios",
+            "tecnica": "Valores límite + Partición de equivalencia + Tabla de decisión",
+            "total": 37,
+            "ok": 36,
+            "fail": 1,
+            "casos_fallidos": [
+                "CN-39"
+            ],
+            "estado_general": "CON FALLAS"
+        },
+        {
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia + Valores límite + Tabla de decisión",
+            "total": 62,
+            "ok": 62,
+            "fail": 0,
+            "casos_fallidos": [],
+            "estado_general": "APROBADO"
+        },
+        {
+            "modulo": "Vehículos",
+            "tecnica": "Valores límite + Partición de equivalencia",
+            "total": 17,
+            "ok": 17,
+            "fail": 0,
+            "casos_fallidos": [],
+            "estado_general": "APROBADO"
+        },
+        {
+            "modulo": "Importar padrón",
+            "tecnica": "Partición de equivalencia + Valores límite",
+            "total": 13,
+            "ok": 13,
+            "fail": 0,
+            "casos_fallidos": [],
+            "estado_general": "APROBADO"
+        },
+        {
+            "modulo": "Cobros y pagos",
+            "tecnica": "Partición de equivalencia + Valores límite + Tabla de decisión",
+            "total": 38,
+            "ok": 33,
+            "fail": 5,
+            "casos_fallidos": [
+                "CN-169",
+                "CN-170",
+                "CN-175",
+                "CN-176",
+                "CN-177"
+            ],
+            "estado_general": "CON FALLAS"
+        },
+        {
+            "modulo": "Líneas",
+            "tecnica": "Valores límite + Partición de equivalencia",
+            "total": 42,
+            "ok": 42,
+            "fail": 0,
+            "casos_fallidos": [],
+            "estado_general": "APROBADO"
+        },
+        {
+            "modulo": "Paradas",
+            "tecnica": "Valores límite + Partición de equivalencia",
+            "total": 23,
+            "ok": 23,
+            "fail": 0,
+            "casos_fallidos": [],
+            "estado_general": "APROBADO"
+        },
+        {
+            "modulo": "Tramos",
+            "tecnica": "Valores límite + Partición de equivalencia + Tabla de decisión",
+            "total": 26,
+            "ok": 26,
+            "fail": 0,
+            "casos_fallidos": [],
+            "estado_general": "APROBADO"
+        },
+        {
+            "modulo": "Asignaciones",
+            "tecnica": "Tabla de decisión + Partición de equivalencia",
+            "total": 14,
+            "ok": 14,
+            "fail": 0,
+            "casos_fallidos": [],
+            "estado_general": "APROBADO"
+        },
+        {
+            "modulo": "Actas",
+            "tecnica": "Partición de equivalencia + Valores límite",
+            "total": 29,
+            "ok": 29,
+            "fail": 0,
+            "casos_fallidos": [],
+            "estado_general": "APROBADO"
+        },
+        {
+            "modulo": "Informes",
+            "tecnica": "Partición de equivalencia + Valores límite",
+            "total": 30,
+            "ok": 30,
+            "fail": 0,
+            "casos_fallidos": [],
+            "estado_general": "APROBADO"
+        }
+    ],
+    "casos": [
+        {
+            "id": "CN-01",
+            "modulo": "Inicio de sesión",
+            "tecnica": "Partición de equivalencia (válida)",
+            "entrada": "correo y contraseña correctos",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-02",
+            "modulo": "Inicio de sesión",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "correo correcto, contraseña incorrecta",
+            "esperado": "rechazado (error en email)",
+            "obtenido": "rechazado (error en email)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-03",
+            "modulo": "Inicio de sesión",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "correo que no existe",
+            "esperado": "rechazado (error en email)",
+            "obtenido": "rechazado (error en email)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-04",
+            "modulo": "Inicio de sesión",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "correo \"abc\" sin @",
+            "esperado": "rechazado (error en email)",
+            "obtenido": "rechazado (error en email)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-05",
+            "modulo": "Inicio de sesión",
+            "tecnica": "Valores límite (vacío)",
+            "entrada": "correo vacío",
+            "esperado": "rechazado (error en email)",
+            "obtenido": "rechazado (error en email)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-06",
+            "modulo": "Inicio de sesión",
+            "tecnica": "Valores límite (vacío)",
+            "entrada": "contraseña vacía",
+            "esperado": "rechazado (error en password)",
+            "obtenido": "rechazado (error en password)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-07",
+            "modulo": "Inicio de sesión",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "usuario inactivo con contraseña correcta",
+            "esperado": "rechazado (error en email)",
+            "obtenido": "rechazado (error en email)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-08",
+            "modulo": "Inicio de sesión",
+            "tecnica": "Tabla de decisión",
+            "entrada": "must_change_password=1, contraseña correcta, luego GET /dashboard",
+            "esperado": "login aceptado y /dashboard redirige a /profile",
+            "obtenido": "login aceptado (HTTP 302); /dashboard → 302 http://sindicato-transporte.test/profile",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-09",
+            "modulo": "Inicio de sesión",
+            "tecnica": "Valores límite (intentos)",
+            "entrada": "4 intentos fallidos y luego la contraseña correcta",
+            "esperado": "acceso permitido",
+            "obtenido": "acceso permitido",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-10",
+            "modulo": "Inicio de sesión",
+            "tecnica": "Valores límite (intentos)",
+            "entrada": "5 intentos fallidos y luego la contraseña correcta",
+            "esperado": "bloqueado (throttle)",
+            "obtenido": "bloqueado (throttle)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-11",
+            "modulo": "Inicio de sesión",
+            "tecnica": "Valores límite (intentos)",
+            "entrada": "6 intentos fallidos y luego la contraseña correcta",
+            "esperado": "bloqueado (throttle)",
+            "obtenido": "bloqueado (throttle)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-12",
+            "modulo": "Usuarios",
+            "tecnica": "Valores límite",
+            "entrada": "contraseña de 9 caracteres con letras y números",
+            "esperado": "rechazado (error en password)",
+            "obtenido": "rechazado (error en password)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-13",
+            "modulo": "Usuarios",
+            "tecnica": "Valores límite",
+            "entrada": "contraseña de 10 caracteres con letras y números",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-14",
+            "modulo": "Usuarios",
+            "tecnica": "Partición de equivalencia",
+            "entrada": "contraseña de 12 letras sin números",
+            "esperado": "rechazado (error en password)",
+            "obtenido": "rechazado (error en password)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-15",
+            "modulo": "Usuarios",
+            "tecnica": "Partición de equivalencia",
+            "entrada": "contraseña de 12 números sin letras",
+            "esperado": "rechazado (error en password)",
+            "obtenido": "rechazado (error en password)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-16",
+            "modulo": "Usuarios",
+            "tecnica": "Valores límite",
+            "entrada": "contraseña vacía sin \"generar\"",
+            "esperado": "rechazado (error en password)",
+            "obtenido": "rechazado (error en password)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-17",
+            "modulo": "Usuarios",
+            "tecnica": "Valores límite",
+            "entrada": "contraseña de 200 caracteres válida",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-18",
+            "modulo": "Usuarios",
+            "tecnica": "Partición de equivalencia (rol)",
+            "entrada": "rol \"admin\"",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-19",
+            "modulo": "Usuarios",
+            "tecnica": "Partición de equivalencia (rol)",
+            "entrada": "rol \"manager\"",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-20",
+            "modulo": "Usuarios",
+            "tecnica": "Partición de equivalencia (rol)",
+            "entrada": "rol \"secretary\"",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-21",
+            "modulo": "Usuarios",
+            "tecnica": "Partición de equivalencia (rol)",
+            "entrada": "rol \"member\"",
+            "esperado": "rechazado (error en role)",
+            "obtenido": "rechazado (error en role)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-22",
+            "modulo": "Usuarios",
+            "tecnica": "Partición de equivalencia (rol)",
+            "entrada": "rol \"superadmin\"",
+            "esperado": "rechazado (error en role)",
+            "obtenido": "rechazado (error en role)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-23",
+            "modulo": "Usuarios",
+            "tecnica": "Partición de equivalencia (rol)",
+            "entrada": "rol \"\"",
+            "esperado": "rechazado (error en role)",
+            "obtenido": "rechazado (error en role)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-24",
+            "modulo": "Usuarios",
+            "tecnica": "Valores límite",
+            "entrada": "nombre de 255 caracteres",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-25",
+            "modulo": "Usuarios",
+            "tecnica": "Valores límite",
+            "entrada": "nombre de 256 caracteres",
+            "esperado": "rechazado (error en name)",
+            "obtenido": "rechazado (error en name)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-26",
+            "modulo": "Usuarios",
+            "tecnica": "Valores límite",
+            "entrada": "nombre vacío",
+            "esperado": "rechazado (error en name)",
+            "obtenido": "rechazado (error en name)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-27",
+            "modulo": "Usuarios",
+            "tecnica": "Partición de equivalencia",
+            "entrada": "correo \"sin-arroba\"",
+            "esperado": "rechazado (error en email)",
+            "obtenido": "rechazado (error en email)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-28",
+            "modulo": "Usuarios",
+            "tecnica": "Valores límite",
+            "entrada": "correo vacío",
+            "esperado": "rechazado (error en email)",
+            "obtenido": "rechazado (error en email)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-29",
+            "modulo": "Usuarios",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "correo ya registrado",
+            "esperado": "rechazado (error en email)",
+            "obtenido": "rechazado (error en email)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-30",
+            "modulo": "Usuarios",
+            "tecnica": "Tabla de decisión",
+            "entrada": "generate=1 sin contraseña escrita",
+            "esperado": "usuario creado con must_change_password=1",
+            "obtenido": "creado, must_change_password=1",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-31",
+            "modulo": "Usuarios",
+            "tecnica": "Tabla de decisión",
+            "entrada": "contraseña escrita",
+            "esperado": "must_change_password=1 y hash distinto del texto",
+            "obtenido": "must_change_password=1",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-32",
+            "modulo": "Usuarios",
+            "tecnica": "Partición de equivalencia",
+            "entrada": "nueva = temporal",
+            "esperado": "rechazado (error en password)",
+            "obtenido": "rechazado (error en password)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-33",
+            "modulo": "Usuarios",
+            "tecnica": "Valores límite",
+            "entrada": "nueva de 9 caracteres",
+            "esperado": "rechazado (error en password)",
+            "obtenido": "rechazado (error en password)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-34",
+            "modulo": "Usuarios",
+            "tecnica": "Valores límite",
+            "entrada": "nueva de 10 caracteres",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-35",
+            "modulo": "Usuarios",
+            "tecnica": "Partición de equivalencia",
+            "entrada": "nueva sin números",
+            "esperado": "rechazado (error en password)",
+            "obtenido": "rechazado (error en password)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-36",
+            "modulo": "Usuarios",
+            "tecnica": "Partición de equivalencia",
+            "entrada": "nueva sin letras",
+            "esperado": "rechazado (error en password)",
+            "obtenido": "rechazado (error en password)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-37",
+            "modulo": "Usuarios",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "confirmación no coincide",
+            "esperado": "rechazado (error en password)",
+            "obtenido": "rechazado (error en password)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-38",
+            "modulo": "Usuarios",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "contraseña actual incorrecta",
+            "esperado": "rechazado (error en current_password)",
+            "obtenido": "rechazado (error en current_password)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-39",
+            "modulo": "Usuarios",
+            "tecnica": "Tabla de decisión",
+            "entrada": "cambio voluntario con \"abcdefgh\" (8 letras, sin números)",
+            "esperado": "rechazado (error en password)",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "FALLA"
+        },
+        {
+            "id": "CN-40",
+            "modulo": "Usuarios",
+            "tecnica": "Partición de equivalencia (regla de negocio)",
+            "entrada": "degradar al único administrador activo",
+            "esperado": "rechazado y el admin sigue activo con rol admin",
+            "obtenido": "rechazado (error en role); existe=sí, activo=1, admin=1",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-41",
+            "modulo": "Usuarios",
+            "tecnica": "Partición de equivalencia (regla de negocio)",
+            "entrada": "desactivar al único administrador activo",
+            "esperado": "rechazado y el admin sigue activo con rol admin",
+            "obtenido": "rechazado (error en user); existe=sí, activo=1, admin=1",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-42",
+            "modulo": "Usuarios",
+            "tecnica": "Partición de equivalencia (regla de negocio)",
+            "entrada": "eliminar al único administrador activo",
+            "esperado": "rechazado y el admin sigue activo con rol admin",
+            "obtenido": "rechazado (error en user); existe=sí, activo=1, admin=1",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-43",
+            "modulo": "Usuarios",
+            "tecnica": "Partición de equivalencia (regla de negocio)",
+            "entrada": "el admin intenta degradarse a sí mismo",
+            "esperado": "rechazado (error en role)",
+            "obtenido": "rechazado (error en role)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-44",
+            "modulo": "Usuarios",
+            "tecnica": "Partición de equivalencia (regla de negocio)",
+            "entrada": "el admin intenta desactivarse a sí mismo",
+            "esperado": "rechazado (error en user)",
+            "obtenido": "rechazado (error en user)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-45",
+            "modulo": "Usuarios",
+            "tecnica": "Partición de equivalencia (regla de negocio)",
+            "entrada": "el admin intenta eliminarse a sí mismo",
+            "esperado": "rechazado (error en user)",
+            "obtenido": "rechazado (error en user)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-46",
+            "modulo": "Usuarios",
+            "tecnica": "Partición de equivalencia (rol)",
+            "entrada": "rol secretary abre /users",
+            "esperado": "HTTP 403",
+            "obtenido": "HTTP 403",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-47",
+            "modulo": "Usuarios",
+            "tecnica": "Partición de equivalencia (rol)",
+            "entrada": "rol manager abre /users",
+            "esperado": "HTTP 403",
+            "obtenido": "HTTP 403",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-48",
+            "modulo": "Usuarios",
+            "tecnica": "Partición de equivalencia (rol)",
+            "entrada": "rol member abre /users",
+            "esperado": "HTTP 403",
+            "obtenido": "HTTP 403",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-49",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia (campo obligatorio)",
+            "entrada": "falta ci",
+            "esperado": "rechazado (error en ci)",
+            "obtenido": "rechazado (error en ci)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-50",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia (campo obligatorio)",
+            "entrada": "falta name",
+            "esperado": "rechazado (error en name)",
+            "obtenido": "rechazado (error en name)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-51",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia (campo obligatorio)",
+            "entrada": "falta first_surname",
+            "esperado": "rechazado (error en first_surname)",
+            "obtenido": "rechazado (error en first_surname)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-52",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia (campo obligatorio)",
+            "entrada": "falta second_surname",
+            "esperado": "rechazado (error en second_surname)",
+            "obtenido": "rechazado (error en second_surname)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-53",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia (campo obligatorio)",
+            "entrada": "falta phone",
+            "esperado": "rechazado (error en phone)",
+            "obtenido": "rechazado (error en phone)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-54",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia (campo obligatorio)",
+            "entrada": "falta email",
+            "esperado": "rechazado (error en email)",
+            "obtenido": "rechazado (error en email)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-55",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia (campo obligatorio)",
+            "entrada": "falta birth_date",
+            "esperado": "rechazado (error en birth_date)",
+            "obtenido": "rechazado (error en birth_date)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-56",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia (campo obligatorio)",
+            "entrada": "falta affiliation_date",
+            "esperado": "rechazado (error en affiliation_date)",
+            "obtenido": "rechazado (error en affiliation_date)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-57",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia (campo obligatorio)",
+            "entrada": "falta status",
+            "esperado": "rechazado (error en status)",
+            "obtenido": "rechazado (error en status)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-58",
+            "modulo": "Afiliados",
+            "tecnica": "Valores límite",
+            "entrada": "ci de 20 caracteres",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-59",
+            "modulo": "Afiliados",
+            "tecnica": "Valores límite",
+            "entrada": "ci de 21 caracteres",
+            "esperado": "rechazado (error en ci)",
+            "obtenido": "rechazado (error en ci)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-60",
+            "modulo": "Afiliados",
+            "tecnica": "Valores límite",
+            "entrada": "name de 30 caracteres",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-61",
+            "modulo": "Afiliados",
+            "tecnica": "Valores límite",
+            "entrada": "name de 31 caracteres",
+            "esperado": "rechazado (error en name)",
+            "obtenido": "rechazado (error en name)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-62",
+            "modulo": "Afiliados",
+            "tecnica": "Valores límite",
+            "entrada": "first_surname de 31 caracteres",
+            "esperado": "rechazado (error en first_surname)",
+            "obtenido": "rechazado (error en first_surname)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-63",
+            "modulo": "Afiliados",
+            "tecnica": "Valores límite",
+            "entrada": "second_surname de 31 caracteres",
+            "esperado": "rechazado (error en second_surname)",
+            "obtenido": "rechazado (error en second_surname)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-64",
+            "modulo": "Afiliados",
+            "tecnica": "Valores límite",
+            "entrada": "phone de 20 caracteres",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-65",
+            "modulo": "Afiliados",
+            "tecnica": "Valores límite",
+            "entrada": "phone de 21 caracteres",
+            "esperado": "rechazado (error en phone)",
+            "obtenido": "rechazado (error en phone)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-66",
+            "modulo": "Afiliados",
+            "tecnica": "Valores límite",
+            "entrada": "license_number de 20 caracteres",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-67",
+            "modulo": "Afiliados",
+            "tecnica": "Valores límite",
+            "entrada": "license_number de 21 caracteres",
+            "esperado": "rechazado (error en license_number)",
+            "obtenido": "rechazado (error en license_number)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-68",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "CI ya registrado",
+            "esperado": "rechazado (error en ci)",
+            "obtenido": "rechazado (error en ci)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-69",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "correo ya registrado",
+            "esperado": "rechazado (error en email)",
+            "obtenido": "rechazado (error en email)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-70",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "número de licencia ya registrado",
+            "esperado": "rechazado (error en license_number)",
+            "obtenido": "rechazado (error en license_number)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-71",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia",
+            "entrada": "correo \"sin-formato\"",
+            "esperado": "rechazado (error en email)",
+            "obtenido": "rechazado (error en email)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-72",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia",
+            "entrada": "estado \"baja\"",
+            "esperado": "rechazado (error en status)",
+            "obtenido": "rechazado (error en status)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-73",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia",
+            "entrada": "estado \"activo\"",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-74",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia",
+            "entrada": "estado \"suspendido\"",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-75",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia",
+            "entrada": "nacimiento \"ayer\"",
+            "esperado": "rechazado (error en birth_date)",
+            "obtenido": "rechazado (error en birth_date)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-76",
+            "modulo": "Afiliados",
+            "tecnica": "Tabla de decisión",
+            "entrada": "licencia con número y sin vencimiento",
+            "esperado": "rechazado (error en expiration_date)",
+            "obtenido": "rechazado (error en expiration_date)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-77",
+            "modulo": "Afiliados",
+            "tecnica": "Tabla de decisión",
+            "entrada": "sin número ni vencimiento de licencia",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-78",
+            "modulo": "Afiliados",
+            "tecnica": "Valores límite (sin regla definida)",
+            "entrada": "nacimiento hace 17 años",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-79",
+            "modulo": "Afiliados",
+            "tecnica": "Valores límite (sin regla definida)",
+            "entrada": "nacimiento hace 18 años",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-80",
+            "modulo": "Afiliados",
+            "tecnica": "Valores límite (sin regla definida)",
+            "entrada": "vencimiento de licencia = ayer",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-81",
+            "modulo": "Afiliados",
+            "tecnica": "Valores límite (sin regla definida)",
+            "entrada": "vencimiento de licencia = mañana",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-82",
+            "modulo": "Afiliados",
+            "tecnica": "Valores límite",
+            "entrada": "PNG de 2 097 152 bytes",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-83",
+            "modulo": "Afiliados",
+            "tecnica": "Valores límite",
+            "entrada": "PNG de 2 097 153 bytes",
+            "esperado": "rechazado (error en photo)",
+            "obtenido": "rechazado (error en photo)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-84",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia (válida)",
+            "entrada": "JPG de 10 KB",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-85",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "GIF",
+            "esperado": "rechazado (error en photo)",
+            "obtenido": "rechazado (error en photo)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-86",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "PDF",
+            "esperado": "rechazado (error en photo)",
+            "obtenido": "rechazado (error en photo)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-87",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "texto plano con extensión .jpg",
+            "esperado": "rechazado (error en photo)",
+            "obtenido": "rechazado (error en photo)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-88",
+            "modulo": "Afiliados",
+            "tecnica": "Valores límite",
+            "entrada": "PDF de 5 242 880 bytes",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-89",
+            "modulo": "Afiliados",
+            "tecnica": "Valores límite",
+            "entrada": "PDF de 5 242 881 bytes",
+            "esperado": "rechazado (error en documents.0.file)",
+            "obtenido": "rechazado (error en documents.0.file)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-90",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia (válida)",
+            "entrada": "PNG de 10 KB",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-91",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia (válida)",
+            "entrada": "JPG de 10 KB",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-92",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "archivo .exe",
+            "esperado": "rechazado (error en documents.0.file)",
+            "obtenido": "rechazado (error en documents.0.file)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-93",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "texto plano con extensión .pdf",
+            "esperado": "rechazado (error en documents.0.file)",
+            "obtenido": "rechazado (error en documents.0.file)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-94",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "HTML con extensión .png",
+            "esperado": "rechazado (error en documents.0.file)",
+            "obtenido": "rechazado (error en documents.0.file)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-95",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "tipo \"pasaporte\"",
+            "esperado": "rechazado (error en documents.0.type)",
+            "obtenido": "rechazado (error en documents.0.type)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-96",
+            "modulo": "Afiliados",
+            "tecnica": "Valores límite",
+            "entrada": "5 documentos",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-97",
+            "modulo": "Afiliados",
+            "tecnica": "Valores límite",
+            "entrada": "6 documentos",
+            "esperado": "rechazado (error en documents)",
+            "obtenido": "rechazado (error en documents)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-98",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia (válida)",
+            "entrada": "ningún documento (opcionales)",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-99",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia (regla de negocio)",
+            "entrada": "alta con un documento inválido",
+            "esperado": "rechazada y sin persona ni afiliado creados",
+            "obtenido": "rechazado (error en documents.0.file); personas=0, afiliados=0",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-100",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia (válida)",
+            "entrada": "GET /members?per_page=10 con 55 afiliados",
+            "esperado": "10 filas",
+            "obtenido": "10 filas",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-101",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia (válida)",
+            "entrada": "GET /members?per_page=25 con 55 afiliados",
+            "esperado": "25 filas",
+            "obtenido": "25 filas",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-102",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia (válida)",
+            "entrada": "GET /members?per_page=50 con 55 afiliados",
+            "esperado": "50 filas",
+            "obtenido": "50 filas",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-103",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "GET /members?per_page=7 con 55 afiliados",
+            "esperado": "10 filas",
+            "obtenido": "10 filas",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-104",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "GET /members?per_page=100 con 55 afiliados",
+            "esperado": "10 filas",
+            "obtenido": "10 filas",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-105",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "GET /members?per_page=0 con 55 afiliados",
+            "esperado": "10 filas",
+            "obtenido": "10 filas",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-106",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "GET /members?per_page=-1 con 55 afiliados",
+            "esperado": "10 filas",
+            "obtenido": "10 filas",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-107",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "GET /members?per_page=abc con 55 afiliados",
+            "esperado": "10 filas",
+            "obtenido": "10 filas",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-108",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "GET /members con 55 afiliados",
+            "esperado": "10 filas",
+            "obtenido": "10 filas",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-109",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia (rol)",
+            "entrada": "rol manager hace POST /members",
+            "esperado": "HTTP 403",
+            "obtenido": "HTTP 403",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-110",
+            "modulo": "Afiliados",
+            "tecnica": "Partición de equivalencia (rol)",
+            "entrada": "rol member hace POST /members",
+            "esperado": "HTTP 403",
+            "obtenido": "HTTP 403",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-111",
+            "modulo": "Vehículos",
+            "tecnica": "Valores límite",
+            "entrada": "plate de 20 caracteres",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-112",
+            "modulo": "Vehículos",
+            "tecnica": "Valores límite",
+            "entrada": "plate de 21 caracteres",
+            "esperado": "rechazado (error en plate)",
+            "obtenido": "rechazado (error en plate)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-113",
+            "modulo": "Vehículos",
+            "tecnica": "Valores límite",
+            "entrada": "ruat de 50 caracteres",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-114",
+            "modulo": "Vehículos",
+            "tecnica": "Valores límite",
+            "entrada": "ruat de 51 caracteres",
+            "esperado": "rechazado (error en ruat)",
+            "obtenido": "rechazado (error en ruat)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-115",
+            "modulo": "Vehículos",
+            "tecnica": "Valores límite",
+            "entrada": "brand de 50 caracteres",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-116",
+            "modulo": "Vehículos",
+            "tecnica": "Valores límite",
+            "entrada": "brand de 51 caracteres",
+            "esperado": "rechazado (error en brand)",
+            "obtenido": "rechazado (error en brand)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-117",
+            "modulo": "Vehículos",
+            "tecnica": "Valores límite",
+            "entrada": "model de 50 caracteres",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-118",
+            "modulo": "Vehículos",
+            "tecnica": "Valores límite",
+            "entrada": "model de 51 caracteres",
+            "esperado": "rechazado (error en model)",
+            "obtenido": "rechazado (error en model)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-119",
+            "modulo": "Vehículos",
+            "tecnica": "Partición de equivalencia (campo obligatorio)",
+            "entrada": "falta plate",
+            "esperado": "rechazado (error en plate)",
+            "obtenido": "rechazado (error en plate)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-120",
+            "modulo": "Vehículos",
+            "tecnica": "Partición de equivalencia (campo obligatorio)",
+            "entrada": "falta brand",
+            "esperado": "rechazado (error en brand)",
+            "obtenido": "rechazado (error en brand)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-121",
+            "modulo": "Vehículos",
+            "tecnica": "Partición de equivalencia (campo obligatorio)",
+            "entrada": "falta model",
+            "esperado": "rechazado (error en model)",
+            "obtenido": "rechazado (error en model)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-122",
+            "modulo": "Vehículos",
+            "tecnica": "Partición de equivalencia (campo obligatorio)",
+            "entrada": "falta ruat",
+            "esperado": "rechazado (error en ruat)",
+            "obtenido": "rechazado (error en ruat)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-123",
+            "modulo": "Vehículos",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "placa de un vehículo existente",
+            "esperado": "rechazado (error en plate)",
+            "obtenido": "rechazado (error en plate)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-124",
+            "modulo": "Vehículos",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "RUAT de un vehículo existente",
+            "esperado": "rechazado (error en ruat)",
+            "obtenido": "rechazado (error en ruat)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-125",
+            "modulo": "Vehículos",
+            "tecnica": "Partición de equivalencia (válida)",
+            "entrada": "vehículo con datos válidos",
+            "esperado": "creado para el afiliado y disponible",
+            "obtenido": "creado, member_id=1, available=1",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-126",
+            "modulo": "Vehículos",
+            "tecnica": "Partición de equivalencia (rol)",
+            "entrada": "rol manager agrega un vehículo",
+            "esperado": "HTTP 403",
+            "obtenido": "HTTP 403",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-127",
+            "modulo": "Vehículos",
+            "tecnica": "Partición de equivalencia (rol)",
+            "entrada": "rol member agrega un vehículo",
+            "esperado": "HTTP 403",
+            "obtenido": "HTTP 403",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-128",
+            "modulo": "Importar padrón",
+            "tecnica": "Partición de equivalencia (válida)",
+            "entrada": "padron-valido.xlsx",
+            "esperado": "HTTP 200 con resumen y afiliados creados",
+            "obtenido": "HTTP 200; afiliados=5; Padrón importado: 5 afiliados y 5 vehículos.",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-129",
+            "modulo": "Importar padrón",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "padron-defectuoso.xlsx (filas con errores)",
+            "esperado": "HTTP 422, import_errors y 0 afiliados",
+            "obtenido": "HTTP 422; errores=5; afiliados=0",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-130",
+            "modulo": "Importar padrón",
+            "tecnica": "Partición de equivalencia (regla de negocio)",
+            "entrada": "mismo archivo válido por segunda vez",
+            "esperado": "HTTP 422 y mismo número de afiliados",
+            "obtenido": "HTTP 422; afiliados antes=5, después=5",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-131",
+            "modulo": "Importar padrón",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "POST sin archivo",
+            "esperado": "HTTP 422 con error en file",
+            "obtenido": "HTTP 422; errores=file",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-132",
+            "modulo": "Importar padrón",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "texto plano con extensión .xlsx",
+            "esperado": "HTTP 422 con error en file y 0 afiliados",
+            "obtenido": "HTTP 422; afiliados=0",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-133",
+            "modulo": "Importar padrón",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "archivo .csv",
+            "esperado": "HTTP 422 con error en file y 0 afiliados",
+            "obtenido": "HTTP 422; afiliados=0",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-134",
+            "modulo": "Importar padrón",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "PDF con extensión .xlsx",
+            "esperado": "HTTP 422 con error en file y 0 afiliados",
+            "obtenido": "HTTP 422; afiliados=0",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-135",
+            "modulo": "Importar padrón",
+            "tecnica": "Valores límite (0 filas)",
+            "entrada": "solo la fila de encabezados",
+            "esperado": "HTTP 422 «no tiene filas de datos»",
+            "obtenido": "HTTP 422; El archivo no tiene filas de datos.",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-136",
+            "modulo": "Importar padrón",
+            "tecnica": "Valores límite",
+            "entrada": "archivo de 5120 KB",
+            "esperado": "no rechazado por tamaño (falla después por contenido)",
+            "obtenido": "El contenido del archivo no es un Excel .xlsx válido.",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-137",
+            "modulo": "Importar padrón",
+            "tecnica": "Valores límite",
+            "entrada": "archivo de 5121 KB",
+            "esperado": "rechazado por tamaño («no debe superar los 5 MB»)",
+            "obtenido": "El archivo no debe superar los 5 MB.",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-138",
+            "modulo": "Importar padrón",
+            "tecnica": "Partición de equivalencia (rol)",
+            "entrada": "rol manager importa el padrón",
+            "esperado": "HTTP 403 y 0 afiliados",
+            "obtenido": "HTTP 403; afiliados=0",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-139",
+            "modulo": "Importar padrón",
+            "tecnica": "Partición de equivalencia (rol)",
+            "entrada": "rol member importa el padrón",
+            "esperado": "HTTP 403 y 0 afiliados",
+            "obtenido": "HTTP 403; afiliados=0",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-140",
+            "modulo": "Importar padrón",
+            "tecnica": "Partición de equivalencia (válida)",
+            "entrada": "GET plantilla",
+            "esperado": "HTTP 200 application/vnd.openxmlformats...",
+            "obtenido": "HTTP 200; application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-141",
+            "modulo": "Cobros y pagos",
+            "tecnica": "Partición de equivalencia (válida)",
+            "entrada": "monto = monto del cobro (100.00)",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 200)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-142",
+            "modulo": "Cobros y pagos",
+            "tecnica": "Valores límite",
+            "entrada": "monto 0",
+            "esperado": "rechazado (error en amount)",
+            "obtenido": "rechazado (error en amount)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-143",
+            "modulo": "Cobros y pagos",
+            "tecnica": "Valores límite",
+            "entrada": "monto 0.01 (menor al cobro: pago parcial)",
+            "esperado": "rechazado (error en amount)",
+            "obtenido": "rechazado (error en amount)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-144",
+            "modulo": "Cobros y pagos",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "monto -50",
+            "esperado": "rechazado (error en amount)",
+            "obtenido": "rechazado (error en amount)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-145",
+            "modulo": "Cobros y pagos",
+            "tecnica": "Partición de equivalencia (regla de negocio)",
+            "entrada": "monto 60 de un cobro de 100",
+            "esperado": "rechazado (error en amount)",
+            "obtenido": "rechazado (error en amount)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-146",
+            "modulo": "Cobros y pagos",
+            "tecnica": "Valores límite",
+            "entrada": "monto 99.99",
+            "esperado": "rechazado (error en amount)",
+            "obtenido": "rechazado (error en amount)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-147",
+            "modulo": "Cobros y pagos",
+            "tecnica": "Valores límite",
+            "entrada": "monto 100.01 (mayor al saldo)",
+            "esperado": "rechazado (error en amount)",
+            "obtenido": "rechazado (error en amount)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-148",
+            "modulo": "Cobros y pagos",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "monto 500 de un cobro de 100",
+            "esperado": "rechazado (error en amount)",
+            "obtenido": "rechazado (error en amount)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-149",
+            "modulo": "Cobros y pagos",
+            "tecnica": "Valores límite",
+            "entrada": "monto 100.001",
+            "esperado": "rechazado (error en amount)",
+            "obtenido": "rechazado (error en amount)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-150",
+            "modulo": "Cobros y pagos",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "monto \"cien\"",
+            "esperado": "rechazado (error en amount)",
+            "obtenido": "rechazado (error en amount)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-151",
+            "modulo": "Cobros y pagos",
+            "tecnica": "Valores límite",
+            "entrada": "monto vacío",
+            "esperado": "rechazado (error en amount)",
+            "obtenido": "rechazado (error en amount)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-152",
+            "modulo": "Cobros y pagos",
+            "tecnica": "Tabla de decisión",
+            "entrada": "transferencia con referencia",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 200)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-153",
+            "modulo": "Cobros y pagos",
+            "tecnica": "Tabla de decisión",
+            "entrada": "transferencia sin referencia",
+            "esperado": "rechazado (error en reference)",
+            "obtenido": "rechazado (error en reference)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-154",
+            "modulo": "Cobros y pagos",
+            "tecnica": "Tabla de decisión",
+            "entrada": "efectivo sin referencia",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 200)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-155",
+            "modulo": "Cobros y pagos",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "método \"tarjeta\"",
+            "esperado": "rechazado (error en method)",
+            "obtenido": "rechazado (error en method)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-156",
+            "modulo": "Cobros y pagos",
+            "tecnica": "Valores límite",
+            "entrada": "referencia de 50 caracteres",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 200)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-157",
+            "modulo": "Cobros y pagos",
+            "tecnica": "Valores límite",
+            "entrada": "referencia de 51 caracteres",
+            "esperado": "rechazado (error en reference)",
+            "obtenido": "rechazado (error en reference)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-158",
+            "modulo": "Cobros y pagos",
+            "tecnica": "Valores límite",
+            "entrada": "fecha = hoy",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 200)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-159",
+            "modulo": "Cobros y pagos",
+            "tecnica": "Valores límite",
+            "entrada": "fecha = mañana (futura)",
+            "esperado": "rechazado (error en date)",
+            "obtenido": "rechazado (error en date)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-160",
+            "modulo": "Cobros y pagos",
+            "tecnica": "Valores límite",
+            "entrada": "fecha = ayer",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 200)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-161",
+            "modulo": "Cobros y pagos",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "fecha \"31/31/2026\"",
+            "esperado": "rechazado (error en date)",
+            "obtenido": "rechazado (error en date)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-162",
+            "modulo": "Cobros y pagos",
+            "tecnica": "Valores límite",
+            "entrada": "observación de 100 caracteres",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 200)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-163",
+            "modulo": "Cobros y pagos",
+            "tecnica": "Valores límite",
+            "entrada": "observación de 101 caracteres",
+            "esperado": "rechazado (error en observation)",
+            "obtenido": "rechazado (error en observation)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-164",
+            "modulo": "Cobros y pagos",
+            "tecnica": "Partición de equivalencia (regla de negocio)",
+            "entrada": "pagar dos veces el mismo cobro",
+            "esperado": "1.º aceptado y 2.º rechazado (amount) con un solo movimiento",
+            "obtenido": "HTTP 200 / rechazado (error en amount); movimientos=1",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-165",
+            "modulo": "Cobros y pagos",
+            "tecnica": "Partición de equivalencia (regla de negocio)",
+            "entrada": "dos pagos seguidos",
+            "esperado": "REC-2026-000001 y REC-2026-000002, cobros realizados",
+            "obtenido": "REC-2026-000001 y REC-2026-000002; estados=realizado,realizado",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-166",
+            "modulo": "Cobros y pagos",
+            "tecnica": "Partición de equivalencia (rol)",
+            "entrada": "rol manager registra un pago",
+            "esperado": "HTTP 403 y sin movimientos",
+            "obtenido": "HTTP 403; movimientos=0",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-167",
+            "modulo": "Cobros y pagos",
+            "tecnica": "Partición de equivalencia (rol)",
+            "entrada": "rol member registra un pago",
+            "esperado": "HTTP 403 y sin movimientos",
+            "obtenido": "HTTP 403; movimientos=0",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-168",
+            "modulo": "Cobros y pagos",
+            "tecnica": "Partición de equivalencia (válida)",
+            "entrada": "concepto y monto 75.50",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-169",
+            "modulo": "Cobros y pagos",
+            "tecnica": "Valores límite",
+            "entrada": "monto del cobro 0",
+            "esperado": "rechazado (error en amount)",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "FALLA"
+        },
+        {
+            "id": "CN-170",
+            "modulo": "Cobros y pagos",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "monto del cobro -10",
+            "esperado": "rechazado (error en amount)",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "FALLA"
+        },
+        {
+            "id": "CN-171",
+            "modulo": "Cobros y pagos",
+            "tecnica": "Valores límite",
+            "entrada": "monto del cobro 0.01",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-172",
+            "modulo": "Cobros y pagos",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "monto \"abc\"",
+            "esperado": "rechazado (error en amount)",
+            "obtenido": "rechazado (error en amount)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-173",
+            "modulo": "Cobros y pagos",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "concepto vacío",
+            "esperado": "rechazado (error en name)",
+            "obtenido": "rechazado (error en name)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-174",
+            "modulo": "Cobros y pagos",
+            "tecnica": "Valores límite",
+            "entrada": "concepto de 50 caracteres (columna string(50))",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-175",
+            "modulo": "Cobros y pagos",
+            "tecnica": "Valores límite",
+            "entrada": "concepto de 51 caracteres (columna string(50))",
+            "esperado": "rechazado (error en name)",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "FALLA"
+        },
+        {
+            "id": "CN-176",
+            "modulo": "Cobros y pagos",
+            "tecnica": "Valores límite",
+            "entrada": "monto 10.005",
+            "esperado": "rechazado (error en amount)",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "FALLA"
+        },
+        {
+            "id": "CN-177",
+            "modulo": "Cobros y pagos",
+            "tecnica": "Valores límite",
+            "entrada": "monto 1 000 000 (columna decimal(8,2): máximo 999 999,99)",
+            "esperado": "rechazado (error en amount)",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "FALLA"
+        },
+        {
+            "id": "CN-178",
+            "modulo": "Cobros y pagos",
+            "tecnica": "Tabla de decisión",
+            "entrada": "3 afiliados: activo, inactivo y suspendido",
+            "esperado": "1 pago pendiente (solo el activo)",
+            "obtenido": "1 pago(s)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-179",
+            "modulo": "Líneas",
+            "tecnica": "Valores límite",
+            "entrada": "identificador \"K\"",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-180",
+            "modulo": "Líneas",
+            "tecnica": "Valores límite",
+            "entrada": "identificador de 10 letras",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-181",
+            "modulo": "Líneas",
+            "tecnica": "Valores límite",
+            "entrada": "identificador de 11 letras",
+            "esperado": "rechazado (error en name)",
+            "obtenido": "rechazado (error en name)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-182",
+            "modulo": "Líneas",
+            "tecnica": "Valores límite",
+            "entrada": "identificador vacío",
+            "esperado": "rechazado (error en name)",
+            "obtenido": "rechazado (error en name)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-183",
+            "modulo": "Líneas",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "identificador \"K1\"",
+            "esperado": "rechazado (error en name)",
+            "obtenido": "rechazado (error en name)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-184",
+            "modulo": "Líneas",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "identificador \"123\"",
+            "esperado": "rechazado (error en name)",
+            "obtenido": "rechazado (error en name)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-185",
+            "modulo": "Líneas",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "identificador \"K-1/B\"",
+            "esperado": "rechazado (error en name)",
+            "obtenido": "rechazado (error en name)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-186",
+            "modulo": "Líneas",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "identificador \"Línea\"",
+            "esperado": "rechazado (error en name)",
+            "obtenido": "rechazado (error en name)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-187",
+            "modulo": "Líneas",
+            "tecnica": "Partición de equivalencia (válida)",
+            "entrada": "identificador \"ñandú\" (se guarda en mayúsculas)",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-188",
+            "modulo": "Líneas",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "identificador \"A B\"",
+            "esperado": "rechazado (error en name)",
+            "obtenido": "rechazado (error en name)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-189",
+            "modulo": "Líneas",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "identificador \"REP\" ya usado",
+            "esperado": "rechazado (error en name)",
+            "obtenido": "rechazado (error en name)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-190",
+            "modulo": "Líneas",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "\"alamo\" frente a \"ÁLAMO\"",
+            "esperado": "rechazado (error en name)",
+            "obtenido": "rechazado (error en name)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-191",
+            "modulo": "Líneas",
+            "tecnica": "Partición de equivalencia (válida)",
+            "entrada": "mode=different, ida \"XX\", vuelta \"BB\"",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-192",
+            "modulo": "Líneas",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "mode=different con ida y vuelta \"ZZ\"",
+            "esperado": "rechazado o guardado sin repetir identificador",
+            "obtenido": "rechazado (error en vuelta.name); filas ZZ=0",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-193",
+            "modulo": "Líneas",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "sin el sentido ida",
+            "esperado": "rechazado (error en ida)",
+            "obtenido": "rechazado (error en ida)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-194",
+            "modulo": "Líneas",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "sin el sentido vuelta",
+            "esperado": "rechazado (error en vuelta)",
+            "obtenido": "rechazado (error en vuelta)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-195",
+            "modulo": "Líneas",
+            "tecnica": "Valores límite",
+            "entrada": "sentido con 2 paradas",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-196",
+            "modulo": "Líneas",
+            "tecnica": "Valores límite",
+            "entrada": "sentido con 1 parada",
+            "esperado": "rechazado (error en ida.stops)",
+            "obtenido": "rechazado (error en ida.stops)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-197",
+            "modulo": "Líneas",
+            "tecnica": "Partición de equivalencia (válida)",
+            "entrada": "sentido con 3 paradas",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-198",
+            "modulo": "Líneas",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "la misma parada dos veces",
+            "esperado": "rechazado (error en ida.stops.1.id)",
+            "obtenido": "rechazado (error en ida.stops.0.id, ida.stops.1.id)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-199",
+            "modulo": "Líneas",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "parada con id 999999",
+            "esperado": "rechazado (error en ida.stops.2.id)",
+            "obtenido": "rechazado (error en ida.stops.2.id)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-200",
+            "modulo": "Líneas",
+            "tecnica": "Valores límite",
+            "entrada": "trazo de 1 punto",
+            "esperado": "rechazado (error en ida.path)",
+            "obtenido": "rechazado (error en ida.path)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-201",
+            "modulo": "Líneas",
+            "tecnica": "Valores límite",
+            "entrada": "trazo de 2 puntos",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-202",
+            "modulo": "Líneas",
+            "tecnica": "Valores límite",
+            "entrada": "trazo de 500 puntos",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-203",
+            "modulo": "Líneas",
+            "tecnica": "Valores límite",
+            "entrada": "trazo de 501 puntos",
+            "esperado": "rechazado (error en ida.path)",
+            "obtenido": "rechazado (error en ida.path)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-204",
+            "modulo": "Líneas",
+            "tecnica": "Valores límite",
+            "entrada": "lat = 90 en el punto 2 del trazo",
+            "esperado": "sin error de rango en el punto",
+            "obtenido": "sin error de rango",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-205",
+            "modulo": "Líneas",
+            "tecnica": "Valores límite",
+            "entrada": "lat = 90.0001 en el punto 2 del trazo",
+            "esperado": "error de rango en ida.path.1.lat",
+            "obtenido": "error de rango en ida.path.1.lat",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-206",
+            "modulo": "Líneas",
+            "tecnica": "Valores límite",
+            "entrada": "lng = -180 en el punto 2 del trazo",
+            "esperado": "sin error de rango en el punto",
+            "obtenido": "sin error de rango",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-207",
+            "modulo": "Líneas",
+            "tecnica": "Valores límite",
+            "entrada": "lng = -180.0001 en el punto 2 del trazo",
+            "esperado": "error de rango en ida.path.1.lng",
+            "obtenido": "error de rango en ida.path.1.lng",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-208",
+            "modulo": "Líneas",
+            "tecnica": "Valores límite (tolerancia 30 m)",
+            "entrada": "parada a 0 m del trazo (RouteCoverage: sin problemas)",
+            "esperado": "sin error de cobertura",
+            "obtenido": "sin error de cobertura; aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-209",
+            "modulo": "Líneas",
+            "tecnica": "Valores límite (tolerancia 30 m)",
+            "entrada": "parada a 29 m del trazo (RouteCoverage: sin problemas)",
+            "esperado": "sin error de cobertura",
+            "obtenido": "sin error de cobertura; aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-210",
+            "modulo": "Líneas",
+            "tecnica": "Valores límite (tolerancia 30 m)",
+            "entrada": "parada a 30 m del trazo (RouteCoverage: sin problemas)",
+            "esperado": "sin error de cobertura",
+            "obtenido": "sin error de cobertura; aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-211",
+            "modulo": "Líneas",
+            "tecnica": "Valores límite (tolerancia 30 m)",
+            "entrada": "parada a 31 m del trazo (RouteCoverage: lejos a 31 m)",
+            "esperado": "rechazado (error en ida.path)",
+            "obtenido": "rechazado (ida.path,vuelta.path)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-212",
+            "modulo": "Líneas",
+            "tecnica": "Valores límite (tolerancia 30 m)",
+            "entrada": "parada a 200 m del trazo (RouteCoverage: lejos a 200 m)",
+            "esperado": "rechazado (error en ida.path)",
+            "obtenido": "rechazado (ida.path,vuelta.path)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-213",
+            "modulo": "Líneas",
+            "tecnica": "Valores límite",
+            "entrada": "color \"#0ea5e9\"",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-214",
+            "modulo": "Líneas",
+            "tecnica": "Valores límite",
+            "entrada": "color \"#abc\"",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-215",
+            "modulo": "Líneas",
+            "tecnica": "Valores límite",
+            "entrada": "color \"#ab\"",
+            "esperado": "rechazado (error en color)",
+            "obtenido": "rechazado (error en color)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-216",
+            "modulo": "Líneas",
+            "tecnica": "Valores límite",
+            "entrada": "color \"#abcdef1\"",
+            "esperado": "rechazado (error en color)",
+            "obtenido": "rechazado (error en color)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-217",
+            "modulo": "Líneas",
+            "tecnica": "Valores límite",
+            "entrada": "color \"#ggg\"",
+            "esperado": "rechazado (error en color)",
+            "obtenido": "rechazado (error en color)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-218",
+            "modulo": "Líneas",
+            "tecnica": "Partición de equivalencia (rol)",
+            "entrada": "rol secretary hace POST /lines",
+            "esperado": "HTTP 403",
+            "obtenido": "HTTP 403",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-219",
+            "modulo": "Líneas",
+            "tecnica": "Partición de equivalencia (rol)",
+            "entrada": "rol manager hace POST /lines",
+            "esperado": "HTTP 403",
+            "obtenido": "HTTP 403",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-220",
+            "modulo": "Líneas",
+            "tecnica": "Partición de equivalencia (rol)",
+            "entrada": "rol member hace POST /lines",
+            "esperado": "HTTP 403",
+            "obtenido": "HTTP 403",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-221",
+            "modulo": "Paradas",
+            "tecnica": "Valores límite",
+            "entrada": "latitude = -23",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-222",
+            "modulo": "Paradas",
+            "tecnica": "Valores límite",
+            "entrada": "latitude = -23.0001",
+            "esperado": "rechazado (error en latitude)",
+            "obtenido": "rechazado (error en latitude)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-223",
+            "modulo": "Paradas",
+            "tecnica": "Valores límite",
+            "entrada": "latitude = -9",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-224",
+            "modulo": "Paradas",
+            "tecnica": "Valores límite",
+            "entrada": "latitude = -8.9999",
+            "esperado": "rechazado (error en latitude)",
+            "obtenido": "rechazado (error en latitude)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-225",
+            "modulo": "Paradas",
+            "tecnica": "Valores límite",
+            "entrada": "longitude = -70",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-226",
+            "modulo": "Paradas",
+            "tecnica": "Valores límite",
+            "entrada": "longitude = -70.0001",
+            "esperado": "rechazado (error en longitude)",
+            "obtenido": "rechazado (error en longitude)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-227",
+            "modulo": "Paradas",
+            "tecnica": "Valores límite",
+            "entrada": "longitude = -57",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-228",
+            "modulo": "Paradas",
+            "tecnica": "Valores límite",
+            "entrada": "longitude = -56.9999",
+            "esperado": "rechazado (error en longitude)",
+            "obtenido": "rechazado (error en longitude)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-229",
+            "modulo": "Paradas",
+            "tecnica": "Valores límite",
+            "entrada": "latitude = 'norte'",
+            "esperado": "rechazado (error en latitude)",
+            "obtenido": "rechazado (error en latitude)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-230",
+            "modulo": "Paradas",
+            "tecnica": "Valores límite",
+            "entrada": "longitude = ''",
+            "esperado": "rechazado (error en longitude)",
+            "obtenido": "rechazado (error en longitude)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-231",
+            "modulo": "Paradas",
+            "tecnica": "Valores límite",
+            "entrada": "latitude = 19.58",
+            "esperado": "rechazado (error en latitude)",
+            "obtenido": "rechazado (error en latitude)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-232",
+            "modulo": "Paradas",
+            "tecnica": "Valores límite",
+            "entrada": "nombre de 1 carácter",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-233",
+            "modulo": "Paradas",
+            "tecnica": "Valores límite",
+            "entrada": "nombre de 60 caracteres",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-234",
+            "modulo": "Paradas",
+            "tecnica": "Valores límite",
+            "entrada": "nombre de 61 caracteres",
+            "esperado": "rechazado (error en name)",
+            "obtenido": "rechazado (error en name)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-235",
+            "modulo": "Paradas",
+            "tecnica": "Valores límite",
+            "entrada": "nombre vacío",
+            "esperado": "rechazado (error en name)",
+            "obtenido": "rechazado (error en name)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-236",
+            "modulo": "Paradas",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "mismo nombre \"Plaza Mayor\"",
+            "esperado": "rechazado (error en name)",
+            "obtenido": "rechazado (error en name)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-237",
+            "modulo": "Paradas",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "variante \"ESTACION SUR\" de \"Estación Sur\"",
+            "esperado": "rechazado (error en name)",
+            "obtenido": "rechazado (error en name)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-238",
+            "modulo": "Paradas",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "variante \"  estación   sur \" de \"Estación Sur\"",
+            "esperado": "rechazado (error en name)",
+            "obtenido": "rechazado (error en name)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-239",
+            "modulo": "Paradas",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "variante \"estacion sur\" de \"Estación Sur\"",
+            "esperado": "rechazado (error en name)",
+            "obtenido": "rechazado (error en name)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-240",
+            "modulo": "Paradas",
+            "tecnica": "Partición de equivalencia (rol)",
+            "entrada": "rol secretary crea una parada",
+            "esperado": "HTTP 403",
+            "obtenido": "HTTP 403",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-241",
+            "modulo": "Paradas",
+            "tecnica": "Partición de equivalencia (rol)",
+            "entrada": "rol manager crea una parada",
+            "esperado": "HTTP 403",
+            "obtenido": "HTTP 403",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-242",
+            "modulo": "Paradas",
+            "tecnica": "Partición de equivalencia (rol)",
+            "entrada": "rol member crea una parada",
+            "esperado": "HTTP 403",
+            "obtenido": "HTTP 403",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-243",
+            "modulo": "Paradas",
+            "tecnica": "Partición de equivalencia (regla de negocio)",
+            "entrada": "eliminar una parada usada por una línea",
+            "esperado": "rechazada y la parada sigue existiendo",
+            "obtenido": "rechazado (error en stop); existe=sí",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-244",
+            "modulo": "Tramos",
+            "tecnica": "Valores límite",
+            "entrada": "0 puntos de paso",
+            "esperado": "rechazado (error en waypoints)",
+            "obtenido": "rechazado (error en waypoints)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-245",
+            "modulo": "Tramos",
+            "tecnica": "Valores límite",
+            "entrada": "1 puntos de paso",
+            "esperado": "rechazado (error en waypoints)",
+            "obtenido": "rechazado (error en waypoints)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-246",
+            "modulo": "Tramos",
+            "tecnica": "Valores límite",
+            "entrada": "2 puntos de paso",
+            "esperado": "rechazado (error en waypoints)",
+            "obtenido": "rechazado (error en waypoints)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-247",
+            "modulo": "Tramos",
+            "tecnica": "Valores límite",
+            "entrada": "3 puntos de paso",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-248",
+            "modulo": "Tramos",
+            "tecnica": "Valores límite",
+            "entrada": "4 puntos de paso",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-249",
+            "modulo": "Tramos",
+            "tecnica": "Valores límite",
+            "entrada": "498 puntos de paso",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-250",
+            "modulo": "Tramos",
+            "tecnica": "Valores límite",
+            "entrada": "499 puntos de paso",
+            "esperado": "rechazado (error en waypoints)",
+            "obtenido": "rechazado (error en waypoints)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-251",
+            "modulo": "Tramos",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "origen = destino",
+            "esperado": "rechazado (error en destination_stop_id)",
+            "obtenido": "rechazado (error en destination_stop_id)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-252",
+            "modulo": "Tramos",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "origin_stop_id = 999999",
+            "esperado": "rechazado (error en origin_stop_id)",
+            "obtenido": "rechazado (error en origin_stop_id)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-253",
+            "modulo": "Tramos",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "mismo nombre \"Tramo Norte\"",
+            "esperado": "rechazado (error en name)",
+            "obtenido": "rechazado (error en name)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-254",
+            "modulo": "Tramos",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "\"  estacion   SUR \"",
+            "esperado": "rechazado (error en name)",
+            "obtenido": "rechazado (error en name)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-255",
+            "modulo": "Tramos",
+            "tecnica": "Partición de equivalencia (válida)",
+            "entrada": "otro tramo A→B con nombre distinto",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-256",
+            "modulo": "Tramos",
+            "tecnica": "Valores límite",
+            "entrada": "nombre de 60 caracteres",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-257",
+            "modulo": "Tramos",
+            "tecnica": "Valores límite",
+            "entrada": "nombre de 61 caracteres",
+            "esperado": "rechazado (error en name)",
+            "obtenido": "rechazado (error en name)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-258",
+            "modulo": "Tramos",
+            "tecnica": "Valores límite",
+            "entrada": "nombre de 0 caracteres",
+            "esperado": "rechazado (error en name)",
+            "obtenido": "rechazado (error en name)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-259",
+            "modulo": "Tramos",
+            "tecnica": "Partición de equivalencia (regla de negocio)",
+            "entrada": "dos tramos A→B marcados como predeterminados",
+            "esperado": "un solo predeterminado («Segundo»)",
+            "obtenido": "1 predeterminado(s): Segundo",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-260",
+            "modulo": "Tramos",
+            "tecnica": "Partición de equivalencia (regla de negocio)",
+            "entrada": "predeterminado en A→B y en B→C",
+            "esperado": "2 predeterminados (uno por par)",
+            "obtenido": "2 predeterminado(s)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-261",
+            "modulo": "Tramos",
+            "tecnica": "Tabla de decisión",
+            "entrada": "available=false e is_default=true",
+            "esperado": "rechazado (error en is_default)",
+            "obtenido": "rechazado (error en is_default)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-262",
+            "modulo": "Tramos",
+            "tecnica": "Valores límite",
+            "entrada": "punto de paso con latitud -23",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-263",
+            "modulo": "Tramos",
+            "tecnica": "Valores límite",
+            "entrada": "punto de paso con latitud -23.0001",
+            "esperado": "rechazado (error en waypoints.1.lat)",
+            "obtenido": "rechazado (error en waypoints.1.lat)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-264",
+            "modulo": "Tramos",
+            "tecnica": "Valores límite",
+            "entrada": "punto de paso con latitud -9",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-265",
+            "modulo": "Tramos",
+            "tecnica": "Valores límite",
+            "entrada": "punto de paso con latitud -8.9999",
+            "esperado": "rechazado (error en waypoints.1.lat)",
+            "obtenido": "rechazado (error en waypoints.1.lat)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-266",
+            "modulo": "Tramos",
+            "tecnica": "Partición de equivalencia (válida)",
+            "entrada": "GET lookup from=1&to=2",
+            "esperado": "HTTP 200 con el tramo",
+            "obtenido": "HTTP 200; [{\"id\":1,\"name\":\"Consulta\",\"is_default\":false,\"reversed\":false,\"distance_km\":0.1",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-267",
+            "modulo": "Tramos",
+            "tecnica": "Partición de equivalencia (rol)",
+            "entrada": "rol secretary crea un tramo",
+            "esperado": "HTTP 403",
+            "obtenido": "HTTP 403",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-268",
+            "modulo": "Tramos",
+            "tecnica": "Partición de equivalencia (rol)",
+            "entrada": "rol manager crea un tramo",
+            "esperado": "HTTP 403",
+            "obtenido": "HTTP 403",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-269",
+            "modulo": "Tramos",
+            "tecnica": "Partición de equivalencia (rol)",
+            "entrada": "rol member crea un tramo",
+            "esperado": "HTTP 403",
+            "obtenido": "HTTP 403",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-270",
+            "modulo": "Asignaciones",
+            "tecnica": "Tabla de decisión",
+            "entrada": "3 afiliados (activo, inactivo, suspendido) y 2 líneas",
+            "esperado": "solo el activo asignado",
+            "obtenido": "aceptado (HTTP 302); asignados=[1]",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-271",
+            "modulo": "Asignaciones",
+            "tecnica": "Tabla de decisión",
+            "entrada": "afiliado activo sin vehículo",
+            "esperado": "solo el que tiene vehículo",
+            "obtenido": "asignados=[1]",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-272",
+            "modulo": "Asignaciones",
+            "tecnica": "Partición de equivalencia (regla de negocio)",
+            "entrada": "regenerar dos veces el mismo día con 4 afiliados y 3 líneas",
+            "esperado": "mismas 4 asignaciones aprobadas, 0 duplicadas vigentes",
+            "obtenido": "4 y 4 aprobadas; duplicadas vigentes=0; canceladas (historial)=4",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-273",
+            "modulo": "Asignaciones",
+            "tecnica": "Partición de equivalencia (regla de negocio)",
+            "entrada": "misma persona en dos días consecutivos con 3 líneas",
+            "esperado": "líneas distintas en días consecutivos",
+            "obtenido": "hoy línea 1, mañana línea 3",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-274",
+            "modulo": "Asignaciones",
+            "tecnica": "Partición de equivalencia",
+            "entrada": "fecha \"2026-12-06\"",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-275",
+            "modulo": "Asignaciones",
+            "tecnica": "Partición de equivalencia",
+            "entrada": "fecha \"\"",
+            "esperado": "rechazado (error en date)",
+            "obtenido": "rechazado (error en date)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-276",
+            "modulo": "Asignaciones",
+            "tecnica": "Partición de equivalencia",
+            "entrada": "fecha \"06/12/2026\"",
+            "esperado": "rechazado (error en date)",
+            "obtenido": "rechazado (error en date)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-277",
+            "modulo": "Asignaciones",
+            "tecnica": "Partición de equivalencia",
+            "entrada": "fecha \"2026-13-01\"",
+            "esperado": "rechazado (error en date)",
+            "obtenido": "rechazado (error en date)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-278",
+            "modulo": "Asignaciones",
+            "tecnica": "Partición de equivalencia",
+            "entrada": "fecha \"2027-02-29\"",
+            "esperado": "rechazado (error en date)",
+            "obtenido": "rechazado (error en date)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-279",
+            "modulo": "Asignaciones",
+            "tecnica": "Partición de equivalencia",
+            "entrada": "fecha \"hoy\"",
+            "esperado": "rechazado (error en date)",
+            "obtenido": "rechazado (error en date)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-280",
+            "modulo": "Asignaciones",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "sin líneas activas",
+            "esperado": "rechazado (error en date)",
+            "obtenido": "rechazado (error en date)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-281",
+            "modulo": "Asignaciones",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "sin afiliados activos",
+            "esperado": "rechazado (error en date)",
+            "obtenido": "rechazado (error en date)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-282",
+            "modulo": "Asignaciones",
+            "tecnica": "Partición de equivalencia (rol)",
+            "entrada": "rol manager regenera la asignación",
+            "esperado": "HTTP 403",
+            "obtenido": "HTTP 403",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-283",
+            "modulo": "Asignaciones",
+            "tecnica": "Partición de equivalencia (rol)",
+            "entrada": "rol member regenera la asignación",
+            "esperado": "HTTP 403",
+            "obtenido": "HTTP 403",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-284",
+            "modulo": "Actas",
+            "tecnica": "Partición de equivalencia (válida)",
+            "entrada": "PDF de 1 KB",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-285",
+            "modulo": "Actas",
+            "tecnica": "Valores límite",
+            "entrada": "PDF de 10 485 760 bytes",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-286",
+            "modulo": "Actas",
+            "tecnica": "Valores límite",
+            "entrada": "PDF de 10 485 761 bytes",
+            "esperado": "rechazado (error en file)",
+            "obtenido": "rechazado (error en file)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-287",
+            "modulo": "Actas",
+            "tecnica": "Valores límite",
+            "entrada": "PDF de 10 485 759 bytes",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-288",
+            "modulo": "Actas",
+            "tecnica": "Partición de equivalencia (válida)",
+            "entrada": "PNG de 10 KB",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-289",
+            "modulo": "Actas",
+            "tecnica": "Partición de equivalencia (válida)",
+            "entrada": "JPG de 10 KB",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-290",
+            "modulo": "Actas",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "GIF",
+            "esperado": "rechazado (error en file)",
+            "obtenido": "rechazado (error en file)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-291",
+            "modulo": "Actas",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "archivo .exe",
+            "esperado": "rechazado (error en file)",
+            "obtenido": "rechazado (error en file)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-292",
+            "modulo": "Actas",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "texto con extensión .pdf",
+            "esperado": "rechazado (error en file)",
+            "obtenido": "rechazado (error en file)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-293",
+            "modulo": "Actas",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "HTML con extensión .pdf",
+            "esperado": "rechazado (error en file)",
+            "obtenido": "rechazado (error en file)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-294",
+            "modulo": "Actas",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "sin archivo",
+            "esperado": "rechazado (error en file)",
+            "obtenido": "rechazado (error en file)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-295",
+            "modulo": "Actas",
+            "tecnica": "Valores límite",
+            "entrada": "fecha = hoy",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-296",
+            "modulo": "Actas",
+            "tecnica": "Valores límite",
+            "entrada": "fecha = mañana",
+            "esperado": "rechazado (error en date)",
+            "obtenido": "rechazado (error en date)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-297",
+            "modulo": "Actas",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "fecha \"06-12-2026\"",
+            "esperado": "rechazado (error en date)",
+            "obtenido": "rechazado (error en date)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-298",
+            "modulo": "Actas",
+            "tecnica": "Partición de equivalencia (válida)",
+            "entrada": "tipo \"extraordinaria\"",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-299",
+            "modulo": "Actas",
+            "tecnica": "Partición de equivalencia (válida)",
+            "entrada": "tipo \"directiva\"",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-300",
+            "modulo": "Actas",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "tipo \"secreta\"",
+            "esperado": "rechazado (error en type)",
+            "obtenido": "rechazado (error en type)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-301",
+            "modulo": "Actas",
+            "tecnica": "Valores límite",
+            "entrada": "título de 150 caracteres",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-302",
+            "modulo": "Actas",
+            "tecnica": "Valores límite",
+            "entrada": "título de 151 caracteres",
+            "esperado": "rechazado (error en title)",
+            "obtenido": "rechazado (error en title)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-303",
+            "modulo": "Actas",
+            "tecnica": "Valores límite",
+            "entrada": "título vacío",
+            "esperado": "rechazado (error en title)",
+            "obtenido": "rechazado (error en title)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-304",
+            "modulo": "Actas",
+            "tecnica": "Valores límite",
+            "entrada": "descripción de 5000 caracteres",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-305",
+            "modulo": "Actas",
+            "tecnica": "Valores límite",
+            "entrada": "descripción de 5001 caracteres",
+            "esperado": "rechazado (error en description)",
+            "obtenido": "rechazado (error en description)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-306",
+            "modulo": "Actas",
+            "tecnica": "Partición de equivalencia (válida)",
+            "entrada": "descripción vacía (opcional)",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 302)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-307",
+            "modulo": "Actas",
+            "tecnica": "Partición de equivalencia (regla de negocio)",
+            "entrada": "acta subida como \"acta.pdf\"",
+            "esperado": "archivo en minutes/ del disco privado, nombre distinto del original",
+            "obtenido": "file_path=minutes/BYMFPjPoxDrZHaO5hVq1hUP97q6yqSsjfiXmUDXZ.pdf",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-308",
+            "modulo": "Actas",
+            "tecnica": "Partición de equivalencia (rol)",
+            "entrada": "rol manager: GET /minutes, POST /minutes, GET download",
+            "esperado": "listar 200, subir 302, descargar 200",
+            "obtenido": "listar 200, subir 302, descargar 200",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-309",
+            "modulo": "Actas",
+            "tecnica": "Partición de equivalencia (rol)",
+            "entrada": "rol admin: GET /minutes, POST /minutes, GET download",
+            "esperado": "listar 200, subir 302, descargar 200",
+            "obtenido": "listar 200, subir 302, descargar 200",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-310",
+            "modulo": "Actas",
+            "tecnica": "Partición de equivalencia (rol)",
+            "entrada": "rol secretary: GET /minutes, POST /minutes, GET download",
+            "esperado": "listar 403, subir 403, descargar 403",
+            "obtenido": "listar 403, subir 403, descargar 403",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-311",
+            "modulo": "Actas",
+            "tecnica": "Partición de equivalencia (rol)",
+            "entrada": "rol member: GET /minutes, POST /minutes, GET download",
+            "esperado": "listar 403, subir 403, descargar 403",
+            "obtenido": "listar 403, subir 403, descargar 403",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-312",
+            "modulo": "Actas",
+            "tecnica": "Partición de equivalencia (regla de negocio)",
+            "entrada": "GET /storage/minutes/GPUpkbqFzpdW9QWOMw6YBenvKwwJUlk4blGCf3Z7.pdf sin sesión",
+            "esperado": "HTTP 404 (no público)",
+            "obtenido": "HTTP 404",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-313",
+            "modulo": "Informes",
+            "tecnica": "Partición de equivalencia (válida)",
+            "entrada": "desde 2026-01-01 hasta 2026-12-31",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 200)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-314",
+            "modulo": "Informes",
+            "tecnica": "Valores límite",
+            "entrada": "desde = hasta = 2026-06-15",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 200)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-315",
+            "modulo": "Informes",
+            "tecnica": "Valores límite",
+            "entrada": "desde 2026-06-16, hasta 2026-06-15",
+            "esperado": "rechazado (error en date_to)",
+            "obtenido": "rechazado (error en date_to)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-316",
+            "modulo": "Informes",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "desde 2026-12-31, hasta 2026-01-01",
+            "esperado": "rechazado (error en date_to)",
+            "obtenido": "rechazado (error en date_to)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-317",
+            "modulo": "Informes",
+            "tecnica": "Valores límite (vacío)",
+            "entrada": "sin parámetros",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 200)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-318",
+            "modulo": "Informes",
+            "tecnica": "Valores límite (vacío)",
+            "entrada": "date_from= y date_to= vacíos",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 200)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-319",
+            "modulo": "Informes",
+            "tecnica": "Valores límite",
+            "entrada": "desde 0001-01-01 hasta 9999-12-31",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 200)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-320",
+            "modulo": "Informes",
+            "tecnica": "Partición de equivalencia (válida)",
+            "entrada": "solo date_from",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 200)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-321",
+            "modulo": "Informes",
+            "tecnica": "Partición de equivalencia (válida)",
+            "entrada": "solo date_to",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 200)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-322",
+            "modulo": "Informes",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "date_from=01/01/2026",
+            "esperado": "rechazado (error en date_from)",
+            "obtenido": "rechazado (error en date_from)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-323",
+            "modulo": "Informes",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "date_from=2026-02-30",
+            "esperado": "rechazado (error en date_from)",
+            "obtenido": "rechazado (error en date_from)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-324",
+            "modulo": "Informes",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "asignaciones desde 2026-05-02 hasta 2026-05-01",
+            "esperado": "rechazado (error en date_to)",
+            "obtenido": "rechazado (error en date_to)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-325",
+            "modulo": "Informes",
+            "tecnica": "Partición de equivalencia",
+            "entrada": "?tab=ventas",
+            "esperado": "rechazado (error en tab)",
+            "obtenido": "rechazado (error en tab)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-326",
+            "modulo": "Informes",
+            "tecnica": "Partición de equivalencia",
+            "entrada": "?tab=payments&method=tarjeta",
+            "esperado": "rechazado (error en method)",
+            "obtenido": "rechazado (error en method)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-327",
+            "modulo": "Informes",
+            "tecnica": "Partición de equivalencia",
+            "entrada": "?tab=payments&status=anulado",
+            "esperado": "rechazado (error en status)",
+            "obtenido": "rechazado (error en status)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-328",
+            "modulo": "Informes",
+            "tecnica": "Partición de equivalencia",
+            "entrada": "?tab=payments&charge_id=999999",
+            "esperado": "rechazado (error en charge_id)",
+            "obtenido": "rechazado (error en charge_id)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-329",
+            "modulo": "Informes",
+            "tecnica": "Partición de equivalencia",
+            "entrada": "?tab=payments&charge_id=abc",
+            "esperado": "rechazado (error en charge_id)",
+            "obtenido": "rechazado (error en charge_id)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-330",
+            "modulo": "Informes",
+            "tecnica": "Partición de equivalencia",
+            "entrada": "?tab=members&member_status=baja",
+            "esperado": "rechazado (error en member_status)",
+            "obtenido": "rechazado (error en member_status)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-331",
+            "modulo": "Informes",
+            "tecnica": "Partición de equivalencia",
+            "entrada": "?tab=members&member_status=todos",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 200)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-332",
+            "modulo": "Informes",
+            "tecnica": "Partición de equivalencia",
+            "entrada": "?tab=assignments&line=0",
+            "esperado": "rechazado (error en line)",
+            "obtenido": "rechazado (error en line)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-333",
+            "modulo": "Informes",
+            "tecnica": "Partición de equivalencia",
+            "entrada": "?tab=assignments&line=1",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 200)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-334",
+            "modulo": "Informes",
+            "tecnica": "Partición de equivalencia",
+            "entrada": "?tab=payments&method=efectivo",
+            "esperado": "aceptado",
+            "obtenido": "aceptado (HTTP 200)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-335",
+            "modulo": "Informes",
+            "tecnica": "Partición de equivalencia (inválida)",
+            "entrada": "exportar pagos con rango invertido",
+            "esperado": "no se genera el Excel (redirección con error o 422)",
+            "obtenido": "HTTP 302; text/html; charset=utf-8",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-336",
+            "modulo": "Informes",
+            "tecnica": "Partición de equivalencia (válida)",
+            "entrada": "exportar payments",
+            "esperado": "HTTP 200 application/vnd.openxmlformats...",
+            "obtenido": "HTTP 200; application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-337",
+            "modulo": "Informes",
+            "tecnica": "Partición de equivalencia (válida)",
+            "entrada": "exportar members",
+            "esperado": "HTTP 200 application/vnd.openxmlformats...",
+            "obtenido": "HTTP 200; application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-338",
+            "modulo": "Informes",
+            "tecnica": "Partición de equivalencia (válida)",
+            "entrada": "exportar assignments",
+            "esperado": "HTTP 200 application/vnd.openxmlformats...",
+            "obtenido": "HTTP 200; application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-339",
+            "modulo": "Informes",
+            "tecnica": "Partición de equivalencia (rol)",
+            "entrada": "rol manager abre /reports",
+            "esperado": "HTTP 200",
+            "obtenido": "aceptado (HTTP 200)",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-340",
+            "modulo": "Informes",
+            "tecnica": "Partición de equivalencia (rol)",
+            "entrada": "rol admin abre /reports",
+            "esperado": "HTTP 403",
+            "obtenido": "HTTP 403",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-341",
+            "modulo": "Informes",
+            "tecnica": "Partición de equivalencia (rol)",
+            "entrada": "rol secretary abre /reports",
+            "esperado": "HTTP 403",
+            "obtenido": "HTTP 403",
+            "estado": "OK"
+        },
+        {
+            "id": "CN-342",
+            "modulo": "Informes",
+            "tecnica": "Partición de equivalencia (rol)",
+            "entrada": "rol member abre /reports",
+            "esperado": "HTTP 403",
+            "obtenido": "HTTP 403",
+            "estado": "OK"
+        }
+    ]
+}
