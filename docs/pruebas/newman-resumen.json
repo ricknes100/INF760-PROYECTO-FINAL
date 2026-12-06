@@ -1,0 +1,958 @@
+{
+  "comando": "newman run tests/api/SIGS_Backend.postman_collection.json -e tests/api/SIGS_env.json -n 3 --reporters cli,json --reporter-json-export docs/pruebas/newman.json",
+  "reporte_original_mb": 396,
+  "nota_reporte": "docs/pruebas/newman.json es el reporte original de Newman SIN response.stream (cuerpos de respuesta) por tamaño.",
+  "iteraciones": 3,
+  "peticiones": 315,
+  "aserciones": 270,
+  "aserciones_falladas": 24,
+  "escenarios": 49,
+  "escenarios_ok": 45,
+  "escenarios_falla": 4,
+  "duracion_ms": 105279,
+  "escenarios_detalle": [
+    {
+      "id": "API-01",
+      "metodo": "POST",
+      "ruta": "/login",
+      "rol": "anon",
+      "escenario": "credenciales válidas",
+      "codigo_esperado": 302,
+      "codigo_obtenido": 302,
+      "tiempo_ms": {
+        "min": 350,
+        "promedio": 370,
+        "max": 399
+      },
+      "validacion_esquema": "no aplica",
+      "iteraciones": 6,
+      "iteraciones_ok": 6,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-02",
+      "metodo": "POST",
+      "ruta": "/login",
+      "rol": "anon",
+      "escenario": "contraseña inválida",
+      "codigo_esperado": 422,
+      "codigo_obtenido": 422,
+      "tiempo_ms": {
+        "min": 331,
+        "promedio": 355,
+        "max": 398
+      },
+      "validacion_esquema": "OK",
+      "iteraciones": 6,
+      "iteraciones_ok": 6,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-03",
+      "metodo": "POST",
+      "ruta": "/login",
+      "rol": "anon",
+      "escenario": "usuario inactivo (contraseña correcta)",
+      "codigo_esperado": 422,
+      "codigo_obtenido": 422,
+      "tiempo_ms": {
+        "min": 332,
+        "promedio": 364,
+        "max": 391
+      },
+      "validacion_esquema": "OK",
+      "iteraciones": 6,
+      "iteraciones_ok": 6,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-04",
+      "metodo": "POST",
+      "ruta": "/login",
+      "rol": "anon-nocsrf",
+      "escenario": "sin token CSRF",
+      "codigo_esperado": 419,
+      "codigo_obtenido": 419,
+      "tiempo_ms": {
+        "min": 46,
+        "promedio": 144,
+        "max": 242
+      },
+      "validacion_esquema": "no aplica",
+      "iteraciones": 6,
+      "iteraciones_ok": 6,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-05",
+      "metodo": "GET",
+      "ruta": "/dashboard",
+      "rol": "anon",
+      "escenario": "sin sesión redirige al login",
+      "codigo_esperado": 302,
+      "codigo_obtenido": 302,
+      "tiempo_ms": {
+        "min": 58,
+        "promedio": 65,
+        "max": 70
+      },
+      "validacion_esquema": "no aplica",
+      "iteraciones": 6,
+      "iteraciones_ok": 6,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-06",
+      "metodo": "GET",
+      "ruta": "/register",
+      "rol": "anon",
+      "escenario": "registro público deshabilitado",
+      "codigo_esperado": 404,
+      "codigo_obtenido": 404,
+      "tiempo_ms": {
+        "min": 44,
+        "promedio": 53,
+        "max": 59
+      },
+      "validacion_esquema": "no aplica",
+      "iteraciones": 6,
+      "iteraciones_ok": 6,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-07",
+      "metodo": "GET",
+      "ruta": "/reports",
+      "rol": "secretary",
+      "escenario": "secretaria sin reports.view",
+      "codigo_esperado": 403,
+      "codigo_obtenido": 403,
+      "tiempo_ms": {
+        "min": 59,
+        "promedio": 68,
+        "max": 83
+      },
+      "validacion_esquema": "no aplica",
+      "iteraciones": 9,
+      "iteraciones_ok": 9,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-08",
+      "metodo": "GET",
+      "ruta": "/members",
+      "rol": "manager",
+      "escenario": "gerente sin members.view",
+      "codigo_esperado": 403,
+      "codigo_obtenido": 403,
+      "tiempo_ms": {
+        "min": 64,
+        "promedio": 66,
+        "max": 71
+      },
+      "validacion_esquema": "no aplica",
+      "iteraciones": 9,
+      "iteraciones_ok": 9,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-09",
+      "metodo": "GET",
+      "ruta": "/users",
+      "rol": "member",
+      "escenario": "afiliado sin users.view",
+      "codigo_esperado": 403,
+      "codigo_obtenido": 403,
+      "tiempo_ms": {
+        "min": 64,
+        "promedio": 71,
+        "max": 76
+      },
+      "validacion_esquema": "no aplica",
+      "iteraciones": 9,
+      "iteraciones_ok": 9,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-10",
+      "metodo": "GET",
+      "ruta": "/reports",
+      "rol": "admin",
+      "escenario": "admin NO tiene reports.view",
+      "codigo_esperado": 403,
+      "codigo_obtenido": 403,
+      "tiempo_ms": {
+        "min": 68,
+        "promedio": 75,
+        "max": 83
+      },
+      "validacion_esquema": "no aplica",
+      "iteraciones": 9,
+      "iteraciones_ok": 9,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-11",
+      "metodo": "GET",
+      "ruta": "/reports",
+      "rol": "manager",
+      "escenario": "gerente con reports.view",
+      "codigo_esperado": 200,
+      "codigo_obtenido": 200,
+      "tiempo_ms": {
+        "min": 85,
+        "promedio": 89,
+        "max": 92
+      },
+      "validacion_esquema": "OK",
+      "iteraciones": 9,
+      "iteraciones_ok": 9,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-12",
+      "metodo": "GET",
+      "ruta": "/members",
+      "rol": "secretary",
+      "escenario": "secretaria con members.view",
+      "codigo_esperado": 200,
+      "codigo_obtenido": 200,
+      "tiempo_ms": {
+        "min": 89,
+        "promedio": 91,
+        "max": 96
+      },
+      "validacion_esquema": "OK",
+      "iteraciones": 9,
+      "iteraciones_ok": 9,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-13",
+      "metodo": "GET",
+      "ruta": "/users",
+      "rol": "secretary",
+      "escenario": "secretaria sin users.view",
+      "codigo_esperado": 403,
+      "codigo_obtenido": 403,
+      "tiempo_ms": {
+        "min": 63,
+        "promedio": 119,
+        "max": 198
+      },
+      "validacion_esquema": "no aplica",
+      "iteraciones": 3,
+      "iteraciones_ok": 3,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-14",
+      "metodo": "GET",
+      "ruta": "/my-account",
+      "rol": "member",
+      "escenario": "afiliado con account.view",
+      "codigo_esperado": 200,
+      "codigo_obtenido": 200,
+      "tiempo_ms": {
+        "min": 77,
+        "promedio": 79,
+        "max": 82
+      },
+      "validacion_esquema": "OK",
+      "iteraciones": 9,
+      "iteraciones_ok": 9,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-15",
+      "metodo": "GET",
+      "ruta": "/my-account",
+      "rol": "admin",
+      "escenario": "admin NO tiene account.view",
+      "codigo_esperado": 403,
+      "codigo_obtenido": 403,
+      "tiempo_ms": {
+        "min": 65,
+        "promedio": 77,
+        "max": 84
+      },
+      "validacion_esquema": "no aplica",
+      "iteraciones": 9,
+      "iteraciones_ok": 9,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-16",
+      "metodo": "GET",
+      "ruta": "/users",
+      "rol": "admin",
+      "escenario": "admin con users.view",
+      "codigo_esperado": 200,
+      "codigo_obtenido": 200,
+      "tiempo_ms": {
+        "min": 98,
+        "promedio": 164,
+        "max": 294
+      },
+      "validacion_esquema": "OK",
+      "iteraciones": 3,
+      "iteraciones_ok": 3,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-17",
+      "metodo": "GET",
+      "ruta": "/reports/payments/export",
+      "rol": "manager",
+      "escenario": "exportar payments",
+      "codigo_esperado": 200,
+      "codigo_obtenido": 200,
+      "tiempo_ms": {
+        "min": 211,
+        "promedio": 216,
+        "max": 224
+      },
+      "validacion_esquema": "no aplica",
+      "iteraciones": 9,
+      "iteraciones_ok": 9,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-18",
+      "metodo": "GET",
+      "ruta": "/reports/members/export",
+      "rol": "manager",
+      "escenario": "exportar members",
+      "codigo_esperado": 200,
+      "codigo_obtenido": 200,
+      "tiempo_ms": {
+        "min": 98,
+        "promedio": 107,
+        "max": 117
+      },
+      "validacion_esquema": "no aplica",
+      "iteraciones": 3,
+      "iteraciones_ok": 3,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-19",
+      "metodo": "GET",
+      "ruta": "/reports/assignments/export",
+      "rol": "manager",
+      "escenario": "exportar assignments",
+      "codigo_esperado": 200,
+      "codigo_obtenido": 200,
+      "tiempo_ms": {
+        "min": 90,
+        "promedio": 95,
+        "max": 98
+      },
+      "validacion_esquema": "no aplica",
+      "iteraciones": 3,
+      "iteraciones_ok": 3,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-20",
+      "metodo": "GET",
+      "ruta": "/reports/payments/export",
+      "rol": "secretary",
+      "escenario": "secretaria no puede exportar",
+      "codigo_esperado": 403,
+      "codigo_obtenido": 403,
+      "tiempo_ms": {
+        "min": 80,
+        "promedio": 89,
+        "max": 97
+      },
+      "validacion_esquema": "no aplica",
+      "iteraciones": 9,
+      "iteraciones_ok": 9,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-21",
+      "metodo": "GET",
+      "ruta": "/reports/members/export",
+      "rol": "admin",
+      "escenario": "admin no puede exportar",
+      "codigo_esperado": 403,
+      "codigo_obtenido": 403,
+      "tiempo_ms": {
+        "min": 81,
+        "promedio": 90,
+        "max": 103
+      },
+      "validacion_esquema": "no aplica",
+      "iteraciones": 9,
+      "iteraciones_ok": 9,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-22",
+      "metodo": "GET",
+      "ruta": "/segments/lookup?from={{stop_a}}&to={{stop_b}}",
+      "rol": "secretary",
+      "escenario": "origen y destino válidos",
+      "codigo_esperado": 200,
+      "codigo_obtenido": 200,
+      "tiempo_ms": {
+        "min": 74,
+        "promedio": 101,
+        "max": 139
+      },
+      "validacion_esquema": "OK",
+      "iteraciones": 9,
+      "iteraciones_ok": 9,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-23",
+      "metodo": "GET",
+      "ruta": "/segments/lookup?from=&to=",
+      "rol": "secretary",
+      "escenario": "from y to vacíos",
+      "codigo_esperado": 422,
+      "codigo_obtenido": 422,
+      "tiempo_ms": {
+        "min": 62,
+        "promedio": 68,
+        "max": 76
+      },
+      "validacion_esquema": "OK",
+      "iteraciones": 3,
+      "iteraciones_ok": 3,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-24",
+      "metodo": "GET",
+      "ruta": "/segments/lookup?from={{stop_a}}&to={{stop_a}}",
+      "rol": "secretary",
+      "escenario": "origen = destino",
+      "codigo_esperado": 422,
+      "codigo_obtenido": 422,
+      "tiempo_ms": {
+        "min": 72,
+        "promedio": 84,
+        "max": 90
+      },
+      "validacion_esquema": "OK",
+      "iteraciones": 3,
+      "iteraciones_ok": 3,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-25",
+      "metodo": "GET",
+      "ruta": "/segments/lookup?from=99999&to={{stop_b}}",
+      "rol": "secretary",
+      "escenario": "parada inexistente",
+      "codigo_esperado": 422,
+      "codigo_obtenido": 422,
+      "tiempo_ms": {
+        "min": 61,
+        "promedio": 72,
+        "max": 81
+      },
+      "validacion_esquema": "OK",
+      "iteraciones": 3,
+      "iteraciones_ok": 3,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-26",
+      "metodo": "GET",
+      "ruta": "/segments/lookup?from={{stop_a}}&to={{stop_b}}",
+      "rol": "manager",
+      "escenario": "gerente sin permiso",
+      "codigo_esperado": 403,
+      "codigo_obtenido": 403,
+      "tiempo_ms": {
+        "min": 72,
+        "promedio": 122,
+        "max": 213
+      },
+      "validacion_esquema": "no aplica",
+      "iteraciones": 9,
+      "iteraciones_ok": 9,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-27",
+      "metodo": "GET",
+      "ruta": "/segments/lookup?from={{stop_a}}&to={{stop_b}}",
+      "rol": "anon",
+      "escenario": "sin sesión",
+      "codigo_esperado": 302,
+      "codigo_obtenido": 302,
+      "tiempo_ms": {
+        "min": 57,
+        "promedio": 58,
+        "max": 61
+      },
+      "validacion_esquema": "no aplica",
+      "iteraciones": 6,
+      "iteraciones_ok": 6,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-28",
+      "metodo": "POST",
+      "ruta": "/members",
+      "rol": "secretary",
+      "escenario": "campos faltantes",
+      "codigo_esperado": 422,
+      "codigo_obtenido": 422,
+      "tiempo_ms": {
+        "min": 79,
+        "promedio": 84,
+        "max": 88
+      },
+      "validacion_esquema": "OK",
+      "iteraciones": 9,
+      "iteraciones_ok": 9,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-29",
+      "metodo": "POST",
+      "ruta": "/members",
+      "rol": "secretary",
+      "escenario": "CI duplicado",
+      "codigo_esperado": 422,
+      "codigo_obtenido": 422,
+      "tiempo_ms": {
+        "min": 68,
+        "promedio": 75,
+        "max": 80
+      },
+      "validacion_esquema": "OK",
+      "iteraciones": 3,
+      "iteraciones_ok": 3,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-30",
+      "metodo": "POST",
+      "ruta": "/members",
+      "rol": "secretary",
+      "escenario": "correo duplicado",
+      "codigo_esperado": 422,
+      "codigo_obtenido": 422,
+      "tiempo_ms": {
+        "min": 60,
+        "promedio": 73,
+        "max": 86
+      },
+      "validacion_esquema": "OK",
+      "iteraciones": 3,
+      "iteraciones_ok": 3,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-31",
+      "metodo": "POST",
+      "ruta": "/members",
+      "rol": "secretary",
+      "escenario": "CI de 21 caracteres",
+      "codigo_esperado": 422,
+      "codigo_obtenido": 422,
+      "tiempo_ms": {
+        "min": 64,
+        "promedio": 69,
+        "max": 79
+      },
+      "validacion_esquema": "OK",
+      "iteraciones": 3,
+      "iteraciones_ok": 3,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-32",
+      "metodo": "POST",
+      "ruta": "/members",
+      "rol": "manager",
+      "escenario": "gerente sin members.create",
+      "codigo_esperado": 403,
+      "codigo_obtenido": 403,
+      "tiempo_ms": {
+        "min": 59,
+        "promedio": 129,
+        "max": 258
+      },
+      "validacion_esquema": "no aplica",
+      "iteraciones": 9,
+      "iteraciones_ok": 9,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-33",
+      "metodo": "POST",
+      "ruta": "/members",
+      "rol": "member",
+      "escenario": "afiliado sin members.create",
+      "codigo_esperado": 403,
+      "codigo_obtenido": 403,
+      "tiempo_ms": {
+        "min": 60,
+        "promedio": 72,
+        "max": 79
+      },
+      "validacion_esquema": "no aplica",
+      "iteraciones": 9,
+      "iteraciones_ok": 9,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-34",
+      "metodo": "GET",
+      "ruta": "/minutes",
+      "rol": "secretary",
+      "escenario": "secretaria sin minutes.view",
+      "codigo_esperado": 403,
+      "codigo_obtenido": 403,
+      "tiempo_ms": {
+        "min": 60,
+        "promedio": 61,
+        "max": 62
+      },
+      "validacion_esquema": "no aplica",
+      "iteraciones": 9,
+      "iteraciones_ok": 9,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-35",
+      "metodo": "GET",
+      "ruta": "/minutes/{{minute_id}}/download",
+      "rol": "secretary",
+      "escenario": "secretaria no descarga actas",
+      "codigo_esperado": 403,
+      "codigo_obtenido": 403,
+      "tiempo_ms": {
+        "min": 69,
+        "promedio": 72,
+        "max": 74
+      },
+      "validacion_esquema": "no aplica",
+      "iteraciones": 3,
+      "iteraciones_ok": 3,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-36",
+      "metodo": "GET",
+      "ruta": "/minutes/{{minute_id}}/download",
+      "rol": "member",
+      "escenario": "afiliado no descarga actas",
+      "codigo_esperado": 403,
+      "codigo_obtenido": 403,
+      "tiempo_ms": {
+        "min": 63,
+        "promedio": 68,
+        "max": 71
+      },
+      "validacion_esquema": "no aplica",
+      "iteraciones": 9,
+      "iteraciones_ok": 9,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-37",
+      "metodo": "GET",
+      "ruta": "/minutes/{{minute_id}}/download",
+      "rol": "manager",
+      "escenario": "gerente descarga el acta",
+      "codigo_esperado": 200,
+      "codigo_obtenido": 200,
+      "tiempo_ms": {
+        "min": 70,
+        "promedio": 73,
+        "max": 78
+      },
+      "validacion_esquema": "no aplica",
+      "iteraciones": 9,
+      "iteraciones_ok": 9,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-38",
+      "metodo": "GET",
+      "ruta": "/minutes/99999/download",
+      "rol": "manager",
+      "escenario": "acta inexistente",
+      "codigo_esperado": 404,
+      "codigo_obtenido": 404,
+      "tiempo_ms": {
+        "min": 50,
+        "promedio": 59,
+        "max": 68
+      },
+      "validacion_esquema": "no aplica",
+      "iteraciones": 3,
+      "iteraciones_ok": 3,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-39",
+      "metodo": "GET",
+      "ruta": "/minutes/{{minute_id}}/download",
+      "rol": "anon",
+      "escenario": "sin sesión",
+      "codigo_esperado": 302,
+      "codigo_obtenido": 302,
+      "tiempo_ms": {
+        "min": 46,
+        "promedio": 66,
+        "max": 97
+      },
+      "validacion_esquema": "no aplica",
+      "iteraciones": 6,
+      "iteraciones_ok": 6,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-40",
+      "metodo": "GET",
+      "ruta": "/storage/minutes/e2e-acta-base.pdf",
+      "rol": "anon",
+      "escenario": "el archivo NO está en /storage público",
+      "codigo_esperado": 404,
+      "codigo_obtenido": 404,
+      "tiempo_ms": {
+        "min": 44,
+        "promedio": 47,
+        "max": 50
+      },
+      "validacion_esquema": "no aplica",
+      "iteraciones": 6,
+      "iteraciones_ok": 6,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-41",
+      "metodo": "GET",
+      "ruta": "/payment-transactions/{{own_receipt_id}}/receipt",
+      "rol": "member",
+      "escenario": "afiliado ve su recibo",
+      "codigo_esperado": 200,
+      "codigo_obtenido": 200,
+      "tiempo_ms": {
+        "min": 1935,
+        "promedio": 1994,
+        "max": 2062
+      },
+      "validacion_esquema": "no aplica",
+      "iteraciones": 9,
+      "iteraciones_ok": 9,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-42",
+      "metodo": "GET",
+      "ruta": "/payment-transactions/{{foreign_receipt_id}}/receipt",
+      "rol": "member",
+      "escenario": "afiliado NO ve el recibo de otro",
+      "codigo_esperado": 403,
+      "codigo_obtenido": 403,
+      "tiempo_ms": {
+        "min": 97,
+        "promedio": 170,
+        "max": 294
+      },
+      "validacion_esquema": "no aplica",
+      "iteraciones": 3,
+      "iteraciones_ok": 3,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-43",
+      "metodo": "GET",
+      "ruta": "/payment-transactions/{{foreign_receipt_id}}/receipt",
+      "rol": "secretary",
+      "escenario": "secretaria ve cualquier recibo",
+      "codigo_esperado": 200,
+      "codigo_obtenido": 200,
+      "tiempo_ms": {
+        "min": 1935,
+        "promedio": 1965,
+        "max": 2024
+      },
+      "validacion_esquema": "no aplica",
+      "iteraciones": 9,
+      "iteraciones_ok": 9,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-44",
+      "metodo": "GET",
+      "ruta": "/payment-transactions/{{own_receipt_id}}/receipt",
+      "rol": "anon",
+      "escenario": "sin sesión",
+      "codigo_esperado": 302,
+      "codigo_obtenido": 302,
+      "tiempo_ms": {
+        "min": 50,
+        "promedio": 53,
+        "max": 55
+      },
+      "validacion_esquema": "no aplica",
+      "iteraciones": 6,
+      "iteraciones_ok": 6,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-45",
+      "metodo": "GET",
+      "ruta": "/payment-transactions/99999/receipt",
+      "rol": "member",
+      "escenario": "recibo inexistente",
+      "codigo_esperado": 404,
+      "codigo_obtenido": 404,
+      "tiempo_ms": {
+        "min": 57,
+        "promedio": 60,
+        "max": 67
+      },
+      "validacion_esquema": "no aplica",
+      "iteraciones": 9,
+      "iteraciones_ok": 9,
+      "estado": "OK",
+      "aserciones_falladas": []
+    },
+    {
+      "id": "API-46",
+      "metodo": "GET",
+      "ruta": "/members",
+      "rol": "secretary",
+      "escenario": "las cabeceras de respuesta caben en 4 KB",
+      "codigo_esperado": 200,
+      "codigo_obtenido": 200,
+      "tiempo_ms": {
+        "min": 102,
+        "promedio": 112,
+        "max": 121
+      },
+      "validacion_esquema": "no aplica",
+      "iteraciones": 9,
+      "iteraciones_ok": 0,
+      "estado": "FALLA",
+      "aserciones_falladas": [
+        "Cabeceras de respuesta < 4096 bytes (buffer FastCGI por defecto); obtenido: 5105: expected 5105 to be below 4096"
+      ]
+    },
+    {
+      "id": "API-47",
+      "metodo": "GET",
+      "ruta": "/lines",
+      "rol": "secretary",
+      "escenario": "las cabeceras de respuesta caben en 4 KB",
+      "codigo_esperado": 200,
+      "codigo_obtenido": 200,
+      "tiempo_ms": {
+        "min": 108,
+        "promedio": 176,
+        "max": 301
+      },
+      "validacion_esquema": "no aplica",
+      "iteraciones": 3,
+      "iteraciones_ok": 0,
+      "estado": "FALLA",
+      "aserciones_falladas": [
+        "Cabeceras de respuesta < 4096 bytes (buffer FastCGI por defecto); obtenido: 4958: expected 4958 to be below 4096"
+      ]
+    },
+    {
+      "id": "API-48",
+      "metodo": "GET",
+      "ruta": "/stops",
+      "rol": "secretary",
+      "escenario": "las cabeceras de respuesta caben en 4 KB",
+      "codigo_esperado": 200,
+      "codigo_obtenido": 200,
+      "tiempo_ms": {
+        "min": 86,
+        "promedio": 90,
+        "max": 94
+      },
+      "validacion_esquema": "no aplica",
+      "iteraciones": 3,
+      "iteraciones_ok": 0,
+      "estado": "FALLA",
+      "aserciones_falladas": [
+        "Cabeceras de respuesta < 4096 bytes (buffer FastCGI por defecto); obtenido: 4219: expected 4219 to be below 4096"
+      ]
+    },
+    {
+      "id": "API-49",
+      "metodo": "GET",
+      "ruta": "/dashboard",
+      "rol": "secretary",
+      "escenario": "cabeceras de seguridad HTTP",
+      "codigo_esperado": 200,
+      "codigo_obtenido": 200,
+      "tiempo_ms": {
+        "min": 89,
+        "promedio": 93,
+        "max": 98
+      },
+      "validacion_esquema": "no aplica",
+      "iteraciones": 3,
+      "iteraciones_ok": 0,
+      "estado": "FALLA",
+      "aserciones_falladas": [
+        "Cabecera X-Frame-Options presente: expected false to deeply equal true",
+        "Cabecera X-Content-Type-Options presente: expected false to deeply equal true",
+        "Cabecera Content-Security-Policy presente: expected false to deeply equal true",
+        "Cabecera Strict-Transport-Security presente: expected false to deeply equal true",
+        "Cabecera Referrer-Policy presente: expected false to deeply equal true"
+      ]
+    }
+  ]
+}

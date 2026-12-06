@@ -1,0 +1,2026 @@
+{
+  "info": {
+    "name": "SIGS Backend",
+    "_postman_id": "sigs-backend-e2e",
+    "description": "Pruebas E2E de backend del SIGS (sesión de Laravel + CSRF). Ejecutar con: newman run tests/api/SIGS_Backend.postman_collection.json -e tests/api/SIGS_env.json -n 3",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const base = pm.environment.get('url');",
+          "const tag = /^\\[([\\w-]+)\\]/.exec(pm.info.requestName);",
+          "const role = tag ? tag[1] : 'anon';",
+          "const guest = role === 'anon' || role === 'anon-nocsrf';",
+          "const current = pm.collectionVariables.get('currentRole') || '';",
+          "const json = { 'Accept': 'application/json', 'Content-Type': 'application/json' };",
+          "",
+          "const decode = (res) => {",
+          "    const h = res.headers.filter((x) => String(x.key).toLowerCase() === 'set-cookie' && String(x.value).startsWith('XSRF-TOKEN='))[0];",
+          "    return h ? decodeURIComponent(String(h.value).split(';')[0].slice('XSRF-TOKEN='.length)) : '';",
+          "};",
+          "const addHeader = () => {",
+          "    if (role !== 'anon-nocsrf') pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: pm.collectionVariables.get('xsrf') || '' });",
+          "};",
+          "",
+          "if (!guest && current === role) {",
+          "    addHeader();",
+          "} else pm.cookies.jar().clear(base, () => {",
+          "    pm.sendRequest({ url: base + '/login', method: 'GET', header: { Accept: 'text/html' } }, (e1, r1) => {",
+          "        pm.collectionVariables.set('xsrf', e1 ? '' : decode(r1));",
+          "        pm.collectionVariables.set('currentRole', guest ? 'anon' : '');",
+          "        if (guest) { addHeader(); } else pm.sendRequest({",
+          "            url: base + '/login', method: 'POST',",
+          "            header: Object.assign({ 'X-XSRF-TOKEN': pm.collectionVariables.get('xsrf') }, json),",
+          "            body: { mode: 'raw', raw: JSON.stringify({ email: pm.environment.get(role + '_email'), password: pm.environment.get('password') }) },",
+          "        }, (e2, r2) => {",
+          "            const ok = !e2 && (r2.code === 200 || r2.code === 204 || r2.code === 302);",
+          "            pm.collectionVariables.set('currentRole', ok ? role : '');",
+          "            const fresh = e2 ? '' : decode(r2);",
+          "            if (fresh) pm.collectionVariables.set('xsrf', fresh);",
+          "            addHeader();",
+          "        });",
+          "    });",
+          "});"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Autenticación, sesión y CSRF",
+      "description": "Login válido/ inválido, protección de rutas, registro deshabilitado y CSRF.",
+      "item": [
+        {
+          "name": "[anon] POST /login — credenciales válidas (API-01)",
+          "description": "{\"id\":\"API-01\",\"esperado\":302,\"titulo\":\"credenciales válidas\",\"metodo\":\"POST\",\"ruta\":\"/login\"}",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/login",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{secretary_email}}\",\"password\":\"{{password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 302\", () => pm.response.to.have.status(302));",
+                  "pm.test('Redirige a /dashboard', () => pm.expect(pm.response.headers.get('Location') || '').to.match(/\\/dashboard$/));",
+                  "pm.test('Cookie de sesión HttpOnly y SameSite=Lax', () => { const s = pm.response.headers.filter((h) => h.key.toLowerCase() === 'set-cookie' && /session/i.test(h.value))[0]; pm.expect(s && s.value, 'cookie de sesión').to.match(/HttpOnly/i); pm.expect(s.value).to.match(/samesite=lax/i); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[anon] POST /login — contraseña inválida (API-02)",
+          "description": "{\"id\":\"API-02\",\"esperado\":422,\"titulo\":\"contraseña inválida\",\"metodo\":\"POST\",\"ruta\":\"/login\"}",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/login",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{secretary_email}}\",\"password\":\"ClaveIncorrecta123\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"Esquema: 422 con errores en email\", () => pm.response.to.have.jsonSchema({\"type\":\"object\",\"required\":[\"message\",\"errors\"],\"properties\":{\"message\":{\"type\":\"string\"},\"errors\":{\"type\":\"object\",\"required\":[\"email\"]}}}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[anon] POST /login — usuario inactivo (contraseña correcta) (API-03)",
+          "description": "{\"id\":\"API-03\",\"esperado\":422,\"titulo\":\"usuario inactivo (contraseña correcta)\",\"metodo\":\"POST\",\"ruta\":\"/login\"}",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/login",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{inactive_email}}\",\"password\":\"{{password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"Esquema: 422 con errores en email\", () => pm.response.to.have.jsonSchema({\"type\":\"object\",\"required\":[\"message\",\"errors\"],\"properties\":{\"message\":{\"type\":\"string\"},\"errors\":{\"type\":\"object\",\"required\":[\"email\"]}}}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[anon-nocsrf] POST /login — sin token CSRF (API-04)",
+          "description": "{\"id\":\"API-04\",\"esperado\":419,\"titulo\":\"sin token CSRF\",\"metodo\":\"POST\",\"ruta\":\"/login\"}",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/login",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{secretary_email}}\",\"password\":\"{{password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 419\", () => pm.response.to.have.status(419));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[anon] GET /dashboard — sin sesión redirige al login (API-05)",
+          "description": "{\"id\":\"API-05\",\"esperado\":302,\"titulo\":\"sin sesión redirige al login\",\"metodo\":\"GET\",\"ruta\":\"/dashboard\"}",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/html"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/dashboard",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "dashboard"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 302\", () => pm.response.to.have.status(302));",
+                  "pm.test('Location termina en /login', () => pm.expect(pm.response.headers.get('Location') || '').to.match(/\\/login$/));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[anon] GET /register — registro público deshabilitado (API-06)",
+          "description": "{\"id\":\"API-06\",\"esperado\":404,\"titulo\":\"registro público deshabilitado\",\"metodo\":\"GET\",\"ruta\":\"/register\"}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/register",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "register"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Control de acceso por rol (RBAC)",
+      "description": "Cada rol solo accede a lo que su permiso permite.",
+      "item": [
+        {
+          "name": "[secretary] GET /reports — secretaria sin reports.view (API-07)",
+          "description": "{\"id\":\"API-07\",\"esperado\":403,\"titulo\":\"secretaria sin reports.view\",\"metodo\":\"GET\",\"ruta\":\"/reports\"}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/reports",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "reports"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[manager] GET /members — gerente sin members.view (API-08)",
+          "description": "{\"id\":\"API-08\",\"esperado\":403,\"titulo\":\"gerente sin members.view\",\"metodo\":\"GET\",\"ruta\":\"/members\"}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/members",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "members"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[member] GET /users — afiliado sin users.view (API-09)",
+          "description": "{\"id\":\"API-09\",\"esperado\":403,\"titulo\":\"afiliado sin users.view\",\"metodo\":\"GET\",\"ruta\":\"/users\"}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/users",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[admin] GET /reports — admin NO tiene reports.view (API-10)",
+          "description": "{\"id\":\"API-10\",\"esperado\":403,\"titulo\":\"admin NO tiene reports.view\",\"metodo\":\"GET\",\"ruta\":\"/reports\"}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/reports",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "reports"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[manager] GET /reports — gerente con reports.view (API-11)",
+          "description": "{\"id\":\"API-11\",\"esperado\":200,\"titulo\":\"gerente con reports.view\",\"metodo\":\"GET\",\"ruta\":\"/reports\"}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/html"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/reports",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "reports"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Esquema: página Inertia Reports/Index\", () => {",
+                  "    const m = /data-page=\"([^\"]*)\"/.exec(pm.response.text());",
+                  "    pm.expect(m, 'atributo data-page presente').to.not.eql(null);",
+                  "    const page = JSON.parse(m[1].replace(/&quot;/g, '\"').replace(/&#039;/g, \"'\").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'));",
+                  "    const schema = { type: 'object', required: ['component', 'props', 'url'], properties: { component: { enum: [\"Reports/Index\"] }, props: { type: 'object' }, url: { type: 'string' } } };",
+                  "    pm.expect(tv4.validate(page, schema), JSON.stringify(tv4.error)).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[secretary] GET /members — secretaria con members.view (API-12)",
+          "description": "{\"id\":\"API-12\",\"esperado\":200,\"titulo\":\"secretaria con members.view\",\"metodo\":\"GET\",\"ruta\":\"/members\"}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/html"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/members",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "members"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Esquema: página Inertia Members/Index\", () => {",
+                  "    const m = /data-page=\"([^\"]*)\"/.exec(pm.response.text());",
+                  "    pm.expect(m, 'atributo data-page presente').to.not.eql(null);",
+                  "    const page = JSON.parse(m[1].replace(/&quot;/g, '\"').replace(/&#039;/g, \"'\").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'));",
+                  "    const schema = { type: 'object', required: ['component', 'props', 'url'], properties: { component: { enum: [\"Members/Index\"] }, props: { type: 'object' }, url: { type: 'string' } } };",
+                  "    pm.expect(tv4.validate(page, schema), JSON.stringify(tv4.error)).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[secretary] GET /users — secretaria sin users.view (API-13)",
+          "description": "{\"id\":\"API-13\",\"esperado\":403,\"titulo\":\"secretaria sin users.view\",\"metodo\":\"GET\",\"ruta\":\"/users\"}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/users",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[member] GET /my-account — afiliado con account.view (API-14)",
+          "description": "{\"id\":\"API-14\",\"esperado\":200,\"titulo\":\"afiliado con account.view\",\"metodo\":\"GET\",\"ruta\":\"/my-account\"}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/html"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/my-account",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "my-account"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Esquema: página Inertia Portal/Account\", () => {",
+                  "    const m = /data-page=\"([^\"]*)\"/.exec(pm.response.text());",
+                  "    pm.expect(m, 'atributo data-page presente').to.not.eql(null);",
+                  "    const page = JSON.parse(m[1].replace(/&quot;/g, '\"').replace(/&#039;/g, \"'\").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'));",
+                  "    const schema = { type: 'object', required: ['component', 'props', 'url'], properties: { component: { enum: [\"Portal/Account\"] }, props: { type: 'object' }, url: { type: 'string' } } };",
+                  "    pm.expect(tv4.validate(page, schema), JSON.stringify(tv4.error)).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[admin] GET /my-account — admin NO tiene account.view (API-15)",
+          "description": "{\"id\":\"API-15\",\"esperado\":403,\"titulo\":\"admin NO tiene account.view\",\"metodo\":\"GET\",\"ruta\":\"/my-account\"}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/my-account",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "my-account"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[admin] GET /users — admin con users.view (API-16)",
+          "description": "{\"id\":\"API-16\",\"esperado\":200,\"titulo\":\"admin con users.view\",\"metodo\":\"GET\",\"ruta\":\"/users\"}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/html"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/users",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Esquema: página Inertia Users/Index\", () => {",
+                  "    const m = /data-page=\"([^\"]*)\"/.exec(pm.response.text());",
+                  "    pm.expect(m, 'atributo data-page presente').to.not.eql(null);",
+                  "    const page = JSON.parse(m[1].replace(/&quot;/g, '\"').replace(/&#039;/g, \"'\").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'));",
+                  "    const schema = { type: 'object', required: ['component', 'props', 'url'], properties: { component: { enum: [\"Users/Index\"] }, props: { type: 'object' }, url: { type: 'string' } } };",
+                  "    pm.expect(tv4.validate(page, schema), JSON.stringify(tv4.error)).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Exportaciones a Excel",
+      "description": "Solo con reports.view; archivo .xlsx real.",
+      "item": [
+        {
+          "name": "[manager] GET /reports/payments/export — exportar payments (API-17)",
+          "description": "{\"id\":\"API-17\",\"esperado\":200,\"titulo\":\"exportar payments\",\"metodo\":\"GET\",\"ruta\":\"/reports/payments/export\"}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "*/*"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/reports/payments/export",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "reports",
+                "payments",
+                "export"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "pm.test('Tipo: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', () => pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'));",
+                  "pm.test('Descarga con Content-Disposition: attachment y .xlsx', () => pm.expect(pm.response.headers.get('Content-Disposition') || '').to.match(/attachment;.*\\.xlsx/));",
+                  "pm.test('Cuerpo es un ZIP/XLSX (cabecera PK)', () => pm.expect(pm.response.stream.slice(0, 2).toString()).to.eql('PK'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[manager] GET /reports/members/export — exportar members (API-18)",
+          "description": "{\"id\":\"API-18\",\"esperado\":200,\"titulo\":\"exportar members\",\"metodo\":\"GET\",\"ruta\":\"/reports/members/export\"}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "*/*"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/reports/members/export",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "reports",
+                "members",
+                "export"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "pm.test('Tipo: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', () => pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'));",
+                  "pm.test('Descarga con Content-Disposition: attachment y .xlsx', () => pm.expect(pm.response.headers.get('Content-Disposition') || '').to.match(/attachment;.*\\.xlsx/));",
+                  "pm.test('Cuerpo es un ZIP/XLSX (cabecera PK)', () => pm.expect(pm.response.stream.slice(0, 2).toString()).to.eql('PK'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[manager] GET /reports/assignments/export — exportar assignments (API-19)",
+          "description": "{\"id\":\"API-19\",\"esperado\":200,\"titulo\":\"exportar assignments\",\"metodo\":\"GET\",\"ruta\":\"/reports/assignments/export\"}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "*/*"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/reports/assignments/export",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "reports",
+                "assignments",
+                "export"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "pm.test('Tipo: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', () => pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'));",
+                  "pm.test('Descarga con Content-Disposition: attachment y .xlsx', () => pm.expect(pm.response.headers.get('Content-Disposition') || '').to.match(/attachment;.*\\.xlsx/));",
+                  "pm.test('Cuerpo es un ZIP/XLSX (cabecera PK)', () => pm.expect(pm.response.stream.slice(0, 2).toString()).to.eql('PK'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[secretary] GET /reports/payments/export — secretaria no puede exportar (API-20)",
+          "description": "{\"id\":\"API-20\",\"esperado\":403,\"titulo\":\"secretaria no puede exportar\",\"metodo\":\"GET\",\"ruta\":\"/reports/payments/export\"}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/reports/payments/export",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "reports",
+                "payments",
+                "export"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[admin] GET /reports/members/export — admin no puede exportar (API-21)",
+          "description": "{\"id\":\"API-21\",\"esperado\":403,\"titulo\":\"admin no puede exportar\",\"metodo\":\"GET\",\"ruta\":\"/reports/members/export\"}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/reports/members/export",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "reports",
+                "members",
+                "export"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Tramos (GET /segments/lookup)",
+      "description": "Consulta del editor de líneas: esquema JSON y validación.",
+      "item": [
+        {
+          "name": "[secretary] GET /segments/lookup — origen y destino válidos (API-22)",
+          "description": "{\"id\":\"API-22\",\"esperado\":200,\"titulo\":\"origen y destino válidos\",\"metodo\":\"GET\",\"ruta\":\"/segments/lookup?from={{stop_a}}&to={{stop_b}}\"}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/segments/lookup?from={{stop_a}}&to={{stop_b}}",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "segments",
+                "lookup"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "{{stop_a}}"
+                },
+                {
+                  "key": "to",
+                  "value": "{{stop_b}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Esquema: arreglo de tramos\", () => pm.response.to.have.jsonSchema({\"type\":\"array\",\"items\":{\"type\":\"object\",\"required\":[\"id\",\"name\",\"is_default\",\"reversed\",\"distance_km\",\"points\"],\"properties\":{\"id\":{\"type\":\"integer\"},\"name\":{\"type\":\"string\"},\"is_default\":{\"type\":\"boolean\"},\"reversed\":{\"type\":\"boolean\"},\"distance_km\":{\"type\":\"number\"},\"points\":{\"type\":\"array\",\"minItems\":2,\"items\":{\"type\":\"object\",\"required\":[\"lat\",\"lng\"],\"properties\":{\"lat\":{\"type\":\"number\"},\"lng\":{\"type\":\"number\"}}}}}}}));",
+                  "pm.test('Al menos un tramo', () => pm.expect(pm.response.json().length).to.be.above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[secretary] GET /segments/lookup — from y to vacíos (API-23)",
+          "description": "{\"id\":\"API-23\",\"esperado\":422,\"titulo\":\"from y to vacíos\",\"metodo\":\"GET\",\"ruta\":\"/segments/lookup?from=&to=\"}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/segments/lookup?from=&to=",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "segments",
+                "lookup"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": ""
+                },
+                {
+                  "key": "to",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"Esquema: 422 con errores en from, to\", () => pm.response.to.have.jsonSchema({\"type\":\"object\",\"required\":[\"message\",\"errors\"],\"properties\":{\"message\":{\"type\":\"string\"},\"errors\":{\"type\":\"object\",\"required\":[\"from\",\"to\"]}}}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[secretary] GET /segments/lookup — origen = destino (API-24)",
+          "description": "{\"id\":\"API-24\",\"esperado\":422,\"titulo\":\"origen = destino\",\"metodo\":\"GET\",\"ruta\":\"/segments/lookup?from={{stop_a}}&to={{stop_a}}\"}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/segments/lookup?from={{stop_a}}&to={{stop_a}}",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "segments",
+                "lookup"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "{{stop_a}}"
+                },
+                {
+                  "key": "to",
+                  "value": "{{stop_a}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"Esquema: 422 con errores en to\", () => pm.response.to.have.jsonSchema({\"type\":\"object\",\"required\":[\"message\",\"errors\"],\"properties\":{\"message\":{\"type\":\"string\"},\"errors\":{\"type\":\"object\",\"required\":[\"to\"]}}}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[secretary] GET /segments/lookup — parada inexistente (API-25)",
+          "description": "{\"id\":\"API-25\",\"esperado\":422,\"titulo\":\"parada inexistente\",\"metodo\":\"GET\",\"ruta\":\"/segments/lookup?from=99999&to={{stop_b}}\"}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/segments/lookup?from=99999&to={{stop_b}}",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "segments",
+                "lookup"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "99999"
+                },
+                {
+                  "key": "to",
+                  "value": "{{stop_b}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"Esquema: 422 con errores en from\", () => pm.response.to.have.jsonSchema({\"type\":\"object\",\"required\":[\"message\",\"errors\"],\"properties\":{\"message\":{\"type\":\"string\"},\"errors\":{\"type\":\"object\",\"required\":[\"from\"]}}}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[manager] GET /segments/lookup — gerente sin permiso (API-26)",
+          "description": "{\"id\":\"API-26\",\"esperado\":403,\"titulo\":\"gerente sin permiso\",\"metodo\":\"GET\",\"ruta\":\"/segments/lookup?from={{stop_a}}&to={{stop_b}}\"}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/segments/lookup?from={{stop_a}}&to={{stop_b}}",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "segments",
+                "lookup"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "{{stop_a}}"
+                },
+                {
+                  "key": "to",
+                  "value": "{{stop_b}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[anon] GET /segments/lookup — sin sesión (API-27)",
+          "description": "{\"id\":\"API-27\",\"esperado\":302,\"titulo\":\"sin sesión\",\"metodo\":\"GET\",\"ruta\":\"/segments/lookup?from={{stop_a}}&to={{stop_b}}\"}",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/html"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/segments/lookup?from={{stop_a}}&to={{stop_b}}",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "segments",
+                "lookup"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "{{stop_a}}"
+                },
+                {
+                  "key": "to",
+                  "value": "{{stop_b}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 302\", () => pm.response.to.have.status(302));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Alta de afiliados (POST /members)",
+      "description": "Validación del servidor: campos faltantes y duplicados.",
+      "item": [
+        {
+          "name": "[secretary] POST /members — campos faltantes (API-28)",
+          "description": "{\"id\":\"API-28\",\"esperado\":422,\"titulo\":\"campos faltantes\",\"metodo\":\"POST\",\"ruta\":\"/members\"}",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/members",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "members"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"Esquema: 422 con errores en ci, name, first_surname, second_surname, phone, email, birth_date, affiliation_date, status\", () => pm.response.to.have.jsonSchema({\"type\":\"object\",\"required\":[\"message\",\"errors\"],\"properties\":{\"message\":{\"type\":\"string\"},\"errors\":{\"type\":\"object\",\"required\":[\"ci\",\"name\",\"first_surname\",\"second_surname\",\"phone\",\"email\",\"birth_date\",\"affiliation_date\",\"status\"]}}}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[secretary] POST /members — CI duplicado (API-29)",
+          "description": "{\"id\":\"API-29\",\"esperado\":422,\"titulo\":\"CI duplicado\",\"metodo\":\"POST\",\"ruta\":\"/members\"}",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/members",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "members"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Api\",\"first_surname\":\"Prueba\",\"second_surname\":\"Newman\",\"phone\":\"70011223\",\"birth_date\":\"1990-01-01\",\"affiliation_date\":\"2026-01-01\",\"status\":\"inactivo\",\"ci\":\"{{existing_ci}}\",\"email\":\"api.duplicado.ci@e2e.test\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"Esquema: 422 con errores en ci\", () => pm.response.to.have.jsonSchema({\"type\":\"object\",\"required\":[\"message\",\"errors\"],\"properties\":{\"message\":{\"type\":\"string\"},\"errors\":{\"type\":\"object\",\"required\":[\"ci\"]}}}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[secretary] POST /members — correo duplicado (API-30)",
+          "description": "{\"id\":\"API-30\",\"esperado\":422,\"titulo\":\"correo duplicado\",\"metodo\":\"POST\",\"ruta\":\"/members\"}",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/members",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "members"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Api\",\"first_surname\":\"Prueba\",\"second_surname\":\"Newman\",\"phone\":\"70011223\",\"birth_date\":\"1990-01-01\",\"affiliation_date\":\"2026-01-01\",\"status\":\"inactivo\",\"ci\":\"7000001\",\"email\":\"{{member_email}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"Esquema: 422 con errores en email\", () => pm.response.to.have.jsonSchema({\"type\":\"object\",\"required\":[\"message\",\"errors\"],\"properties\":{\"message\":{\"type\":\"string\"},\"errors\":{\"type\":\"object\",\"required\":[\"email\"]}}}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[secretary] POST /members — CI de 21 caracteres (API-31)",
+          "description": "{\"id\":\"API-31\",\"esperado\":422,\"titulo\":\"CI de 21 caracteres\",\"metodo\":\"POST\",\"ruta\":\"/members\"}",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/members",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "members"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Api\",\"first_surname\":\"Prueba\",\"second_surname\":\"Newman\",\"phone\":\"70011223\",\"birth_date\":\"1990-01-01\",\"affiliation_date\":\"2026-01-01\",\"status\":\"inactivo\",\"ci\":\"111111111111111111111\",\"email\":\"api.ci21@e2e.test\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"Esquema: 422 con errores en ci\", () => pm.response.to.have.jsonSchema({\"type\":\"object\",\"required\":[\"message\",\"errors\"],\"properties\":{\"message\":{\"type\":\"string\"},\"errors\":{\"type\":\"object\",\"required\":[\"ci\"]}}}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[manager] POST /members — gerente sin members.create (API-32)",
+          "description": "{\"id\":\"API-32\",\"esperado\":403,\"titulo\":\"gerente sin members.create\",\"metodo\":\"POST\",\"ruta\":\"/members\"}",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/members",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "members"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Api\",\"first_surname\":\"Prueba\",\"second_surname\":\"Newman\",\"phone\":\"70011223\",\"birth_date\":\"1990-01-01\",\"affiliation_date\":\"2026-01-01\",\"status\":\"inactivo\",\"ci\":\"7000002\",\"email\":\"api.manager@e2e.test\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[member] POST /members — afiliado sin members.create (API-33)",
+          "description": "{\"id\":\"API-33\",\"esperado\":403,\"titulo\":\"afiliado sin members.create\",\"metodo\":\"POST\",\"ruta\":\"/members\"}",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/members",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "members"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Api\",\"first_surname\":\"Prueba\",\"second_surname\":\"Newman\",\"phone\":\"70011223\",\"birth_date\":\"1990-01-01\",\"affiliation_date\":\"2026-01-01\",\"status\":\"inactivo\",\"ci\":\"7000003\",\"email\":\"api.member@e2e.test\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Actas (privadas)",
+      "description": "Solo la Directiva (y el admin); archivos en disco privado.",
+      "item": [
+        {
+          "name": "[secretary] GET /minutes — secretaria sin minutes.view (API-34)",
+          "description": "{\"id\":\"API-34\",\"esperado\":403,\"titulo\":\"secretaria sin minutes.view\",\"metodo\":\"GET\",\"ruta\":\"/minutes\"}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/minutes",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "minutes"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[secretary] GET /minutes/{{minute_id}}/download — secretaria no descarga actas (API-35)",
+          "description": "{\"id\":\"API-35\",\"esperado\":403,\"titulo\":\"secretaria no descarga actas\",\"metodo\":\"GET\",\"ruta\":\"/minutes/{{minute_id}}/download\"}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/minutes/{{minute_id}}/download",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "minutes",
+                "{{minute_id}}",
+                "download"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[member] GET /minutes/{{minute_id}}/download — afiliado no descarga actas (API-36)",
+          "description": "{\"id\":\"API-36\",\"esperado\":403,\"titulo\":\"afiliado no descarga actas\",\"metodo\":\"GET\",\"ruta\":\"/minutes/{{minute_id}}/download\"}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/minutes/{{minute_id}}/download",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "minutes",
+                "{{minute_id}}",
+                "download"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[manager] GET /minutes/{{minute_id}}/download — gerente descarga el acta (API-37)",
+          "description": "{\"id\":\"API-37\",\"esperado\":200,\"titulo\":\"gerente descarga el acta\",\"metodo\":\"GET\",\"ruta\":\"/minutes/{{minute_id}}/download\"}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "*/*"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/minutes/{{minute_id}}/download",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "minutes",
+                "{{minute_id}}",
+                "download"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "pm.test('Tipo: application/pdf', () => pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/pdf'));",
+                  "pm.test('Cuerpo es un PDF (cabecera %PDF)', () => pm.expect(pm.response.stream.slice(0, 4).toString()).to.eql('%PDF'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[manager] GET /minutes/99999/download — acta inexistente (API-38)",
+          "description": "{\"id\":\"API-38\",\"esperado\":404,\"titulo\":\"acta inexistente\",\"metodo\":\"GET\",\"ruta\":\"/minutes/99999/download\"}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/minutes/99999/download",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "minutes",
+                "99999",
+                "download"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[anon] GET /minutes/{{minute_id}}/download — sin sesión (API-39)",
+          "description": "{\"id\":\"API-39\",\"esperado\":302,\"titulo\":\"sin sesión\",\"metodo\":\"GET\",\"ruta\":\"/minutes/{{minute_id}}/download\"}",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/html"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/minutes/{{minute_id}}/download",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "minutes",
+                "{{minute_id}}",
+                "download"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 302\", () => pm.response.to.have.status(302));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[anon] GET /storage/minutes/e2e-acta-base.pdf — el archivo NO está en /storage público (API-40)",
+          "description": "{\"id\":\"API-40\",\"esperado\":404,\"titulo\":\"el archivo NO está en /storage público\",\"metodo\":\"GET\",\"ruta\":\"/storage/minutes/e2e-acta-base.pdf\"}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/storage/minutes/e2e-acta-base.pdf",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "storage",
+                "minutes",
+                "e2e-acta-base.pdf"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7. Recibos",
+      "description": "Un afiliado solo ve sus propios recibos.",
+      "item": [
+        {
+          "name": "[member] GET /payment-transactions/{{own_receipt_id}}/receipt — afiliado ve su recibo (API-41)",
+          "description": "{\"id\":\"API-41\",\"esperado\":200,\"titulo\":\"afiliado ve su recibo\",\"metodo\":\"GET\",\"ruta\":\"/payment-transactions/{{own_receipt_id}}/receipt\"}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "*/*"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/payment-transactions/{{own_receipt_id}}/receipt",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "payment-transactions",
+                "{{own_receipt_id}}",
+                "receipt"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "pm.test('Tipo: application/pdf', () => pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/pdf'));",
+                  "pm.test('Cuerpo es un PDF (cabecera %PDF)', () => pm.expect(pm.response.stream.slice(0, 4).toString()).to.eql('%PDF'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[member] GET /payment-transactions/{{foreign_receipt_id}}/receipt — afiliado NO ve el recibo de otro (API-42)",
+          "description": "{\"id\":\"API-42\",\"esperado\":403,\"titulo\":\"afiliado NO ve el recibo de otro\",\"metodo\":\"GET\",\"ruta\":\"/payment-transactions/{{foreign_receipt_id}}/receipt\"}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/payment-transactions/{{foreign_receipt_id}}/receipt",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "payment-transactions",
+                "{{foreign_receipt_id}}",
+                "receipt"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[secretary] GET /payment-transactions/{{foreign_receipt_id}}/receipt — secretaria ve cualquier recibo (API-43)",
+          "description": "{\"id\":\"API-43\",\"esperado\":200,\"titulo\":\"secretaria ve cualquier recibo\",\"metodo\":\"GET\",\"ruta\":\"/payment-transactions/{{foreign_receipt_id}}/receipt\"}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "*/*"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/payment-transactions/{{foreign_receipt_id}}/receipt",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "payment-transactions",
+                "{{foreign_receipt_id}}",
+                "receipt"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "pm.test('Tipo: application/pdf', () => pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/pdf'));",
+                  "pm.test('Cuerpo es un PDF (cabecera %PDF)', () => pm.expect(pm.response.stream.slice(0, 4).toString()).to.eql('%PDF'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[anon] GET /payment-transactions/{{own_receipt_id}}/receipt — sin sesión (API-44)",
+          "description": "{\"id\":\"API-44\",\"esperado\":302,\"titulo\":\"sin sesión\",\"metodo\":\"GET\",\"ruta\":\"/payment-transactions/{{own_receipt_id}}/receipt\"}",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/html"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/payment-transactions/{{own_receipt_id}}/receipt",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "payment-transactions",
+                "{{own_receipt_id}}",
+                "receipt"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 302\", () => pm.response.to.have.status(302));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[member] GET /payment-transactions/99999/receipt — recibo inexistente (API-45)",
+          "description": "{\"id\":\"API-45\",\"esperado\":404,\"titulo\":\"recibo inexistente\",\"metodo\":\"GET\",\"ruta\":\"/payment-transactions/99999/receipt\"}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/payment-transactions/99999/receipt",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "payment-transactions",
+                "99999",
+                "receipt"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "8. Cabeceras y tamaño de respuesta",
+      "description": "Mediciones de despliegue: tamaño de cabeceras (buffer FastCGI de 4 KB por defecto) y cabeceras de seguridad.",
+      "item": [
+        {
+          "name": "[secretary] GET /members — las cabeceras de respuesta caben en 4 KB (API-46)",
+          "description": "{\"id\":\"API-46\",\"esperado\":200,\"titulo\":\"las cabeceras de respuesta caben en 4 KB\",\"metodo\":\"GET\",\"ruta\":\"/members\"}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/html"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/members",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "members"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "const total = pm.response.headers.toJSON().reduce((s, h) => s + h.key.length + String(h.value).length + 4, 0);",
+                  "pm.test('Cabeceras de respuesta < 4096 bytes (buffer FastCGI por defecto); obtenido: ' + total, () => pm.expect(total).to.be.below(4096));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[secretary] GET /lines — las cabeceras de respuesta caben en 4 KB (API-47)",
+          "description": "{\"id\":\"API-47\",\"esperado\":200,\"titulo\":\"las cabeceras de respuesta caben en 4 KB\",\"metodo\":\"GET\",\"ruta\":\"/lines\"}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/html"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/lines",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "lines"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "const total = pm.response.headers.toJSON().reduce((s, h) => s + h.key.length + String(h.value).length + 4, 0);",
+                  "pm.test('Cabeceras de respuesta < 4096 bytes (buffer FastCGI por defecto); obtenido: ' + total, () => pm.expect(total).to.be.below(4096));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[secretary] GET /stops — las cabeceras de respuesta caben en 4 KB (API-48)",
+          "description": "{\"id\":\"API-48\",\"esperado\":200,\"titulo\":\"las cabeceras de respuesta caben en 4 KB\",\"metodo\":\"GET\",\"ruta\":\"/stops\"}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/html"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/stops",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "stops"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "const total = pm.response.headers.toJSON().reduce((s, h) => s + h.key.length + String(h.value).length + 4, 0);",
+                  "pm.test('Cabeceras de respuesta < 4096 bytes (buffer FastCGI por defecto); obtenido: ' + total, () => pm.expect(total).to.be.below(4096));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[secretary] GET /dashboard — cabeceras de seguridad HTTP (API-49)",
+          "description": "{\"id\":\"API-49\",\"esperado\":200,\"titulo\":\"cabeceras de seguridad HTTP\",\"metodo\":\"GET\",\"ruta\":\"/dashboard\"}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/html"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/dashboard",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "dashboard"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "['X-Frame-Options', 'X-Content-Type-Options', 'Content-Security-Policy', 'Strict-Transport-Security', 'Referrer-Policy'].forEach((h) => pm.test('Cabecera ' + h + ' presente', () => pm.expect(pm.response.headers.has(h)).to.eql(true)));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

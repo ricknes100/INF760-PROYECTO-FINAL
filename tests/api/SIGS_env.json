@@ -1,0 +1,72 @@
+{
+  "id": "sigs-env",
+  "name": "SIGS_env",
+  "_postman_variable_scope": "environment",
+  "values": [
+    {
+      "key": "url",
+      "value": "http://127.0.0.1:8765",
+      "enabled": true
+    },
+    {
+      "key": "password",
+      "value": "E2ePrueba2026",
+      "enabled": true
+    },
+    {
+      "key": "admin_email",
+      "value": "admin@e2e.test",
+      "enabled": true
+    },
+    {
+      "key": "manager_email",
+      "value": "manager@e2e.test",
+      "enabled": true
+    },
+    {
+      "key": "secretary_email",
+      "value": "secretary@e2e.test",
+      "enabled": true
+    },
+    {
+      "key": "member_email",
+      "value": "member@e2e.test",
+      "enabled": true
+    },
+    {
+      "key": "inactive_email",
+      "value": "inactive@e2e.test",
+      "enabled": true
+    },
+    {
+      "key": "stop_a",
+      "value": "1",
+      "enabled": true
+    },
+    {
+      "key": "stop_b",
+      "value": "2",
+      "enabled": true
+    },
+    {
+      "key": "minute_id",
+      "value": "1",
+      "enabled": true
+    },
+    {
+      "key": "own_receipt_id",
+      "value": "1",
+      "enabled": true
+    },
+    {
+      "key": "foreign_receipt_id",
+      "value": "2",
+      "enabled": true
+    },
+    {
+      "key": "existing_ci",
+      "value": "9000001",
+      "enabled": true
+    }
+  ]
+}
