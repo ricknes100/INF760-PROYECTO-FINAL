@@ -1,0 +1,343 @@
+{
+  "sla": "promedio < 500 ms y error < 1 %",
+  "corridas": [
+    {
+      "servidor": "nginx",
+      "escenario": "estres",
+      "usuarios_concurrentes": 500,
+      "ramp_up_s": 30,
+      "peticiones_totales": 8500,
+      "peticiones_exitosas": 7612,
+      "tasa_exito_pct": 89.55,
+      "promedio_ms": 11704,
+      "p95_ms": 19375,
+      "maximo_ms": 27427,
+      "error_pct": 10.45,
+      "rendimiento_req_s": 34,
+      "duracion_s": 250,
+      "solo_exitosas": {
+        "promedio": 13069,
+        "p95": 19664,
+        "maximo": 27427
+      },
+      "sla": "NO CUMPLE",
+      "errores_por_codigo": {
+        "Non HTTP response code: java.net.SocketException": 888
+      },
+      "por_peticion": {
+        "00 GET /login (CSRF)": {
+          "peticiones": 500,
+          "errores": 0,
+          "promedio_ms": 9016,
+          "p95_ms": 17784
+        },
+        "01 POST /login": {
+          "peticiones": 500,
+          "errores": 0,
+          "promedio_ms": 13550,
+          "p95_ms": 23038
+        },
+        "GET /dashboard": {
+          "peticiones": 2500,
+          "errores": 400,
+          "promedio_ms": 11439,
+          "p95_ms": 18994
+        },
+        "GET /my-line": {
+          "peticiones": 2500,
+          "errores": 254,
+          "promedio_ms": 12213,
+          "p95_ms": 19585
+        },
+        "GET /my-account": {
+          "peticiones": 2500,
+          "errores": 234,
+          "promedio_ms": 11628,
+          "p95_ms": 18482
+        }
+      }
+    },
+    {
+      "servidor": "nginx",
+      "escenario": "normal",
+      "usuarios_concurrentes": 200,
+      "ramp_up_s": 30,
+      "peticiones_totales": 3400,
+      "peticiones_exitosas": 3400,
+      "tasa_exito_pct": 100,
+      "promedio_ms": 3157,
+      "p95_ms": 5535,
+      "maximo_ms": 8586,
+      "error_pct": 0,
+      "rendimiento_req_s": 35.3,
+      "duracion_s": 96,
+      "solo_exitosas": {
+        "promedio": 3157,
+        "p95": 5535,
+        "maximo": 8586
+      },
+      "sla": "NO CUMPLE",
+      "errores_por_codigo": {},
+      "por_peticion": {
+        "00 GET /login (CSRF)": {
+          "peticiones": 200,
+          "errores": 0,
+          "promedio_ms": 2194,
+          "p95_ms": 5034
+        },
+        "01 POST /login": {
+          "peticiones": 200,
+          "errores": 0,
+          "promedio_ms": 2879,
+          "p95_ms": 5978
+        },
+        "GET /dashboard": {
+          "peticiones": 1000,
+          "errores": 0,
+          "promedio_ms": 3302,
+          "p95_ms": 5560
+        },
+        "GET /my-line": {
+          "peticiones": 1000,
+          "errores": 0,
+          "promedio_ms": 3274,
+          "p95_ms": 5404
+        },
+        "GET /my-account": {
+          "peticiones": 1000,
+          "errores": 0,
+          "promedio_ms": 3143,
+          "p95_ms": 5488
+        }
+      }
+    },
+    {
+      "servidor": "nginx",
+      "escenario": "pico",
+      "usuarios_concurrentes": 300,
+      "ramp_up_s": 30,
+      "peticiones_totales": 5100,
+      "peticiones_exitosas": 5100,
+      "tasa_exito_pct": 100,
+      "promedio_ms": 6514,
+      "p95_ms": 10410,
+      "maximo_ms": 12824,
+      "error_pct": 0,
+      "rendimiento_req_s": 33.1,
+      "duracion_s": 154,
+      "solo_exitosas": {
+        "promedio": 6514,
+        "p95": 10410,
+        "maximo": 12824
+      },
+      "sla": "NO CUMPLE",
+      "errores_por_codigo": {},
+      "por_peticion": {
+        "00 GET /login (CSRF)": {
+          "peticiones": 300,
+          "errores": 0,
+          "promedio_ms": 4548,
+          "p95_ms": 9213
+        },
+        "01 POST /login": {
+          "peticiones": 300,
+          "errores": 0,
+          "promedio_ms": 6194,
+          "p95_ms": 11305
+        },
+        "GET /dashboard": {
+          "peticiones": 1500,
+          "errores": 0,
+          "promedio_ms": 6851,
+          "p95_ms": 10598
+        },
+        "GET /my-line": {
+          "peticiones": 1500,
+          "errores": 0,
+          "promedio_ms": 6732,
+          "p95_ms": 10444
+        },
+        "GET /my-account": {
+          "peticiones": 1500,
+          "errores": 0,
+          "promedio_ms": 6415,
+          "p95_ms": 9834
+        }
+      }
+    },
+    {
+      "servidor": "serve",
+      "escenario": "estres",
+      "usuarios_concurrentes": 500,
+      "ramp_up_s": 30,
+      "peticiones_totales": 8500,
+      "peticiones_exitosas": 603,
+      "tasa_exito_pct": 7.09,
+      "promedio_ms": 2524,
+      "p95_ms": 13844,
+      "maximo_ms": 27744,
+      "error_pct": 92.91,
+      "rendimiento_req_s": 54.7,
+      "duracion_s": 155,
+      "solo_exitosas": {
+        "promedio": 11629,
+        "p95": 25152,
+        "maximo": 27512
+      },
+      "sla": "NO CUMPLE",
+      "errores_por_codigo": {
+        "302": 1337,
+        "419": 1,
+        "Non HTTP response code: org.apache.http.conn.HttpHostConnectException": 6559
+      },
+      "por_peticion": {
+        "00 GET /login (CSRF)": {
+          "peticiones": 500,
+          "errores": 285,
+          "promedio_ms": 5901,
+          "p95_ms": 22765
+        },
+        "01 POST /login": {
+          "peticiones": 500,
+          "errores": 442,
+          "promedio_ms": 2003,
+          "p95_ms": 20047
+        },
+        "GET /dashboard": {
+          "peticiones": 2500,
+          "errores": 2393,
+          "promedio_ms": 2199,
+          "p95_ms": 13592
+        },
+        "GET /my-line": {
+          "peticiones": 2500,
+          "errores": 2398,
+          "promedio_ms": 2338,
+          "p95_ms": 13516
+        },
+        "GET /my-account": {
+          "peticiones": 2500,
+          "errores": 2379,
+          "promedio_ms": 2462,
+          "p95_ms": 13560
+        }
+      }
+    },
+    {
+      "servidor": "serve",
+      "escenario": "normal",
+      "usuarios_concurrentes": 200,
+      "ramp_up_s": 30,
+      "peticiones_totales": 3400,
+      "peticiones_exitosas": 589,
+      "tasa_exito_pct": 17.32,
+      "promedio_ms": 5407,
+      "p95_ms": 30009,
+      "maximo_ms": 30019,
+      "error_pct": 82.68,
+      "rendimiento_req_s": 21,
+      "duracion_s": 162,
+      "solo_exitosas": {
+        "promedio": 11993,
+        "p95": 28492,
+        "maximo": 29824
+      },
+      "sla": "NO CUMPLE",
+      "errores_por_codigo": {
+        "302": 397,
+        "Non HTTP response code: java.net.SocketTimeoutException": 288,
+        "Non HTTP response code: org.apache.http.conn.HttpHostConnectException": 2126
+      },
+      "por_peticion": {
+        "00 GET /login (CSRF)": {
+          "peticiones": 200,
+          "errores": 16,
+          "promedio_ms": 16515,
+          "p95_ms": 30015
+        },
+        "01 POST /login": {
+          "peticiones": 200,
+          "errores": 112,
+          "promedio_ms": 21563,
+          "p95_ms": 30017
+        },
+        "GET /dashboard": {
+          "peticiones": 1000,
+          "errores": 892,
+          "promedio_ms": 4252,
+          "p95_ms": 30009
+        },
+        "GET /my-line": {
+          "peticiones": 1000,
+          "errores": 898,
+          "promedio_ms": 3547,
+          "p95_ms": 30004
+        },
+        "GET /my-account": {
+          "peticiones": 1000,
+          "errores": 893,
+          "promedio_ms": 2970,
+          "p95_ms": 28252
+        }
+      }
+    },
+    {
+      "servidor": "serve",
+      "escenario": "pico",
+      "usuarios_concurrentes": 300,
+      "ramp_up_s": 30,
+      "peticiones_totales": 5100,
+      "peticiones_exitosas": 852,
+      "tasa_exito_pct": 16.71,
+      "promedio_ms": 4672,
+      "p95_ms": 20455,
+      "maximo_ms": 30017,
+      "error_pct": 83.29,
+      "rendimiento_req_s": 29.2,
+      "duracion_s": 175,
+      "solo_exitosas": {
+        "promedio": 12247,
+        "p95": 27258,
+        "maximo": 29990
+      },
+      "sla": "NO CUMPLE",
+      "errores_por_codigo": {
+        "302": 1221,
+        "Non HTTP response code: org.apache.http.conn.HttpHostConnectException": 3011,
+        "Non HTTP response code: java.net.SocketTimeoutException": 16
+      },
+      "por_peticion": {
+        "00 GET /login (CSRF)": {
+          "peticiones": 300,
+          "errores": 102,
+          "promedio_ms": 12033,
+          "p95_ms": 29489
+        },
+        "01 POST /login": {
+          "peticiones": 300,
+          "errores": 220,
+          "promedio_ms": 4402,
+          "p95_ms": 24904
+        },
+        "GET /dashboard": {
+          "peticiones": 1500,
+          "errores": 1313,
+          "promedio_ms": 3951,
+          "p95_ms": 16146
+        },
+        "GET /my-line": {
+          "peticiones": 1500,
+          "errores": 1309,
+          "promedio_ms": 4189,
+          "p95_ms": 15757
+        },
+        "GET /my-account": {
+          "peticiones": 1500,
+          "errores": 1304,
+          "promedio_ms": 4459,
+          "p95_ms": 16559
+        }
+      }
+    }
+  ]
+}

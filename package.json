@@ -7,6 +7,7 @@
         "dev": "vite",
         "e2e:env": "node tests/e2e/scripts/setup-env.mjs",
         "e2e:seed": "php artisan migrate:fresh --seed --seeder=E2eSeeder --env=e2e --force",
+        "perf:seed": "php artisan db:seed --class=LoadTestSeeder --env=e2e --force",
         "e2e:serve": "php artisan serve --host=127.0.0.1 --port=8765 --env=e2e",
         "e2e": "cypress run --project tests/e2e --browser electron",
         "e2e:open": "cypress open --project tests/e2e"
