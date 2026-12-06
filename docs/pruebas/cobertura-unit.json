@@ -1,0 +1,162 @@
+{
+    "AccountStatement": {
+        "lineas_total": 41,
+        "lineas_cubiertas": 41,
+        "lineas_pct": 100,
+        "ramas_total": 3,
+        "ramas_cubiertas": 3,
+        "ramas_pct": 100,
+        "caminos_total": 3,
+        "caminos_cubiertos": 3
+    },
+    "AmountInWords": {
+        "lineas_total": 29,
+        "lineas_cubiertas": 29,
+        "lineas_pct": 100,
+        "ramas_total": 37,
+        "ramas_cubiertas": 36,
+        "ramas_pct": 97.3,
+        "caminos_total": 19,
+        "caminos_cubiertos": 17
+    },
+    "AssignmentGenerator": {
+        "lineas_total": 75,
+        "lineas_cubiertas": 75,
+        "lineas_pct": 100,
+        "ramas_total": 45,
+        "ramas_cubiertas": 44,
+        "ramas_pct": 97.78,
+        "caminos_total": 40,
+        "caminos_cubiertos": 23
+    },
+    "AssignmentSchedule": {
+        "lineas_total": 4,
+        "lineas_cubiertas": 4,
+        "lineas_pct": 100,
+        "ramas_total": 10,
+        "ramas_cubiertas": 8,
+        "ramas_pct": 80,
+        "caminos_total": 7,
+        "caminos_cubiertos": 2
+    },
+    "ColorContrast": {
+        "lineas_total": 7,
+        "lineas_cubiertas": 7,
+        "lineas_pct": 100,
+        "ramas_total": 26,
+        "ramas_cubiertas": 22,
+        "ramas_pct": 84.62,
+        "caminos_total": 131,
+        "caminos_cubiertos": 8
+    },
+    "ExcelSafe": {
+        "lineas_total": 2,
+        "lineas_cubiertas": 2,
+        "lineas_pct": 100,
+        "ramas_total": 8,
+        "ramas_cubiertas": 7,
+        "ramas_pct": 87.5,
+        "caminos_total": 5,
+        "caminos_cubiertos": 3
+    },
+    "Fold": {
+        "lineas_total": 6,
+        "lineas_cubiertas": 6,
+        "lineas_pct": 100,
+        "ramas_total": 16,
+        "ramas_cubiertas": 14,
+        "ramas_pct": 87.5,
+        "caminos_total": 9,
+        "caminos_cubiertos": 5
+    },
+    "Geo": {
+        "lineas_total": 10,
+        "lineas_cubiertas": 10,
+        "lineas_pct": 100,
+        "ramas_total": 9,
+        "ramas_cubiertas": 8,
+        "ramas_pct": 88.89,
+        "caminos_total": 5,
+        "caminos_cubiertos": 4
+    },
+    "LineIdentifier": {
+        "lineas_total": 38,
+        "lineas_cubiertas": 36,
+        "lineas_pct": 94.74,
+        "ramas_total": 59,
+        "ramas_cubiertas": 53,
+        "ramas_pct": 89.83,
+        "caminos_total": 42,
+        "caminos_cubiertos": 22
+    },
+    "LinePairing": {
+        "lineas_total": 39,
+        "lineas_cubiertas": 38,
+        "lineas_pct": 97.44,
+        "ramas_total": 26,
+        "ramas_cubiertas": 25,
+        "ramas_pct": 96.15,
+        "caminos_total": 20,
+        "caminos_cubiertos": 13
+    },
+    "MemberRules": {
+        "lineas_total": 57,
+        "lineas_cubiertas": 57,
+        "lineas_pct": 100,
+        "ramas_total": 29,
+        "ramas_cubiertas": 28,
+        "ramas_pct": 96.55,
+        "caminos_total": 17,
+        "caminos_cubiertos": 13
+    },
+    "PaymentBalances": {
+        "lineas_total": 13,
+        "lineas_cubiertas": 13,
+        "lineas_pct": 100,
+        "ramas_total": 7,
+        "ramas_cubiertas": 6,
+        "ramas_pct": 85.71,
+        "caminos_total": 5,
+        "caminos_cubiertos": 4
+    },
+    "ReceiptNumber": {
+        "lineas_total": 9,
+        "lineas_cubiertas": 9,
+        "lineas_pct": 100,
+        "ramas_total": 5,
+        "ramas_cubiertas": 5,
+        "ramas_pct": 100,
+        "caminos_total": 3,
+        "caminos_cubiertos": 3
+    },
+    "RouteCoverage": {
+        "lineas_total": 35,
+        "lineas_cubiertas": 35,
+        "lineas_pct": 100,
+        "ramas_total": 41,
+        "ramas_cubiertas": 36,
+        "ramas_pct": 87.8,
+        "caminos_total": 174,
+        "caminos_cubiertos": 9
+    },
+    "SegmentCandidates": {
+        "lineas_total": 27,
+        "lineas_cubiertas": 27,
+        "lineas_pct": 100,
+        "ramas_total": 5,
+        "ramas_cubiertas": 5,
+        "ramas_pct": 100,
+        "caminos_total": 5,
+        "caminos_cubiertos": 5
+    },
+    "StopRules": {
+        "lineas_total": 29,
+        "lineas_cubiertas": 29,
+        "lineas_pct": 100,
+        "ramas_total": 9,
+        "ramas_cubiertas": 9,
+        "ramas_pct": 100,
+        "caminos_total": 8,
+        "caminos_cubiertos": 8
+    }
+}
