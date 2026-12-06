@@ -1,0 +1,31 @@
+{
+  "spec": "gerente_acceso_denegado.cy.js",
+  "durationMs": 7269,
+  "tests": 3,
+  "passes": 3,
+  "failures": 0,
+  "startedAt": "2026-12-06T22:29:14.129Z",
+  "endedAt": "2026-12-06T22:29:21.398Z",
+  "cases": [
+    {
+      "title": "Gerente: acceso denegado a módulos ajenos > GET /members responde 403",
+      "state": "passed",
+      "displayError": null
+    },
+    {
+      "title": "Gerente: acceso denegado a módulos ajenos > GET /lines responde 403",
+      "state": "passed",
+      "displayError": null
+    },
+    {
+      "title": "Gerente: acceso denegado a módulos ajenos > no ve enlaces a Afiliados ni Líneas en el menú",
+      "state": "passed",
+      "displayError": null
+    }
+  ],
+  "screenshots": [
+    "D:\\Ingenieria-Informatica\\Semestre-07\\INF760-Taller-de-Desarrollo-de-Software\\Proyecto\\webapp\\sindicato-transporte\\docs\\pruebas\\cypress\\screenshots\\gerente_acceso_denegado.cy.js\\acceso-denegado-members.png",
+    "D:\\Ingenieria-Informatica\\Semestre-07\\INF760-Taller-de-Desarrollo-de-Software\\Proyecto\\webapp\\sindicato-transporte\\docs\\pruebas\\cypress\\screenshots\\gerente_acceso_denegado.cy.js\\acceso-denegado-lines.png"
+  ],
+  "video": "D:\\Ingenieria-Informatica\\Semestre-07\\INF760-Taller-de-Desarrollo-de-Software\\Proyecto\\webapp\\sindicato-transporte\\docs\\pruebas\\cypress\\videos\\gerente_acceso_denegado.cy.js.mp4"
+}

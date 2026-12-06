@@ -1,0 +1,31 @@
+{
+  "spec": "afiliado_portal.cy.js",
+  "durationMs": 9273,
+  "tests": 3,
+  "passes": 3,
+  "failures": 0,
+  "startedAt": "2026-12-06T22:28:57.836Z",
+  "endedAt": "2026-12-06T22:29:07.109Z",
+  "cases": [
+    {
+      "title": "Afiliado: portal > ve su estado de cuenta con sus cobros y recibos",
+      "state": "passed",
+      "displayError": null
+    },
+    {
+      "title": "Afiliado: portal > ve su línea asignada de hoy",
+      "state": "passed",
+      "displayError": null
+    },
+    {
+      "title": "Afiliado: portal > no puede entrar a módulos de gestión (403)",
+      "state": "passed",
+      "displayError": null
+    }
+  ],
+  "screenshots": [
+    "D:\\Ingenieria-Informatica\\Semestre-07\\INF760-Taller-de-Desarrollo-de-Software\\Proyecto\\webapp\\sindicato-transporte\\docs\\pruebas\\cypress\\screenshots\\afiliado_portal.cy.js\\mi-cuenta.png",
+    "D:\\Ingenieria-Informatica\\Semestre-07\\INF760-Taller-de-Desarrollo-de-Software\\Proyecto\\webapp\\sindicato-transporte\\docs\\pruebas\\cypress\\screenshots\\afiliado_portal.cy.js\\mi-linea-hoy.png"
+  ],
+  "video": "D:\\Ingenieria-Informatica\\Semestre-07\\INF760-Taller-de-Desarrollo-de-Software\\Proyecto\\webapp\\sindicato-transporte\\docs\\pruebas\\cypress\\videos\\afiliado_portal.cy.js.mp4"
+}

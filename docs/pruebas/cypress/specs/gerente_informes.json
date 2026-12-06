@@ -1,0 +1,31 @@
+{
+  "spec": "gerente_informes.cy.js",
+  "durationMs": 14877,
+  "tests": 3,
+  "passes": 3,
+  "failures": 0,
+  "startedAt": "2026-12-06T22:29:27.569Z",
+  "endedAt": "2026-12-06T22:29:42.446Z",
+  "cases": [
+    {
+      "title": "Gerente: informes y actas > inicia sesión como gerente y ve el menú de su rol",
+      "state": "passed",
+      "displayError": null
+    },
+    {
+      "title": "Gerente: informes y actas > filtra el informe de pagos y exporta a Excel",
+      "state": "passed",
+      "displayError": null
+    },
+    {
+      "title": "Gerente: informes y actas > ve el listado de actas",
+      "state": "passed",
+      "displayError": null
+    }
+  ],
+  "screenshots": [
+    "D:\\Ingenieria-Informatica\\Semestre-07\\INF760-Taller-de-Desarrollo-de-Software\\Proyecto\\webapp\\sindicato-transporte\\docs\\pruebas\\cypress\\screenshots\\gerente_informes.cy.js\\informe-pagos-filtrado.png",
+    "D:\\Ingenieria-Informatica\\Semestre-07\\INF760-Taller-de-Desarrollo-de-Software\\Proyecto\\webapp\\sindicato-transporte\\docs\\pruebas\\cypress\\screenshots\\gerente_informes.cy.js\\actas-listado.png"
+  ],
+  "video": "D:\\Ingenieria-Informatica\\Semestre-07\\INF760-Taller-de-Desarrollo-de-Software\\Proyecto\\webapp\\sindicato-transporte\\docs\\pruebas\\cypress\\videos\\gerente_informes.cy.js.mp4"
+}

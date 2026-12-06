@@ -1,0 +1,27 @@
+{
+  "spec": "admin_usuarios.cy.js",
+  "durationMs": 22692,
+  "tests": 2,
+  "passes": 2,
+  "failures": 0,
+  "startedAt": "2026-12-06T22:28:24.024Z",
+  "endedAt": "2026-12-06T22:28:46.716Z",
+  "cases": [
+    {
+      "title": "Administrador: usuarios y contraseña temporal > crea un usuario secretario con contraseña inicial",
+      "state": "passed",
+      "displayError": null
+    },
+    {
+      "title": "Administrador: usuarios y contraseña temporal > con la contraseña temporal solo puede cambiarla (todo lo demás redirige al perfil)",
+      "state": "passed",
+      "displayError": null
+    }
+  ],
+  "screenshots": [
+    "D:\\Ingenieria-Informatica\\Semestre-07\\INF760-Taller-de-Desarrollo-de-Software\\Proyecto\\webapp\\sindicato-transporte\\docs\\pruebas\\cypress\\screenshots\\admin_usuarios.cy.js\\usuario-formulario.png",
+    "D:\\Ingenieria-Informatica\\Semestre-07\\INF760-Taller-de-Desarrollo-de-Software\\Proyecto\\webapp\\sindicato-transporte\\docs\\pruebas\\cypress\\screenshots\\admin_usuarios.cy.js\\contrasena-temporal-obliga-cambio.png",
+    "D:\\Ingenieria-Informatica\\Semestre-07\\INF760-Taller-de-Desarrollo-de-Software\\Proyecto\\webapp\\sindicato-transporte\\docs\\pruebas\\cypress\\screenshots\\admin_usuarios.cy.js\\contrasena-cambiada-acceso-normal.png"
+  ],
+  "video": "D:\\Ingenieria-Informatica\\Semestre-07\\INF760-Taller-de-Desarrollo-de-Software\\Proyecto\\webapp\\sindicato-transporte\\docs\\pruebas\\cypress\\videos\\admin_usuarios.cy.js.mp4"
+}

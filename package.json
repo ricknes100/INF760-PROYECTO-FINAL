@@ -4,7 +4,12 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "dev": "vite"
+        "dev": "vite",
+        "e2e:env": "node tests/e2e/scripts/setup-env.mjs",
+        "e2e:seed": "php artisan migrate:fresh --seed --seeder=E2eSeeder --env=e2e --force",
+        "e2e:serve": "php artisan serve --host=127.0.0.1 --port=8765 --env=e2e",
+        "e2e": "cypress run --project tests/e2e --browser electron",
+        "e2e:open": "cypress open --project tests/e2e"
     },
     "devDependencies": {
         "@inertiajs/vue3": "^2.0.0",
@@ -13,7 +18,9 @@
         "@vitejs/plugin-vue": "^6.0.0",
         "autoprefixer": "^10.4.12",
         "concurrently": "^9.0.1",
+        "cypress": "^16.5.0",
         "laravel-vite-plugin": "^3.1",
+        "newman": "^6.2.3",
         "postcss": "^8.4.31",
         "tailwindcss": "^3.2.1",
         "vite": "^8.0.0",

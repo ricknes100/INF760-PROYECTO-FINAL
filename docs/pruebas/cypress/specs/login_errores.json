@@ -1,0 +1,36 @@
+{
+  "spec": "login_errores.cy.js",
+  "durationMs": 10429,
+  "tests": 4,
+  "passes": 4,
+  "failures": 0,
+  "startedAt": "2026-12-06T22:29:49.902Z",
+  "endedAt": "2026-12-06T22:30:00.331Z",
+  "cases": [
+    {
+      "title": "Inicio de sesión: errores > contraseña incorrecta muestra el error y no inicia sesión",
+      "state": "passed",
+      "displayError": null
+    },
+    {
+      "title": "Inicio de sesión: errores > correo inexistente muestra el mismo error genérico",
+      "state": "passed",
+      "displayError": null
+    },
+    {
+      "title": "Inicio de sesión: errores > usuario inactivo no entra aunque la contraseña sea correcta",
+      "state": "passed",
+      "displayError": null
+    },
+    {
+      "title": "Inicio de sesión: errores > las rutas protegidas redirigen al login sin sesión",
+      "state": "passed",
+      "displayError": null
+    }
+  ],
+  "screenshots": [
+    "D:\\Ingenieria-Informatica\\Semestre-07\\INF760-Taller-de-Desarrollo-de-Software\\Proyecto\\webapp\\sindicato-transporte\\docs\\pruebas\\cypress\\screenshots\\login_errores.cy.js\\login-credenciales-invalidas.png",
+    "D:\\Ingenieria-Informatica\\Semestre-07\\INF760-Taller-de-Desarrollo-de-Software\\Proyecto\\webapp\\sindicato-transporte\\docs\\pruebas\\cypress\\screenshots\\login_errores.cy.js\\login-usuario-inactivo.png"
+  ],
+  "video": "D:\\Ingenieria-Informatica\\Semestre-07\\INF760-Taller-de-Desarrollo-de-Software\\Proyecto\\webapp\\sindicato-transporte\\docs\\pruebas\\cypress\\videos\\login_errores.cy.js.mp4"
+}
