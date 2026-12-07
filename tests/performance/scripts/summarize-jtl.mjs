@@ -28,13 +28,16 @@ const stats = (ms) => {
 };
 
 const runs = [];
-for (const name of readdirSync(dir).filter((n) => /^(nginx|serve)-(normal|pico|estres)$/.test(n)).sort()) {
+for (const name of readdirSync(dir).filter((n) => /^(nginx|serve)-(normal|pico|estres|exploratorio-\d+)$/.test(n)).sort()) {
     const file = join(dir, name, 'jmeter.jtl');
     if (!existsSync(file)) continue;
     const [header, ...rows] = parseCsv(readFileSync(file, 'utf8')).filter((r) => r.length > 5);
     const ix = Object.fromEntries(header.map((h, i) => [h, i]));
     const s = rows.map((r) => ({ t: +r[ix.timeStamp], ms: +r[ix.elapsed], label: r[ix.label], code: r[ix.responseCode], ok: r[ix.success] === 'true', msg: r[ix.failureMessage] }));
-    const [server, scenario] = name.split('-');
+    const [server, ...rest] = name.split('-');
+    const scenario = rest.join('-');
+    const threads = THREADS[scenario] ?? +scenario.split('-')[1];
+    const oficial = scenario in THREADS;
     const total = s.length, errors = s.filter((x) => !x.ok);
     const start = Math.min(...s.map((x) => x.t)), end = Math.max(...s.map((x) => x.t + x.ms));
     const all = stats(s.map((x) => x.ms)), okOnly = stats(s.filter((x) => x.ok).map((x) => x.ms));
@@ -46,7 +49,7 @@ for (const name of readdirSync(dir).filter((n) => /^(nginx|serve)-(normal|pico|e
         byLabel[l] = { peticiones: sub.length, errores: sub.filter((x) => !x.ok).length, promedio_ms: stats(sub.map((x) => x.ms)).promedio, p95_ms: stats(sub.map((x) => x.ms)).p95 };
     }
     runs.push({
-        servidor: server, escenario: scenario, usuarios_concurrentes: THREADS[scenario], ramp_up_s: 30,
+        servidor: server, escenario: scenario, oficial, usuarios_concurrentes: threads, ramp_up_s: 30,
         peticiones_totales: total, peticiones_exitosas: total - errors.length, tasa_exito_pct: +(100 - errRate).toFixed(2),
         promedio_ms: all.promedio, p95_ms: all.p95, maximo_ms: all.maximo, error_pct: +errRate.toFixed(2),
         rendimiento_req_s: +(total / ((end - start) / 1000)).toFixed(1), duracion_s: Math.round((end - start) / 1000),

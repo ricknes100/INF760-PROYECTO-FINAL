@@ -4,6 +4,7 @@
     {
       "servidor": "nginx",
       "escenario": "estres",
+      "oficial": true,
       "usuarios_concurrentes": 500,
       "ramp_up_s": 30,
       "peticiones_totales": 8500,
@@ -59,7 +60,173 @@
     },
     {
       "servidor": "nginx",
+      "escenario": "exploratorio-100",
+      "oficial": false,
+      "usuarios_concurrentes": 100,
+      "ramp_up_s": 30,
+      "peticiones_totales": 1700,
+      "peticiones_exitosas": 1700,
+      "tasa_exito_pct": 100,
+      "promedio_ms": 1578,
+      "p95_ms": 3822,
+      "maximo_ms": 5529,
+      "error_pct": 0,
+      "rendimiento_req_s": 24.9,
+      "duracion_s": 68,
+      "solo_exitosas": {
+        "promedio": 1578,
+        "p95": 3822,
+        "maximo": 5529
+      },
+      "sla": "NO CUMPLE",
+      "errores_por_codigo": {},
+      "por_peticion": {
+        "00 GET /login (CSRF)": {
+          "peticiones": 100,
+          "errores": 0,
+          "promedio_ms": 1376,
+          "p95_ms": 3025
+        },
+        "01 POST /login": {
+          "peticiones": 100,
+          "errores": 0,
+          "promedio_ms": 1872,
+          "p95_ms": 4210
+        },
+        "GET /dashboard": {
+          "peticiones": 500,
+          "errores": 0,
+          "promedio_ms": 1610,
+          "p95_ms": 3798
+        },
+        "GET /my-line": {
+          "peticiones": 500,
+          "errores": 0,
+          "promedio_ms": 1591,
+          "p95_ms": 3868
+        },
+        "GET /my-account": {
+          "peticiones": 500,
+          "errores": 0,
+          "promedio_ms": 1515,
+          "p95_ms": 3696
+        }
+      }
+    },
+    {
+      "servidor": "nginx",
+      "escenario": "exploratorio-25",
+      "oficial": false,
+      "usuarios_concurrentes": 25,
+      "ramp_up_s": 30,
+      "peticiones_totales": 425,
+      "peticiones_exitosas": 425,
+      "tasa_exito_pct": 100,
+      "promedio_ms": 290,
+      "p95_ms": 624,
+      "maximo_ms": 2455,
+      "error_pct": 0,
+      "rendimiento_req_s": 8.9,
+      "duracion_s": 48,
+      "solo_exitosas": {
+        "promedio": 290,
+        "p95": 624,
+        "maximo": 2455
+      },
+      "sla": "CUMPLE",
+      "errores_por_codigo": {},
+      "por_peticion": {
+        "00 GET /login (CSRF)": {
+          "peticiones": 25,
+          "errores": 0,
+          "promedio_ms": 376,
+          "p95_ms": 1530
+        },
+        "01 POST /login": {
+          "peticiones": 25,
+          "errores": 0,
+          "promedio_ms": 686,
+          "p95_ms": 938
+        },
+        "GET /dashboard": {
+          "peticiones": 125,
+          "errores": 0,
+          "promedio_ms": 236,
+          "p95_ms": 361
+        },
+        "GET /my-line": {
+          "peticiones": 125,
+          "errores": 0,
+          "promedio_ms": 307,
+          "p95_ms": 498
+        },
+        "GET /my-account": {
+          "peticiones": 125,
+          "errores": 0,
+          "promedio_ms": 230,
+          "p95_ms": 358
+        }
+      }
+    },
+    {
+      "servidor": "nginx",
+      "escenario": "exploratorio-50",
+      "oficial": false,
+      "usuarios_concurrentes": 50,
+      "ramp_up_s": 30,
+      "peticiones_totales": 850,
+      "peticiones_exitosas": 850,
+      "tasa_exito_pct": 100,
+      "promedio_ms": 1598,
+      "p95_ms": 5556,
+      "maximo_ms": 11382,
+      "error_pct": 0,
+      "rendimiento_req_s": 11.2,
+      "duracion_s": 76,
+      "solo_exitosas": {
+        "promedio": 1598,
+        "p95": 5556,
+        "maximo": 11382
+      },
+      "sla": "NO CUMPLE",
+      "errores_por_codigo": {},
+      "por_peticion": {
+        "00 GET /login (CSRF)": {
+          "peticiones": 50,
+          "errores": 0,
+          "promedio_ms": 1602,
+          "p95_ms": 5985
+        },
+        "01 POST /login": {
+          "peticiones": 50,
+          "errores": 0,
+          "promedio_ms": 1950,
+          "p95_ms": 5679
+        },
+        "GET /dashboard": {
+          "peticiones": 250,
+          "errores": 0,
+          "promedio_ms": 1621,
+          "p95_ms": 5669
+        },
+        "GET /my-line": {
+          "peticiones": 250,
+          "errores": 0,
+          "promedio_ms": 1514,
+          "p95_ms": 5064
+        },
+        "GET /my-account": {
+          "peticiones": 250,
+          "errores": 0,
+          "promedio_ms": 1589,
+          "p95_ms": 5645
+        }
+      }
+    },
+    {
+      "servidor": "nginx",
       "escenario": "normal",
+      "oficial": true,
       "usuarios_concurrentes": 200,
       "ramp_up_s": 30,
       "peticiones_totales": 3400,
@@ -114,6 +281,7 @@
     {
       "servidor": "nginx",
       "escenario": "pico",
+      "oficial": true,
       "usuarios_concurrentes": 300,
       "ramp_up_s": 30,
       "peticiones_totales": 5100,
@@ -168,6 +336,7 @@
     {
       "servidor": "serve",
       "escenario": "estres",
+      "oficial": true,
       "usuarios_concurrentes": 500,
       "ramp_up_s": 30,
       "peticiones_totales": 8500,
@@ -226,6 +395,7 @@
     {
       "servidor": "serve",
       "escenario": "normal",
+      "oficial": true,
       "usuarios_concurrentes": 200,
       "ramp_up_s": 30,
       "peticiones_totales": 3400,
@@ -284,6 +454,7 @@
     {
       "servidor": "serve",
       "escenario": "pico",
+      "oficial": true,
       "usuarios_concurrentes": 300,
       "ramp_up_s": 30,
       "peticiones_totales": 5100,

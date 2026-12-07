@@ -1,0 +1,851 @@
+timeStamp,elapsed,label,responseCode,responseMessage,threadName,dataType,success,failureMessage,bytes,sentBytes,grpThreads,allThreads,URL,Latency,IdleTime,Connect
+1796603835277,286,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-5,text,true,,51713,230,5,5,http://127.0.0.1:8765/login,279,0,3
+1796603834083,1482,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-3,text,true,,51713,230,5,5,http://127.0.0.1:8765/login,1473,0,3
+1796603834688,871,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-4,text,true,,51713,230,5,5,http://127.0.0.1:8765/login,868,0,2
+1796603833491,2068,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-2,text,true,,51713,230,5,5,http://127.0.0.1:8765/login,2065,0,4
+1796603833172,2381,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-1,text,true,,51713,230,5,5,http://127.0.0.1:8765/login,2378,0,71
+1796603835881,186,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-6,text,true,,51713,230,6,6,http://127.0.0.1:8765/login,181,0,3
+1796603836463,160,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-7,text,true,,51713,230,7,7,http://127.0.0.1:8765/login,157,0,3
+1796603835595,1106,01 POST /login,302,Found,Usuarios concurrentes 1-3,text,true,,1581,1448,7,7,http://127.0.0.1:8765/login,1106,0,0
+1796603835593,1113,01 POST /login,302,Found,Usuarios concurrentes 1-4,text,true,,1581,1448,7,7,http://127.0.0.1:8765/login,1113,0,0
+1796603835593,1114,01 POST /login,302,Found,Usuarios concurrentes 1-1,text,true,,1581,1448,7,7,http://127.0.0.1:8765/login,1113,0,0
+1796603835593,1128,01 POST /login,302,Found,Usuarios concurrentes 1-2,text,true,,1581,1448,7,7,http://127.0.0.1:8765/login,1128,0,0
+1796603835593,1141,01 POST /login,302,Found,Usuarios concurrentes 1-5,text,true,,1581,1448,7,7,http://127.0.0.1:8765/login,1141,0,0
+1796603836071,841,01 POST /login,302,Found,Usuarios concurrentes 1-6,text,true,,1581,1448,7,7,http://127.0.0.1:8765/login,840,0,0
+1796603836628,612,01 POST /login,302,Found,Usuarios concurrentes 1-7,text,true,,1581,1448,8,8,http://127.0.0.1:8765/login,612,0,0
+1796603837659,194,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-9,text,true,,51713,230,9,9,http://127.0.0.1:8765/login,189,0,3
+1796603837738,363,GET /dashboard,200,OK,Usuarios concurrentes 1-5,text,true,,52063,963,9,9,http://127.0.0.1:8765/dashboard,360,0,0
+1796603837713,395,GET /dashboard,200,OK,Usuarios concurrentes 1-1,text,true,,52063,963,9,9,http://127.0.0.1:8765/dashboard,386,0,0
+1796603837713,399,GET /dashboard,200,OK,Usuarios concurrentes 1-3,text,true,,52063,963,9,9,http://127.0.0.1:8765/dashboard,394,0,0
+1796603837713,404,GET /dashboard,200,OK,Usuarios concurrentes 1-4,text,true,,52063,963,9,9,http://127.0.0.1:8765/dashboard,395,0,0
+1796603837730,393,GET /dashboard,200,OK,Usuarios concurrentes 1-2,text,true,,52063,963,9,9,http://127.0.0.1:8765/dashboard,389,0,0
+1796603837918,252,GET /dashboard,200,OK,Usuarios concurrentes 1-6,text,true,,52063,963,9,9,http://127.0.0.1:8765/dashboard,248,0,0
+1796603838245,129,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-10,text,true,,51713,230,10,10,http://127.0.0.1:8765/login,125,0,3
+1796603838242,208,GET /dashboard,200,OK,Usuarios concurrentes 1-7,text,true,,52063,963,10,10,http://127.0.0.1:8765/dashboard,205,0,0
+1796603837859,618,01 POST /login,302,Found,Usuarios concurrentes 1-9,text,true,,1581,1448,10,10,http://127.0.0.1:8765/login,618,0,0
+1796603837060,1556,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-8,text,true,,51713,230,10,10,http://127.0.0.1:8765/login,1554,0,4
+1796603838379,474,01 POST /login,302,Found,Usuarios concurrentes 1-10,text,true,,1581,1448,11,11,http://127.0.0.1:8765/login,474,0,0
+1796603838841,116,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-11,text,true,,51713,230,11,11,http://127.0.0.1:8765/login,114,0,3
+1796603838616,472,01 POST /login,302,Found,Usuarios concurrentes 1-8,text,true,,1581,1448,11,11,http://127.0.0.1:8765/login,472,0,0
+1796603838960,650,01 POST /login,302,Found,Usuarios concurrentes 1-11,text,true,,1581,1448,12,12,http://127.0.0.1:8765/login,649,0,0
+1796603839124,560,GET /my-line,200,OK,Usuarios concurrentes 1-4,text,true,,55877,961,12,12,http://127.0.0.1:8765/my-line,554,0,0
+1796603839439,246,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-12,text,true,,51713,230,12,12,http://127.0.0.1:8765/login,237,0,9
+1796603839124,562,GET /my-line,200,OK,Usuarios concurrentes 1-2,text,true,,55877,961,12,12,http://127.0.0.1:8765/my-line,554,0,0
+1796603839125,563,GET /my-line,200,OK,Usuarios concurrentes 1-1,text,true,,55877,961,12,12,http://127.0.0.1:8765/my-line,557,0,0
+1796603839181,509,GET /my-line,200,OK,Usuarios concurrentes 1-6,text,true,,55877,961,12,12,http://127.0.0.1:8765/my-line,499,0,0
+1796603839125,572,GET /my-line,200,OK,Usuarios concurrentes 1-3,text,true,,55877,961,12,12,http://127.0.0.1:8765/my-line,559,0,0
+1796603839488,380,GET /dashboard,200,OK,Usuarios concurrentes 1-9,text,true,,52063,963,12,12,http://127.0.0.1:8765/dashboard,379,0,0
+1796603839459,410,GET /my-line,200,OK,Usuarios concurrentes 1-7,text,true,,55877,961,12,12,http://127.0.0.1:8765/my-line,408,0,0
+1796603839862,174,GET /dashboard,200,OK,Usuarios concurrentes 1-10,text,true,,52063,963,12,12,http://127.0.0.1:8765/dashboard,171,0,0
+1796603839688,584,01 POST /login,302,Found,Usuarios concurrentes 1-12,text,true,,1581,1448,13,13,http://127.0.0.1:8765/login,584,0,0
+1796603840044,260,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-13,text,true,,51713,230,13,13,http://127.0.0.1:8765/login,256,0,3
+1796603840091,266,GET /dashboard,200,OK,Usuarios concurrentes 1-8,text,true,,52063,963,13,13,http://127.0.0.1:8765/dashboard,262,0,0
+1796603840634,203,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-14,text,true,,51713,230,14,14,http://127.0.0.1:8765/login,200,0,3
+1796603840616,243,GET /dashboard,200,OK,Usuarios concurrentes 1-11,text,true,,52063,963,14,14,http://127.0.0.1:8765/dashboard,239,0,0
+1796603840696,258,GET /my-account,200,OK,Usuarios concurrentes 1-4,text,true,,51735,964,14,14,http://127.0.0.1:8765/my-account,253,0,0
+1796603840308,691,01 POST /login,302,Found,Usuarios concurrentes 1-13,text,true,,1581,1448,14,14,http://127.0.0.1:8765/login,691,0,0
+1796603840694,312,GET /my-account,200,OK,Usuarios concurrentes 1-1,text,true,,51735,964,14,14,http://127.0.0.1:8765/my-account,308,0,0
+1796603840706,310,GET /my-account,200,OK,Usuarios concurrentes 1-3,text,true,,51735,964,14,14,http://127.0.0.1:8765/my-account,305,0,0
+1796603840693,334,GET /my-account,200,OK,Usuarios concurrentes 1-2,text,true,,51735,964,14,14,http://127.0.0.1:8765/my-account,328,0,0
+1796603839107,2023,GET /my-line,200,OK,Usuarios concurrentes 1-5,text,true,,55877,961,14,14,http://127.0.0.1:8765/my-line,2018,0,0
+1796603840873,273,GET /my-line,200,OK,Usuarios concurrentes 1-9,text,true,,55877,961,14,14,http://127.0.0.1:8765/my-line,266,0,0
+1796603840873,317,GET /my-account,200,OK,Usuarios concurrentes 1-7,text,true,,51735,964,14,14,http://127.0.0.1:8765/my-account,313,0,0
+1796603840707,532,GET /my-account,200,OK,Usuarios concurrentes 1-6,text,true,,51735,964,15,15,http://127.0.0.1:8765/my-account,527,0,0
+1796603841047,213,GET /my-line,200,OK,Usuarios concurrentes 1-10,text,true,,55877,961,15,15,http://127.0.0.1:8765/my-line,210,0,0
+1796603841232,125,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-15,text,true,,51713,230,15,15,http://127.0.0.1:8765/login,122,0,3
+1796603841278,215,GET /dashboard,200,OK,Usuarios concurrentes 1-12,text,true,,52063,963,15,15,http://127.0.0.1:8765/dashboard,212,0,0
+1796603840840,721,01 POST /login,302,Found,Usuarios concurrentes 1-14,text,true,,1581,1448,15,15,http://127.0.0.1:8765/login,721,0,0
+1796603841370,192,GET /my-line,200,OK,Usuarios concurrentes 1-8,text,true,,55877,961,15,15,http://127.0.0.1:8765/my-line,188,0,0
+1796603841830,126,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-16,text,true,,51713,230,16,16,http://127.0.0.1:8765/login,123,0,2
+1796603841364,623,01 POST /login,302,Found,Usuarios concurrentes 1-15,text,true,,1581,1448,16,16,http://127.0.0.1:8765/login,623,0,0
+1796603841868,228,GET /my-line,200,OK,Usuarios concurrentes 1-11,text,true,,55877,961,16,16,http://127.0.0.1:8765/my-line,223,0,0
+1796603841966,241,GET /dashboard,200,OK,Usuarios concurrentes 1-4,text,true,,52063,963,16,16,http://127.0.0.1:8765/dashboard,237,0,0
+1796603842006,511,GET /dashboard,200,OK,Usuarios concurrentes 1-13,text,true,,52063,963,17,17,http://127.0.0.1:8765/dashboard,502,0,0
+1796603842251,267,GET /dashboard,200,OK,Usuarios concurrentes 1-6,text,true,,52063,963,17,17,http://127.0.0.1:8765/dashboard,265,0,0
+1796603842041,478,GET /dashboard,200,OK,Usuarios concurrentes 1-2,text,true,,52063,963,17,17,http://127.0.0.1:8765/dashboard,468,0,0
+1796603842024,496,GET /dashboard,200,OK,Usuarios concurrentes 1-1,text,true,,52063,963,17,17,http://127.0.0.1:8765/dashboard,491,0,0
+1796603842033,488,GET /dashboard,200,OK,Usuarios concurrentes 1-3,text,true,,52063,963,17,17,http://127.0.0.1:8765/dashboard,478,0,0
+1796603842144,379,GET /my-account,200,OK,Usuarios concurrentes 1-5,text,true,,51735,964,17,17,http://127.0.0.1:8765/my-account,368,0,0
+1796603842157,367,GET /my-account,200,OK,Usuarios concurrentes 1-9,text,true,,51735,964,17,17,http://127.0.0.1:8765/my-account,357,0,0
+1796603842424,247,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-17,text,true,,51713,230,17,17,http://127.0.0.1:8765/login,243,0,4
+1796603842272,454,GET /my-account,200,OK,Usuarios concurrentes 1-10,text,true,,51735,964,17,17,http://127.0.0.1:8765/my-account,450,0,0
+1796603842194,547,GET /dashboard,200,OK,Usuarios concurrentes 1-7,text,true,,52063,963,17,17,http://127.0.0.1:8765/dashboard,543,0,0
+1796603842499,274,GET /my-line,200,OK,Usuarios concurrentes 1-12,text,true,,55877,961,17,17,http://127.0.0.1:8765/my-line,272,0,0
+1796603842567,207,GET /my-account,200,OK,Usuarios concurrentes 1-8,text,true,,51735,964,17,17,http://127.0.0.1:8765/my-account,202,0,0
+1796603842567,226,GET /dashboard,200,OK,Usuarios concurrentes 1-14,text,true,,52063,963,17,17,http://127.0.0.1:8765/dashboard,223,0,0
+1796603842990,204,GET /dashboard,200,OK,Usuarios concurrentes 1-15,text,true,,52063,963,18,18,http://127.0.0.1:8765/dashboard,199,0,0
+1796603842674,547,01 POST /login,302,Found,Usuarios concurrentes 1-17,text,true,,1581,1448,18,18,http://127.0.0.1:8765/login,547,0,0
+1796603843016,226,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-18,text,true,,51713,230,18,18,http://127.0.0.1:8765/login,222,0,3
+1796603843099,203,GET /my-account,200,OK,Usuarios concurrentes 1-11,text,true,,51735,964,18,18,http://127.0.0.1:8765/my-account,199,0,0
+1796603843217,191,GET /my-line,200,OK,Usuarios concurrentes 1-4,text,true,,55877,961,18,18,http://127.0.0.1:8765/my-line,188,0,0
+1796603843521,249,GET /my-line,200,OK,Usuarios concurrentes 1-13,text,true,,55877,961,19,19,http://127.0.0.1:8765/my-line,246,0,0
+1796603843534,257,GET /dashboard,200,OK,Usuarios concurrentes 1-9,text,true,,52063,963,19,19,http://127.0.0.1:8765/dashboard,244,0,0
+1796603843534,260,GET /my-line,200,OK,Usuarios concurrentes 1-3,text,true,,55877,961,19,19,http://127.0.0.1:8765/my-line,256,0,0
+1796603843535,260,GET /my-line,200,OK,Usuarios concurrentes 1-1,text,true,,55877,961,19,19,http://127.0.0.1:8765/my-line,257,0,0
+1796603843534,265,GET /dashboard,200,OK,Usuarios concurrentes 1-5,text,true,,52063,963,19,19,http://127.0.0.1:8765/dashboard,259,0,0
+1796603843534,269,GET /my-line,200,OK,Usuarios concurrentes 1-2,text,true,,55877,961,19,19,http://127.0.0.1:8765/my-line,268,0,0
+1796603843247,610,01 POST /login,302,Found,Usuarios concurrentes 1-18,text,true,,1581,1448,19,19,http://127.0.0.1:8765/login,610,0,0
+1796603843621,321,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-19,text,true,,51713,230,19,19,http://127.0.0.1:8765/login,319,0,5
+1796603843534,481,GET /my-line,200,OK,Usuarios concurrentes 1-6,text,true,,55877,961,19,19,http://127.0.0.1:8765/my-line,476,0,0
+1796603843782,234,GET /dashboard,200,OK,Usuarios concurrentes 1-8,text,true,,52063,963,19,19,http://127.0.0.1:8765/dashboard,227,0,0
+1796603843796,222,GET /my-line,200,OK,Usuarios concurrentes 1-14,text,true,,55877,961,19,19,http://127.0.0.1:8765/my-line,216,0,0
+1796603843754,271,GET /my-line,200,OK,Usuarios concurrentes 1-7,text,true,,55877,961,19,19,http://127.0.0.1:8765/my-line,267,0,0
+1796603843783,294,GET /my-account,200,OK,Usuarios concurrentes 1-12,text,true,,51735,964,19,19,http://127.0.0.1:8765/my-account,290,0,0
+1796603841960,2170,01 POST /login,302,Found,Usuarios concurrentes 1-16,text,true,,1581,1448,19,19,http://127.0.0.1:8765/login,2170,0,0
+1796603844220,132,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-20,text,true,,51713,230,20,20,http://127.0.0.1:8765/login,127,0,3
+1796603843740,621,GET /dashboard,200,OK,Usuarios concurrentes 1-10,text,true,,52063,963,20,20,http://127.0.0.1:8765/dashboard,613,0,0
+1796603844201,205,GET /my-line,200,OK,Usuarios concurrentes 1-15,text,true,,55877,961,20,20,http://127.0.0.1:8765/my-line,202,0,0
+1796603844315,193,GET /dashboard,200,OK,Usuarios concurrentes 1-11,text,true,,52063,963,20,20,http://127.0.0.1:8765/dashboard,189,0,0
+1796603843948,591,01 POST /login,302,Found,Usuarios concurrentes 1-19,text,true,,1581,1448,20,20,http://127.0.0.1:8765/login,591,0,0
+1796603844419,173,GET /my-account,200,OK,Usuarios concurrentes 1-4,text,true,,51735,964,20,20,http://127.0.0.1:8765/my-account,170,0,0
+1796603844356,584,01 POST /login,302,Found,Usuarios concurrentes 1-20,text,true,,1581,1448,21,21,http://127.0.0.1:8765/login,584,0,0
+1796603844803,219,GET /my-account,200,OK,Usuarios concurrentes 1-1,text,true,,51735,964,21,21,http://127.0.0.1:8765/my-account,214,0,0
+1796603844779,246,GET /my-account,200,OK,Usuarios concurrentes 1-13,text,true,,51735,964,21,21,http://127.0.0.1:8765/my-account,241,0,0
+1796603844819,224,GET /my-account,200,OK,Usuarios concurrentes 1-2,text,true,,51735,964,21,21,http://127.0.0.1:8765/my-account,221,0,0
+1796603844803,243,GET /my-account,200,OK,Usuarios concurrentes 1-3,text,true,,51735,964,21,21,http://127.0.0.1:8765/my-account,227,0,0
+1796603844805,253,GET /my-line,200,OK,Usuarios concurrentes 1-9,text,true,,55877,961,21,21,http://127.0.0.1:8765/my-line,250,0,0
+1796603844803,268,GET /my-line,200,OK,Usuarios concurrentes 1-5,text,true,,55877,961,21,21,http://127.0.0.1:8765/my-line,261,0,0
+1796603845031,424,GET /my-account,200,OK,Usuarios concurrentes 1-6,text,true,,51735,964,22,22,http://127.0.0.1:8765/my-account,417,0,0
+1796603845031,425,GET /my-account,200,OK,Usuarios concurrentes 1-7,text,true,,51735,964,22,22,http://127.0.0.1:8765/my-account,418,0,0
+1796603844806,653,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-21,text,true,,51713,230,22,22,http://127.0.0.1:8765/login,646,0,3
+1796603845032,428,GET /my-account,200,OK,Usuarios concurrentes 1-14,text,true,,51735,964,22,22,http://127.0.0.1:8765/my-account,422,0,0
+1796603844862,610,GET /dashboard,200,OK,Usuarios concurrentes 1-18,text,true,,52063,963,22,22,http://127.0.0.1:8765/dashboard,605,0,0
+1796603845086,390,GET /dashboard,200,OK,Usuarios concurrentes 1-12,text,true,,52063,963,22,22,http://127.0.0.1:8765/dashboard,385,0,0
+1796603845031,490,GET /my-line,200,OK,Usuarios concurrentes 1-8,text,true,,55877,961,22,22,http://127.0.0.1:8765/my-line,486,0,0
+1796603845417,198,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-22,text,true,,51713,230,22,22,http://127.0.0.1:8765/login,191,0,5
+1796603845414,265,GET /my-account,200,OK,Usuarios concurrentes 1-15,text,true,,51735,964,22,22,http://127.0.0.1:8765/my-account,260,0,0
+1796603845512,253,GET /my-line,200,OK,Usuarios concurrentes 1-11,text,true,,55877,961,22,22,http://127.0.0.1:8765/my-line,248,0,0
+1796603845366,401,GET /my-line,200,OK,Usuarios concurrentes 1-10,text,true,,55877,961,22,22,http://127.0.0.1:8765/my-line,396,0,0
+1796603845543,247,GET /dashboard,200,OK,Usuarios concurrentes 1-19,text,true,,52063,963,22,22,http://127.0.0.1:8765/dashboard,245,0,0
+1796603845599,216,GET /dashboard,200,OK,Usuarios concurrentes 1-4,text,true,,52063,963,22,22,http://127.0.0.1:8765/dashboard,211,0,0
+1796603844232,1724,GET /dashboard,200,OK,Usuarios concurrentes 1-17,text,true,,52063,963,22,22,http://127.0.0.1:8765/dashboard,1720,0,0
+1796603845464,698,01 POST /login,302,Found,Usuarios concurrentes 1-21,text,true,,1581,1448,23,23,http://127.0.0.1:8765/login,697,0,0
+1796603845144,1070,GET /dashboard,200,OK,Usuarios concurrentes 1-16,text,true,,52063,963,23,23,http://127.0.0.1:8765/dashboard,1065,0,0
+1796603845958,260,GET /dashboard,200,OK,Usuarios concurrentes 1-20,text,true,,52063,963,23,23,http://127.0.0.1:8765/dashboard,255,0,0
+1796603845618,642,01 POST /login,302,Found,Usuarios concurrentes 1-22,text,true,,1581,1448,23,23,http://127.0.0.1:8765/login,642,0,0
+1796603846005,285,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-23,text,true,,51713,230,23,23,http://127.0.0.1:8765/login,282,0,2
+1796603846051,293,GET /dashboard,200,OK,Usuarios concurrentes 1-2,text,true,,52063,963,23,23,http://127.0.0.1:8765/dashboard,290,0,0
+1796603846038,312,GET /dashboard,200,OK,Usuarios concurrentes 1-13,text,true,,52063,963,23,23,http://127.0.0.1:8765/dashboard,307,0,0
+1796603846038,317,GET /dashboard,200,OK,Usuarios concurrentes 1-1,text,true,,52063,963,23,23,http://127.0.0.1:8765/dashboard,311,0,0
+1796603846078,446,GET /my-account,200,OK,Usuarios concurrentes 1-5,text,true,,51735,964,23,23,http://127.0.0.1:8765/my-account,440,0,0
+1796603846063,481,GET /my-account,200,OK,Usuarios concurrentes 1-9,text,true,,51735,964,23,23,http://127.0.0.1:8765/my-account,479,0,0
+1796603846065,519,GET /dashboard,200,OK,Usuarios concurrentes 1-3,text,true,,52063,963,23,23,http://127.0.0.1:8765/dashboard,514,0,0
+1796603846471,278,GET /dashboard,200,OK,Usuarios concurrentes 1-14,text,true,,52063,963,24,24,http://127.0.0.1:8765/dashboard,271,0,0
+1796603846471,302,GET /dashboard,200,OK,Usuarios concurrentes 1-7,text,true,,52063,963,24,24,http://127.0.0.1:8765/dashboard,298,0,0
+1796603846488,307,GET /my-line,200,OK,Usuarios concurrentes 1-18,text,true,,55877,961,24,24,http://127.0.0.1:8765/my-line,302,0,0
+1796603846535,272,GET /my-account,200,OK,Usuarios concurrentes 1-8,text,true,,51735,964,24,24,http://127.0.0.1:8765/my-account,267,0,0
+1796603846605,215,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-24,text,true,,51713,230,24,24,http://127.0.0.1:8765/login,207,0,3
+1796603846471,356,GET /dashboard,200,OK,Usuarios concurrentes 1-6,text,true,,52063,963,24,24,http://127.0.0.1:8765/dashboard,342,0,0
+1796603846693,326,GET /dashboard,200,OK,Usuarios concurrentes 1-15,text,true,,52063,963,24,24,http://127.0.0.1:8765/dashboard,320,0,0
+1796603846488,608,GET /my-line,200,OK,Usuarios concurrentes 1-12,text,true,,55877,961,24,24,http://127.0.0.1:8765/my-line,603,0,0
+1796603846775,339,GET /my-account,200,OK,Usuarios concurrentes 1-10,text,true,,51735,964,24,24,http://127.0.0.1:8765/my-account,334,0,0
+1796603846775,393,GET /my-account,200,OK,Usuarios concurrentes 1-11,text,true,,51735,964,24,24,http://127.0.0.1:8765/my-account,382,0,0
+1796603846294,887,01 POST /login,302,Found,Usuarios concurrentes 1-23,text,true,,1581,1448,24,24,http://127.0.0.1:8765/login,886,0,0
+1796603846820,364,GET /my-line,200,OK,Usuarios concurrentes 1-4,text,true,,55877,961,24,24,http://127.0.0.1:8765/my-line,357,0,0
+1796603846806,382,GET /my-line,200,OK,Usuarios concurrentes 1-19,text,true,,55877,961,24,24,http://127.0.0.1:8765/my-line,377,0,0
+1796603847195,218,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-25,text,true,,51713,230,25,25,http://127.0.0.1:8765/login,213,0,5
+1796603847167,337,GET /dashboard,200,OK,Usuarios concurrentes 1-21,text,true,,52063,963,25,25,http://127.0.0.1:8765/dashboard,328,0,0
+1796603847220,293,GET /my-line,200,OK,Usuarios concurrentes 1-16,text,true,,55877,961,25,25,http://127.0.0.1:8765/my-line,290,0,0
+1796603846969,546,GET /my-line,200,OK,Usuarios concurrentes 1-17,text,true,,55877,961,25,25,http://127.0.0.1:8765/my-line,539,0,0
+1796603847232,316,GET /my-line,200,OK,Usuarios concurrentes 1-20,text,true,,55877,961,25,25,http://127.0.0.1:8765/my-line,310,0,0
+1796603847273,297,GET /dashboard,200,OK,Usuarios concurrentes 1-22,text,true,,52063,963,25,25,http://127.0.0.1:8765/dashboard,287,0,0
+1796603847351,333,GET /my-line,200,OK,Usuarios concurrentes 1-2,text,true,,55877,961,25,25,http://127.0.0.1:8765/my-line,326,0,0
+1796603847366,454,GET /my-line,200,OK,Usuarios concurrentes 1-13,text,true,,55877,961,26,26,http://127.0.0.1:8765/my-line,443,0,0
+1796603846824,1028,01 POST /login,302,Found,Usuarios concurrentes 1-24,text,true,,1581,1448,26,26,http://127.0.0.1:8765/login,1028,0,0
+1796603847559,306,GET /dashboard,200,OK,Usuarios concurrentes 1-9,text,true,,52063,963,26,26,http://127.0.0.1:8765/dashboard,301,0,0
+1796603847535,331,GET /dashboard,200,OK,Usuarios concurrentes 1-5,text,true,,52063,963,26,26,http://127.0.0.1:8765/dashboard,323,0,0
+1796603847592,350,GET /my-line,200,OK,Usuarios concurrentes 1-3,text,true,,55877,961,26,26,http://127.0.0.1:8765/my-line,346,0,0
+1796603847366,641,GET /my-line,200,OK,Usuarios concurrentes 1-1,text,true,,55877,961,26,26,http://127.0.0.1:8765/my-line,638,0,0
+1796603847760,326,GET /my-line,200,OK,Usuarios concurrentes 1-14,text,true,,55877,961,26,26,http://127.0.0.1:8765/my-line,320,0,0
+1796603847841,280,GET /my-line,200,OK,Usuarios concurrentes 1-6,text,true,,55877,961,26,26,http://127.0.0.1:8765/my-line,270,0,0
+1796603847814,312,GET /dashboard,200,OK,Usuarios concurrentes 1-8,text,true,,52063,963,26,26,http://127.0.0.1:8765/dashboard,308,0,0
+1796603847804,340,GET /my-account,200,OK,Usuarios concurrentes 1-18,text,true,,51735,964,26,26,http://127.0.0.1:8765/my-account,336,0,0
+1796603847785,452,GET /my-line,200,OK,Usuarios concurrentes 1-7,text,true,,55877,961,26,26,http://127.0.0.1:8765/my-line,448,0,0
+1796603847416,1004,01 POST /login,302,Found,Usuarios concurrentes 1-25,text,true,,1581,1448,27,27,http://127.0.0.1:8765/login,1003,0,0
+1796603847789,653,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-26,text,true,,51713,230,27,27,http://127.0.0.1:8765/login,649,0,3
+1796603848103,352,GET /my-account,200,OK,Usuarios concurrentes 1-12,text,true,,51735,964,27,27,http://127.0.0.1:8765/my-account,344,0,0
+1796603848176,281,GET /dashboard,200,OK,Usuarios concurrentes 1-11,text,true,,52063,963,27,27,http://127.0.0.1:8765/dashboard,279,0,0
+1796603848188,277,GET /dashboard,200,OK,Usuarios concurrentes 1-23,text,true,,52063,963,27,27,http://127.0.0.1:8765/dashboard,271,0,0
+1796603848124,343,GET /dashboard,200,OK,Usuarios concurrentes 1-10,text,true,,52063,963,27,27,http://127.0.0.1:8765/dashboard,339,0,0
+1796603848025,466,GET /my-line,200,OK,Usuarios concurrentes 1-15,text,true,,55877,961,27,27,http://127.0.0.1:8765/my-line,462,0,0
+1796603848390,166,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-27,text,true,,51713,230,27,27,http://127.0.0.1:8765/login,159,0,2
+1796603848190,461,GET /my-account,200,OK,Usuarios concurrentes 1-4,text,true,,51735,964,27,27,http://127.0.0.1:8765/my-account,455,0,0
+1796603848200,490,GET /my-account,200,OK,Usuarios concurrentes 1-19,text,true,,51735,964,27,27,http://127.0.0.1:8765/my-account,485,0,0
+1796603848518,206,GET /my-account,200,OK,Usuarios concurrentes 1-16,text,true,,51735,964,27,27,http://127.0.0.1:8765/my-account,202,0,0
+1796603848518,216,GET /my-account,200,OK,Usuarios concurrentes 1-17,text,true,,51735,964,27,27,http://127.0.0.1:8765/my-account,211,0,0
+1796603848510,253,GET /my-line,200,OK,Usuarios concurrentes 1-21,text,true,,55877,961,27,27,http://127.0.0.1:8765/my-line,250,0,0
+1796603848551,224,GET /my-account,200,OK,Usuarios concurrentes 1-20,text,true,,51735,964,27,27,http://127.0.0.1:8765/my-account,221,0,0
+1796603848693,155,GET /my-account,200,OK,Usuarios concurrentes 1-2,text,true,,51735,964,27,27,http://127.0.0.1:8765/my-account,153,0,0
+1796603848571,437,GET /my-line,200,OK,Usuarios concurrentes 1-22,text,true,,55877,961,28,28,http://127.0.0.1:8765/my-line,431,0,0
+1796603848826,186,GET /my-account,200,OK,Usuarios concurrentes 1-13,text,true,,51735,964,28,28,http://127.0.0.1:8765/my-account,181,0,0
+1796603848869,229,GET /my-line,200,OK,Usuarios concurrentes 1-5,text,true,,55877,961,28,28,http://127.0.0.1:8765/my-line,224,0,0
+1796603848867,238,GET /my-line,200,OK,Usuarios concurrentes 1-9,text,true,,55877,961,28,28,http://127.0.0.1:8765/my-line,234,0,0
+1796603848951,215,GET /my-account,200,OK,Usuarios concurrentes 1-3,text,true,,51735,964,28,28,http://127.0.0.1:8765/my-account,206,0,0
+1796603848443,759,01 POST /login,302,Found,Usuarios concurrentes 1-26,text,true,,1581,1448,28,28,http://127.0.0.1:8765/login,758,0,0
+1796603848990,303,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-28,text,true,,51713,230,28,28,http://127.0.0.1:8765/login,297,0,5
+1796603849014,280,GET /my-account,200,OK,Usuarios concurrentes 1-1,text,true,,51735,964,28,28,http://127.0.0.1:8765/my-account,274,0,0
+1796603849088,217,GET /my-account,200,OK,Usuarios concurrentes 1-14,text,true,,51735,964,28,28,http://127.0.0.1:8765/my-account,209,0,0
+1796603848559,775,01 POST /login,302,Found,Usuarios concurrentes 1-27,text,true,,1581,1448,28,28,http://127.0.0.1:8765/login,775,0,0
+1796603849127,231,GET /my-account,200,OK,Usuarios concurrentes 1-6,text,true,,51735,964,28,28,http://127.0.0.1:8765/my-account,226,0,0
+1796603849131,288,GET /my-line,200,OK,Usuarios concurrentes 1-8,text,true,,55877,961,28,28,http://127.0.0.1:8765/my-line,281,0,0
+1796603849239,255,GET /my-account,200,OK,Usuarios concurrentes 1-7,text,true,,51735,964,28,28,http://127.0.0.1:8765/my-account,251,0,0
+1796603849152,450,GET /dashboard,200,OK,Usuarios concurrentes 1-18,text,true,,52063,963,29,29,http://127.0.0.1:8765/dashboard,440,0,0
+1796603849435,274,GET /dashboard,200,OK,Usuarios concurrentes 1-25,text,true,,52063,963,29,29,http://127.0.0.1:8765/dashboard,267,0,0
+1796603849460,253,GET /dashboard,200,OK,Usuarios concurrentes 1-12,text,true,,52063,963,29,29,http://127.0.0.1:8765/dashboard,246,0,0
+1796603849501,220,GET /my-account,200,OK,Usuarios concurrentes 1-15,text,true,,51735,964,29,29,http://127.0.0.1:8765/my-account,216,0,0
+1796603849460,262,GET /my-line,200,OK,Usuarios concurrentes 1-11,text,true,,55877,961,29,29,http://127.0.0.1:8765/my-line,256,0,0
+1796603849476,251,GET /my-line,200,OK,Usuarios concurrentes 1-10,text,true,,55877,961,29,29,http://127.0.0.1:8765/my-line,248,0,0
+1796603849588,299,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-29,text,true,,51713,230,29,29,http://127.0.0.1:8765/login,293,0,5
+1796603849654,266,GET /dashboard,200,OK,Usuarios concurrentes 1-4,text,true,,52063,963,29,29,http://127.0.0.1:8765/dashboard,258,0,0
+1796603849746,244,GET /dashboard,200,OK,Usuarios concurrentes 1-17,text,true,,52063,963,29,29,http://127.0.0.1:8765/dashboard,241,0,0
+1796603849770,239,GET /my-account,200,OK,Usuarios concurrentes 1-21,text,true,,51735,964,29,29,http://127.0.0.1:8765/my-account,236,0,0
+1796603849786,271,GET /dashboard,200,OK,Usuarios concurrentes 1-20,text,true,,52063,963,29,29,http://127.0.0.1:8765/dashboard,267,0,0
+1796603849297,776,01 POST /login,302,Found,Usuarios concurrentes 1-28,text,true,,1581,1448,29,29,http://127.0.0.1:8765/login,776,0,0
+1796603850019,255,GET /my-account,200,OK,Usuarios concurrentes 1-22,text,true,,51735,964,30,30,http://127.0.0.1:8765/my-account,242,0,0
+1796603849862,443,GET /dashboard,200,OK,Usuarios concurrentes 1-2,text,true,,52063,963,30,30,http://127.0.0.1:8765/dashboard,433,0,0
+1796603850018,291,GET /dashboard,200,OK,Usuarios concurrentes 1-13,text,true,,52063,963,30,30,http://127.0.0.1:8765/dashboard,286,0,0
+1796603850116,246,GET /my-account,200,OK,Usuarios concurrentes 1-5,text,true,,51735,964,30,30,http://127.0.0.1:8765/my-account,242,0,0
+1796603849696,676,GET /dashboard,200,OK,Usuarios concurrentes 1-19,text,true,,52063,963,30,30,http://127.0.0.1:8765/dashboard,670,0,0
+1796603850171,278,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-30,text,true,,51713,230,30,30,http://127.0.0.1:8765/login,272,0,3
+1796603850298,239,GET /dashboard,200,OK,Usuarios concurrentes 1-1,text,true,,52063,963,30,30,http://127.0.0.1:8765/dashboard,234,0,0
+1796603850180,397,GET /dashboard,200,OK,Usuarios concurrentes 1-3,text,true,,52063,963,30,30,http://127.0.0.1:8765/dashboard,393,0,0
+1796603850119,478,GET /my-account,200,OK,Usuarios concurrentes 1-9,text,true,,51735,964,30,30,http://127.0.0.1:8765/my-account,473,0,0
+1796603850346,285,GET /dashboard,200,OK,Usuarios concurrentes 1-27,text,true,,52063,963,30,30,http://127.0.0.1:8765/dashboard,280,0,0
+1796603849889,812,01 POST /login,302,Found,Usuarios concurrentes 1-29,text,true,,1581,1448,30,30,http://127.0.0.1:8765/login,812,0,0
+1796603850378,431,GET /dashboard,200,OK,Usuarios concurrentes 1-6,text,true,,52063,963,31,31,http://127.0.0.1:8765/dashboard,426,0,0
+1796603850502,357,GET /dashboard,200,OK,Usuarios concurrentes 1-7,text,true,,52063,963,31,31,http://127.0.0.1:8765/dashboard,352,0,0
+1796603850426,446,GET /my-account,200,OK,Usuarios concurrentes 1-8,text,true,,51735,964,31,31,http://127.0.0.1:8765/my-account,441,0,0
+1796603850616,294,GET /my-line,200,OK,Usuarios concurrentes 1-18,text,true,,55877,961,31,31,http://127.0.0.1:8765/my-line,290,0,0
+1796603848861,2083,GET /dashboard,200,OK,Usuarios concurrentes 1-24,text,true,,52063,963,31,31,http://127.0.0.1:8765/dashboard,2077,0,0
+1796603850764,219,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-31,text,true,,51713,230,31,31,http://127.0.0.1:8765/login,212,0,4
+1796603850314,705,GET /dashboard,200,OK,Usuarios concurrentes 1-14,text,true,,52063,963,31,31,http://127.0.0.1:8765/dashboard,699,0,0
+1796603850719,406,GET /my-line,200,OK,Usuarios concurrentes 1-12,text,true,,55877,961,31,31,http://127.0.0.1:8765/my-line,402,0,0
+1796603850735,400,GET /dashboard,200,OK,Usuarios concurrentes 1-15,text,true,,52063,963,31,31,http://127.0.0.1:8765/dashboard,395,0,0
+1796603850735,443,GET /my-account,200,OK,Usuarios concurrentes 1-10,text,true,,51735,964,31,31,http://127.0.0.1:8765/my-account,439,0,0
+1796603849476,1751,GET /my-line,200,OK,Usuarios concurrentes 1-23,text,true,,55877,961,31,31,http://127.0.0.1:8765/my-line,1745,0,0
+1796603850939,321,GET /my-line,200,OK,Usuarios concurrentes 1-4,text,true,,55877,961,31,31,http://127.0.0.1:8765/my-line,317,0,0
+1796603850451,930,01 POST /login,302,Found,Usuarios concurrentes 1-30,text,true,,1581,1448,32,32,http://127.0.0.1:8765/login,930,0,0
+1796603851283,284,GET /dashboard,200,OK,Usuarios concurrentes 1-22,text,true,,52063,963,32,32,http://127.0.0.1:8765/dashboard,277,0,0
+1796603851025,545,GET /dashboard,200,OK,Usuarios concurrentes 1-21,text,true,,52063,963,32,32,http://127.0.0.1:8765/dashboard,533,0,0
+1796603850735,838,GET /my-account,200,OK,Usuarios concurrentes 1-11,text,true,,51735,964,32,32,http://127.0.0.1:8765/my-account,828,0,0
+1796603851066,523,GET /my-line,200,OK,Usuarios concurrentes 1-20,text,true,,55877,961,32,32,http://127.0.0.1:8765/my-line,516,0,0
+1796603851004,588,GET /my-line,200,OK,Usuarios concurrentes 1-17,text,true,,55877,961,32,32,http://127.0.0.1:8765/my-line,576,0,0
+1796603850713,963,GET /my-line,200,OK,Usuarios concurrentes 1-25,text,true,,55877,961,32,32,http://127.0.0.1:8765/my-line,960,0,0
+1796603851386,377,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-32,text,true,,51713,230,32,32,http://127.0.0.1:8765/login,372,0,3
+1796603851079,728,GET /dashboard,200,OK,Usuarios concurrentes 1-28,text,true,,52063,963,32,32,http://127.0.0.1:8765/dashboard,725,0,0
+1796603851381,429,GET /my-line,200,OK,Usuarios concurrentes 1-19,text,true,,55877,961,32,32,http://127.0.0.1:8765/my-line,426,0,0
+1796603851314,513,GET /my-line,200,OK,Usuarios concurrentes 1-13,text,true,,55877,961,32,32,http://127.0.0.1:8765/my-line,508,0,0
+1796603851314,526,GET /my-line,200,OK,Usuarios concurrentes 1-2,text,true,,55877,961,32,32,http://127.0.0.1:8765/my-line,521,0,0
+1796603849733,2112,GET /dashboard,200,OK,Usuarios concurrentes 1-16,text,true,,52063,963,32,32,http://127.0.0.1:8765/dashboard,2106,0,0
+1796603851546,428,GET /my-line,200,OK,Usuarios concurrentes 1-1,text,true,,55877,961,33,33,http://127.0.0.1:8765/my-line,417,0,0
+1796603851608,447,GET /dashboard,200,OK,Usuarios concurrentes 1-9,text,true,,52063,963,33,33,http://127.0.0.1:8765/dashboard,441,0,0
+1796603851584,506,GET /my-line,200,OK,Usuarios concurrentes 1-3,text,true,,55877,961,33,33,http://127.0.0.1:8765/my-line,498,0,0
+1796603851814,277,GET /my-line,200,OK,Usuarios concurrentes 1-6,text,true,,55877,961,33,33,http://127.0.0.1:8765/my-line,274,0,0
+1796603851650,454,GET /my-line,200,OK,Usuarios concurrentes 1-27,text,true,,55877,961,33,33,http://127.0.0.1:8765/my-line,450,0,0
+1796603850205,1917,GET /dashboard,200,OK,Usuarios concurrentes 1-26,text,true,,52063,963,33,33,http://127.0.0.1:8765/dashboard,1911,0,0
+1796603850986,1173,01 POST /login,302,Found,Usuarios concurrentes 1-31,text,true,,1581,1448,33,33,http://127.0.0.1:8765/login,1173,0,0
+1796603851707,556,GET /dashboard,200,OK,Usuarios concurrentes 1-29,text,true,,52063,963,33,33,http://127.0.0.1:8765/dashboard,550,0,0
+1796603851876,543,GET /dashboard,200,OK,Usuarios concurrentes 1-8,text,true,,52063,963,33,33,http://127.0.0.1:8765/dashboard,538,0,0
+1796603851956,466,GET /my-line,200,OK,Usuarios concurrentes 1-24,text,true,,55877,961,33,33,http://127.0.0.1:8765/my-line,459,0,0
+1796603852031,392,GET /my-line,200,OK,Usuarios concurrentes 1-14,text,true,,55877,961,33,33,http://127.0.0.1:8765/my-line,382,0,0
+1796603851916,512,GET /my-account,200,OK,Usuarios concurrentes 1-18,text,true,,51735,964,33,33,http://127.0.0.1:8765/my-account,494,0,0
+1796603851367,1095,GET /dashboard,200,OK,Usuarios concurrentes 1-5,text,true,,52063,963,33,33,http://127.0.0.1:8765/dashboard,1089,0,0
+1796603852186,357,GET /dashboard,200,OK,Usuarios concurrentes 1-10,text,true,,52063,963,33,33,http://127.0.0.1:8765/dashboard,353,0,0
+1796603852268,383,GET /my-account,200,OK,Usuarios concurrentes 1-4,text,true,,51735,964,34,34,http://127.0.0.1:8765/my-account,378,0,0
+1796603851766,900,01 POST /login,302,Found,Usuarios concurrentes 1-32,text,true,,1581,1448,34,34,http://127.0.0.1:8765/login,900,0,0
+1796603852239,430,GET /my-account,200,OK,Usuarios concurrentes 1-23,text,true,,51735,964,34,34,http://127.0.0.1:8765/my-account,424,0,0
+1796603852137,535,GET /my-account,200,OK,Usuarios concurrentes 1-12,text,true,,51735,964,34,34,http://127.0.0.1:8765/my-account,530,0,0
+1796603852145,556,GET /my-line,200,OK,Usuarios concurrentes 1-15,text,true,,55877,961,34,34,http://127.0.0.1:8765/my-line,550,0,0
+1796603852389,336,GET /dashboard,200,OK,Usuarios concurrentes 1-30,text,true,,52063,963,34,34,http://127.0.0.1:8765/dashboard,332,0,0
+1796603852558,200,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-34,text,true,,51713,230,34,34,http://127.0.0.1:8765/login,196,0,3
+1796603851973,898,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-33,text,true,,51713,230,34,34,http://127.0.0.1:8765/login,894,0,11
+1796603852597,275,GET /my-account,200,OK,Usuarios concurrentes 1-20,text,true,,51735,964,34,34,http://127.0.0.1:8765/my-account,272,0,0
+1796603852597,296,GET /my-account,200,OK,Usuarios concurrentes 1-17,text,true,,51735,964,34,34,http://127.0.0.1:8765/my-account,291,0,0
+1796603852678,243,GET /my-account,200,OK,Usuarios concurrentes 1-25,text,true,,51735,964,34,34,http://127.0.0.1:8765/my-account,232,0,0
+1796603852585,412,GET /my-line,200,OK,Usuarios concurrentes 1-22,text,true,,55877,961,34,34,http://127.0.0.1:8765/my-line,408,0,0
+1796603852585,433,GET /dashboard,200,OK,Usuarios concurrentes 1-11,text,true,,52063,963,34,34,http://127.0.0.1:8765/dashboard,428,0,0
+1796603852842,270,GET /my-account,200,OK,Usuarios concurrentes 1-13,text,true,,51735,964,34,34,http://127.0.0.1:8765/my-account,267,0,0
+1796603852853,283,GET /my-account,200,OK,Usuarios concurrentes 1-2,text,true,,51735,964,34,34,http://127.0.0.1:8765/my-account,274,0,0
+1796603852853,320,GET /my-line,200,OK,Usuarios concurrentes 1-16,text,true,,55877,961,35,35,http://127.0.0.1:8765/my-line,311,0,0
+1796603852816,377,GET /my-account,200,OK,Usuarios concurrentes 1-19,text,true,,51735,964,35,35,http://127.0.0.1:8765/my-account,373,0,0
+1796603852981,370,GET /my-account,200,OK,Usuarios concurrentes 1-1,text,true,,51735,964,35,35,http://127.0.0.1:8765/my-account,363,0,0
+1796603853103,290,GET /my-account,200,OK,Usuarios concurrentes 1-6,text,true,,51735,964,35,35,http://127.0.0.1:8765/my-account,287,0,0
+1796603853103,305,GET /my-account,200,OK,Usuarios concurrentes 1-3,text,true,,51735,964,35,35,http://127.0.0.1:8765/my-account,301,0,0
+1796603853072,403,GET /my-line,200,OK,Usuarios concurrentes 1-9,text,true,,55877,961,35,35,http://127.0.0.1:8765/my-line,387,0,0
+1796603853127,395,GET /my-line,200,OK,Usuarios concurrentes 1-26,text,true,,55877,961,35,35,http://127.0.0.1:8765/my-line,389,0,0
+1796603852761,783,01 POST /login,302,Found,Usuarios concurrentes 1-34,text,true,,1581,1448,35,35,http://127.0.0.1:8765/login,783,0,0
+1796603853146,452,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-35,text,true,,51713,230,35,35,http://127.0.0.1:8765/login,449,0,14
+1796603853168,569,GET /dashboard,200,OK,Usuarios concurrentes 1-31,text,true,,52063,963,35,35,http://127.0.0.1:8765/dashboard,548,0,0
+1796603852874,920,01 POST /login,302,Found,Usuarios concurrentes 1-33,text,true,,1581,1448,36,36,http://127.0.0.1:8765/login,920,0,0
+1796603853428,407,GET /my-account,200,OK,Usuarios concurrentes 1-24,text,true,,51735,964,36,36,http://127.0.0.1:8765/my-account,399,0,0
+1796603853274,653,GET /my-line,200,OK,Usuarios concurrentes 1-29,text,true,,55877,961,36,36,http://127.0.0.1:8765/my-line,642,0,0
+1796603853438,577,GET /dashboard,200,OK,Usuarios concurrentes 1-18,text,true,,52063,963,36,36,http://127.0.0.1:8765/dashboard,574,0,0
+1796603853469,550,GET /my-line,200,OK,Usuarios concurrentes 1-5,text,true,,55877,961,36,36,http://127.0.0.1:8765/my-line,428,0,0
+1796603852816,1240,GET /my-line,200,OK,Usuarios concurrentes 1-28,text,true,,55877,961,36,36,http://127.0.0.1:8765/my-line,1224,0,0
+1796603853112,1242,GET /my-account,200,OK,Usuarios concurrentes 1-27,text,true,,51735,964,37,37,http://127.0.0.1:8765/my-account,1238,0,0
+1796603853426,965,GET /my-line,200,OK,Usuarios concurrentes 1-8,text,true,,55877,961,37,37,http://127.0.0.1:8765/my-line,961,0,0
+1796603853659,787,GET /dashboard,200,OK,Usuarios concurrentes 1-4,text,true,,52063,963,37,37,http://127.0.0.1:8765/dashboard,782,0,0
+1796603853679,1137,GET /dashboard,200,OK,Usuarios concurrentes 1-23,text,true,,52063,963,37,37,http://127.0.0.1:8765/dashboard,1129,0,0
+1796603853683,1134,GET /dashboard,200,OK,Usuarios concurrentes 1-32,text,true,,52063,963,37,37,http://127.0.0.1:8765/dashboard,1123,0,0
+1796603853889,934,GET /dashboard,200,OK,Usuarios concurrentes 1-20,text,true,,52063,963,37,37,http://127.0.0.1:8765/dashboard,920,0,0
+1796603853737,1099,GET /my-line,200,OK,Usuarios concurrentes 1-30,text,true,,55877,961,37,37,http://127.0.0.1:8765/my-line,1093,0,0
+1796603853557,1283,GET /my-line,200,OK,Usuarios concurrentes 1-10,text,true,,55877,961,37,37,http://127.0.0.1:8765/my-line,1280,0,0
+1796603853752,1239,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-36,text,true,,51713,230,38,38,http://127.0.0.1:8765/login,1234,0,11
+1796603854000,1013,GET /my-account,200,OK,Usuarios concurrentes 1-22,text,true,,51735,964,38,38,http://127.0.0.1:8765/my-account,1009,0,0
+1796603854207,855,GET /dashboard,200,OK,Usuarios concurrentes 1-19,text,true,,52063,963,38,38,http://127.0.0.1:8765/dashboard,853,0,0
+1796603854022,1051,GET /my-line,200,OK,Usuarios concurrentes 1-11,text,true,,55877,961,38,38,http://127.0.0.1:8765/my-line,1044,0,0
+1796603853947,1134,GET /dashboard,200,OK,Usuarios concurrentes 1-17,text,true,,52063,963,38,38,http://127.0.0.1:8765/dashboard,1130,0,0
+1796603851868,3330,GET /my-line,200,OK,Usuarios concurrentes 1-7,text,true,,55877,961,38,38,http://127.0.0.1:8765/my-line,3327,0,0
+1796603854183,1045,GET /my-account,200,OK,Usuarios concurrentes 1-16,text,true,,51735,964,38,38,http://127.0.0.1:8765/my-account,1039,0,0
+1796603853600,1661,01 POST /login,302,Found,Usuarios concurrentes 1-35,text,true,,1581,1448,38,38,http://127.0.0.1:8765/login,1661,0,0
+1796603854352,944,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-37,text,true,,51713,230,38,38,http://127.0.0.1:8765/login,939,0,10
+1796603854126,1238,GET /dashboard,200,OK,Usuarios concurrentes 1-13,text,true,,52063,963,38,38,http://127.0.0.1:8765/dashboard,1234,0,0
+1796603854397,977,GET /dashboard,200,OK,Usuarios concurrentes 1-6,text,true,,52063,963,38,38,http://127.0.0.1:8765/dashboard,969,0,0
+1796603852585,2874,GET /my-line,200,OK,Usuarios concurrentes 1-21,text,true,,55877,961,38,38,http://127.0.0.1:8765/my-line,2871,0,0
+1796603854746,777,GET /my-line,200,OK,Usuarios concurrentes 1-31,text,true,,55877,961,38,38,http://127.0.0.1:8765/my-line,772,0,0
+1796603853712,1859,GET /my-account,200,OK,Usuarios concurrentes 1-15,text,true,,51735,964,39,39,http://127.0.0.1:8765/my-account,1853,0,0
+1796603854810,817,GET /dashboard,200,OK,Usuarios concurrentes 1-33,text,true,,52063,963,39,39,http://127.0.0.1:8765/dashboard,811,0,0
+1796603854487,1264,GET /my-account,200,OK,Usuarios concurrentes 1-9,text,true,,51735,964,39,39,http://127.0.0.1:8765/my-account,1258,0,0
+1796603854845,919,GET /dashboard,200,OK,Usuarios concurrentes 1-24,text,true,,52063,963,39,39,http://127.0.0.1:8765/dashboard,912,0,0
+1796603853956,1983,GET /dashboard,200,OK,Usuarios concurrentes 1-25,text,true,,52063,963,39,39,http://127.0.0.1:8765/dashboard,1977,0,0
+1796603854356,1619,GET /dashboard,200,OK,Usuarios concurrentes 1-1,text,true,,52063,963,39,39,http://127.0.0.1:8765/dashboard,1611,0,0
+1796603854547,1679,GET /dashboard,200,OK,Usuarios concurrentes 1-34,text,true,,52063,963,40,40,http://127.0.0.1:8765/dashboard,1675,0,0
+1796603855023,1241,GET /my-line,200,OK,Usuarios concurrentes 1-18,text,true,,55877,961,40,40,http://127.0.0.1:8765/my-line,1236,0,0
+1796603855023,1269,GET /my-account,200,OK,Usuarios concurrentes 1-5,text,true,,51735,964,40,40,http://127.0.0.1:8765/my-account,1266,0,0
+1796603854993,1320,01 POST /login,302,Found,Usuarios concurrentes 1-36,text,true,,1581,1448,40,40,http://127.0.0.1:8765/login,1320,0,0
+1796603854526,1802,GET /my-account,200,OK,Usuarios concurrentes 1-26,text,true,,51735,964,40,40,http://127.0.0.1:8765/my-account,1798,0,0
+1796603855300,1156,01 POST /login,302,Found,Usuarios concurrentes 1-37,text,true,,1581,1448,40,40,http://127.0.0.1:8765/login,1156,0,0
+1796603855400,1195,GET /my-account,200,OK,Usuarios concurrentes 1-8,text,true,,51735,964,40,40,http://127.0.0.1:8765/my-account,1192,0,0
+1796603855850,746,GET /my-line,200,OK,Usuarios concurrentes 1-20,text,true,,55877,961,40,40,http://127.0.0.1:8765/my-line,734,0,0
+1796603855828,776,GET /my-line,200,OK,Usuarios concurrentes 1-23,text,true,,55877,961,40,40,http://127.0.0.1:8765/my-line,765,0,0
+1796603855464,1165,GET /my-line,200,OK,Usuarios concurrentes 1-4,text,true,,55877,961,40,40,http://127.0.0.1:8765/my-line,1158,0,0
+1796603856023,614,GET /dashboard,200,OK,Usuarios concurrentes 1-22,text,true,,52063,963,40,40,http://127.0.0.1:8765/dashboard,607,0,0
+1796603855539,1423,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-39,text,true,,51713,230,41,41,http://127.0.0.1:8765/login,1409,0,3
+1796603855365,1625,GET /dashboard,200,OK,Usuarios concurrentes 1-27,text,true,,52063,963,41,41,http://127.0.0.1:8765/dashboard,1615,0,0
+1796603856065,1076,GET /my-line,200,OK,Usuarios concurrentes 1-19,text,true,,55877,961,41,41,http://127.0.0.1:8765/my-line,1072,0,0
+1796603856082,1061,GET /my-account,200,OK,Usuarios concurrentes 1-11,text,true,,51735,964,41,41,http://127.0.0.1:8765/my-account,1044,0,0
+1796603855844,1345,GET /my-line,200,OK,Usuarios concurrentes 1-32,text,true,,55877,961,41,41,http://127.0.0.1:8765/my-line,1343,0,0
+1796603856374,1199,GET /my-line,200,OK,Usuarios concurrentes 1-13,text,true,,55877,961,42,42,http://127.0.0.1:8765/my-line,1190,0,0
+1796603855853,1722,GET /my-account,200,OK,Usuarios concurrentes 1-10,text,true,,51735,964,42,42,http://127.0.0.1:8765/my-account,1718,0,0
+1796603853430,4589,GET /my-account,200,OK,Usuarios concurrentes 1-14,text,true,,51735,964,43,43,http://127.0.0.1:8765/my-account,4584,0,0
+1796603856239,2359,GET /dashboard,200,OK,Usuarios concurrentes 1-16,text,true,,52063,963,44,44,http://127.0.0.1:8765/dashboard,2355,0,0
+1796603856212,2391,GET /my-account,200,OK,Usuarios concurrentes 1-7,text,true,,51735,964,44,44,http://127.0.0.1:8765/my-account,2376,0,0
+1796603856126,2476,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-40,text,true,,51713,230,44,44,http://127.0.0.1:8765/login,2465,0,16
+1796603856469,2137,GET /my-account,200,OK,Usuarios concurrentes 1-21,text,true,,51735,964,44,44,http://127.0.0.1:8765/my-account,2130,0,0
+1796603856382,2289,GET /my-line,200,OK,Usuarios concurrentes 1-6,text,true,,55877,961,44,44,http://127.0.0.1:8765/my-line,2282,0,0
+1796603853681,5216,GET /dashboard,200,OK,Usuarios concurrentes 1-12,text,true,,52063,963,44,44,http://127.0.0.1:8765/dashboard,5210,0,0
+1796603856526,2414,GET /my-account,200,OK,Usuarios concurrentes 1-31,text,true,,51735,964,44,44,http://127.0.0.1:8765/my-account,2408,0,0
+1796603856789,2238,GET /my-line,200,OK,Usuarios concurrentes 1-24,text,true,,55877,961,44,44,http://127.0.0.1:8765/my-line,2228,0,0
+1796603856644,2395,GET /my-line,200,OK,Usuarios concurrentes 1-33,text,true,,55877,961,44,44,http://127.0.0.1:8765/my-line,2377,0,0
+1796603856763,2281,GET /dashboard,200,OK,Usuarios concurrentes 1-9,text,true,,52063,963,44,44,http://127.0.0.1:8765/dashboard,2273,0,0
+1796603857322,2269,GET /dashboard,200,OK,Usuarios concurrentes 1-36,text,true,,52063,963,45,45,http://127.0.0.1:8765/dashboard,2228,0,0
+1796603854150,6057,GET /dashboard,200,OK,Usuarios concurrentes 1-2,text,true,,52063,963,46,46,http://127.0.0.1:8765/dashboard,6041,0,0
+1796603856964,3450,01 POST /login,302,Found,Usuarios concurrentes 1-39,text,true,,1581,1448,47,47,http://127.0.0.1:8765/login,3450,0,0
+1796603856760,3688,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-41,text,true,,51713,230,47,47,http://127.0.0.1:8765/login,3659,0,28
+1796603856989,3806,GET /my-line,200,OK,Usuarios concurrentes 1-1,text,true,,55877,961,47,47,http://127.0.0.1:8765/my-line,3781,0,0
+1796603856942,3972,GET /my-line,200,OK,Usuarios concurrentes 1-25,text,true,,55877,961,48,48,http://127.0.0.1:8765/my-line,3960,0,0
+1796603857609,3386,GET /my-account,200,OK,Usuarios concurrentes 1-20,text,true,,51735,964,48,48,http://127.0.0.1:8765/my-account,3380,0,0
+1796603857325,4366,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-42,text,true,,51713,230,49,49,http://127.0.0.1:8765/login,4345,0,6
+1796603857267,4511,GET /my-account,200,OK,Usuarios concurrentes 1-18,text,true,,51735,964,49,49,http://127.0.0.1:8765/my-account,4509,0,0
+1796603854969,6867,GET /my-account,200,OK,Usuarios concurrentes 1-29,text,true,,51735,964,49,49,http://127.0.0.1:8765/my-account,6863,0,0
+1796603857412,4671,GET /dashboard,200,OK,Usuarios concurrentes 1-5,text,true,,52063,963,49,49,http://127.0.0.1:8765/dashboard,4578,0,0
+1796603854413,7690,GET /dashboard,200,OK,Usuarios concurrentes 1-3,text,true,,52063,963,50,50,http://127.0.0.1:8765/dashboard,7685,0,0
+1796603857332,4787,GET /dashboard,200,OK,Usuarios concurrentes 1-26,text,true,,52063,963,50,50,http://127.0.0.1:8765/dashboard,4768,0,0
+1796603857993,4323,GET /my-line,200,OK,Usuarios concurrentes 1-27,text,true,,55877,961,50,50,http://127.0.0.1:8765/my-line,4279,0,0
+1796603857710,5272,GET /my-account,200,OK,Usuarios concurrentes 1-4,text,true,,51735,964,50,50,http://127.0.0.1:8765/my-account,5255,0,0
+1796603854944,8077,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-38,text,true,,51713,230,50,50,http://127.0.0.1:8765/login,8063,0,3
+1796603857643,5390,GET /my-line,200,OK,Usuarios concurrentes 1-22,text,true,,55877,961,49,49,http://127.0.0.1:8765/my-line,5386,0,0
+1796603857609,5461,GET /dashboard,200,OK,Usuarios concurrentes 1-8,text,true,,52063,963,49,49,http://127.0.0.1:8765/dashboard,5441,0,0
+1796603858609,4479,GET /my-account,200,OK,Usuarios concurrentes 1-13,text,true,,51735,964,49,49,http://127.0.0.1:8765/my-account,4468,0,0
+1796603857609,5494,GET /my-account,200,OK,Usuarios concurrentes 1-23,text,true,,51735,964,49,49,http://127.0.0.1:8765/my-account,5486,0,0
+1796603857470,5669,GET /dashboard,200,OK,Usuarios concurrentes 1-37,text,true,,52063,963,49,49,http://127.0.0.1:8765/dashboard,5639,0,0
+1796603858204,5148,GET /my-account,200,OK,Usuarios concurrentes 1-32,text,true,,51735,964,49,49,http://127.0.0.1:8765/my-account,5124,0,0
+1796603859024,4659,GET /dashboard,200,OK,Usuarios concurrentes 1-14,text,true,,52063,963,49,49,http://127.0.0.1:8765/dashboard,4658,0,0
+1796603859617,4078,GET /dashboard,200,OK,Usuarios concurrentes 1-7,text,true,,52063,963,49,49,http://127.0.0.1:8765/dashboard,4074,0,0
+1796603859689,4007,GET /my-account,200,OK,Usuarios concurrentes 1-6,text,true,,51735,964,49,49,http://127.0.0.1:8765/my-account,4004,0,0
+1796603859174,4520,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-45,text,true,,51713,230,49,49,http://127.0.0.1:8765/login,4497,0,5
+1796603855066,8633,GET /my-account,200,OK,Usuarios concurrentes 1-28,text,true,,51735,964,48,48,http://127.0.0.1:8765/my-account,8608,0,0
+1796603857923,5778,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-43,text,true,,51713,230,48,48,http://127.0.0.1:8765/login,5762,0,29
+1796603860199,3737,GET /my-account,200,OK,Usuarios concurrentes 1-24,text,true,,51735,964,48,48,http://127.0.0.1:8765/my-account,3733,0,0
+1796603856095,7866,GET /my-line,200,OK,Usuarios concurrentes 1-17,text,true,,55877,961,48,48,http://127.0.0.1:8765/my-line,7865,0,0
+1796603859978,3989,GET /dashboard,200,OK,Usuarios concurrentes 1-31,text,true,,52063,963,48,48,http://127.0.0.1:8765/dashboard,3970,0,0
+1796603859808,4172,GET /my-line,200,OK,Usuarios concurrentes 1-16,text,true,,55877,961,48,48,http://127.0.0.1:8765/my-line,4166,0,0
+1796603859624,4364,GET /dashboard,200,OK,Usuarios concurrentes 1-21,text,true,,52063,963,48,48,http://127.0.0.1:8765/dashboard,4358,0,0
+1796603860106,3904,GET /my-line,200,OK,Usuarios concurrentes 1-12,text,true,,55877,961,48,48,http://127.0.0.1:8765/my-line,3900,0,0
+1796603860321,3821,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-47,text,true,,51713,230,48,48,http://127.0.0.1:8765/login,3814,0,8
+1796603858607,5556,01 POST /login,302,Found,Usuarios concurrentes 1-40,text,true,,1581,1448,48,48,http://127.0.0.1:8765/login,5552,0,0
+1796603861426,2812,GET /dashboard,200,OK,Usuarios concurrentes 1-39,text,true,,52063,963,48,48,http://127.0.0.1:8765/dashboard,2806,0,0
+1796603860159,4085,GET /my-line,200,OK,Usuarios concurrentes 1-9,text,true,,55877,961,48,48,http://127.0.0.1:8765/my-line,4081,0,0
+1796603858145,6112,GET /my-account,200,OK,Usuarios concurrentes 1-19,text,true,,51735,964,48,48,http://127.0.0.1:8765/my-account,6109,0,0
+1796603855838,8542,GET /my-account,200,OK,Usuarios concurrentes 1-30,text,true,,51735,964,48,48,http://127.0.0.1:8765/my-account,8538,0,0
+1796603858543,6077,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-44,text,true,,51713,230,48,48,http://127.0.0.1:8765/login,6072,0,3
+1796603860625,4053,GET /my-line,200,OK,Usuarios concurrentes 1-36,text,true,,55877,961,48,48,http://127.0.0.1:8765/my-line,4038,0,0
+1796603860115,4607,GET /my-account,200,OK,Usuarios concurrentes 1-33,text,true,,51735,964,48,48,http://127.0.0.1:8765/my-account,4589,0,0
+1796603861228,3526,GET /my-line,200,OK,Usuarios concurrentes 1-2,text,true,,55877,961,48,48,http://127.0.0.1:8765/my-line,3521,0,0
+1796603862131,2626,GET /my-account,200,OK,Usuarios concurrentes 1-25,text,true,,51735,964,48,48,http://127.0.0.1:8765/my-account,2620,0,0
+1796603860484,4275,01 POST /login,302,Found,Usuarios concurrentes 1-41,text,true,,1581,1448,48,48,http://127.0.0.1:8765/login,4275,0,0
+1796603861840,2911,GET /my-account,200,OK,Usuarios concurrentes 1-1,text,true,,51735,964,48,48,http://127.0.0.1:8765/my-account,2907,0,0
+1796603859741,5835,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-46,text,true,,51713,230,47,47,http://127.0.0.1:8765/login,5832,0,6
+1796603856277,9300,GET /dashboard,200,OK,Usuarios concurrentes 1-35,text,true,,52063,963,47,47,http://127.0.0.1:8765/dashboard,9298,0,0
+1796603861499,4118,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-49,text,true,,51713,230,47,47,http://127.0.0.1:8765/login,4117,0,16
+1796603863330,2422,GET /my-account,200,OK,Usuarios concurrentes 1-27,text,true,,51735,964,47,47,http://127.0.0.1:8765/my-account,2417,0,0
+1796603862849,2962,GET /dashboard,200,OK,Usuarios concurrentes 1-29,text,true,,52063,963,47,47,http://127.0.0.1:8765/dashboard,2899,0,0
+1796603863108,2717,GET /my-line,200,OK,Usuarios concurrentes 1-5,text,true,,55877,961,47,47,http://127.0.0.1:8765/my-line,2701,0,0
+1796603860895,5008,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-48,text,true,,51713,230,47,47,http://127.0.0.1:8765/login,4993,0,31
+1796603863023,3144,01 POST /login,302,Found,Usuarios concurrentes 1-38,text,true,,1581,1448,47,47,http://127.0.0.1:8765/login,3143,0,0
+1796603864087,2779,GET /my-line,200,OK,Usuarios concurrentes 1-8,text,true,,55877,961,47,47,http://127.0.0.1:8765/my-line,2710,0,0
+1796603862118,4855,GET /dashboard,200,OK,Usuarios concurrentes 1-20,text,true,,52063,963,47,47,http://127.0.0.1:8765/dashboard,4851,0,0
+1796603864041,2970,GET /my-account,200,OK,Usuarios concurrentes 1-22,text,true,,51735,964,47,47,http://127.0.0.1:8765/my-account,2965,0,0
+1796603856586,10453,GET /dashboard,200,OK,Usuarios concurrentes 1-15,text,true,,52063,963,47,47,http://127.0.0.1:8765/dashboard,10445,0,0
+1796603862783,4282,GET /dashboard,200,OK,Usuarios concurrentes 1-18,text,true,,52063,963,47,47,http://127.0.0.1:8765/dashboard,4227,0,0
+1796603863114,4087,GET /my-line,200,OK,Usuarios concurrentes 1-3,text,true,,55877,961,47,47,http://127.0.0.1:8765/my-line,4071,0,0
+1796603861693,5607,01 POST /login,302,Found,Usuarios concurrentes 1-42,text,true,,1581,1448,47,47,http://127.0.0.1:8765/login,5606,0,0
+1796603862105,5985,00 GET /login (CSRF),200,OK,Usuarios concurrentes 1-50,text,true,,51713,230,47,47,http://127.0.0.1:8765/login,5964,0,5
+1796603864112,4005,GET /dashboard,200,OK,Usuarios concurrentes 1-23,text,true,,52063,963,47,47,http://127.0.0.1:8765/dashboard,3972,0,0
+1796603864105,4023,GET /dashboard,200,OK,Usuarios concurrentes 1-13,text,true,,52063,963,47,47,http://127.0.0.1:8765/dashboard,3997,0,0
+1796603857234,10932,GET /my-line,200,OK,Usuarios concurrentes 1-34,text,true,,55877,961,47,47,http://127.0.0.1:8765/my-line,10911,0,0
+1796603863123,5064,GET /my-line,200,OK,Usuarios concurrentes 1-26,text,true,,55877,961,47,47,http://127.0.0.1:8765/my-line,5052,0,0
+1796603863703,4998,01 POST /login,302,Found,Usuarios concurrentes 1-43,text,true,,1581,1448,47,47,http://127.0.0.1:8765/login,4998,0,0
+1796603863700,5016,01 POST /login,302,Found,Usuarios concurrentes 1-45,text,true,,1581,1448,47,47,http://127.0.0.1:8765/login,5016,0,0
+1796603864624,4132,01 POST /login,302,Found,Usuarios concurrentes 1-44,text,true,,1581,1448,47,47,http://127.0.0.1:8765/login,4132,0,0
+1796603865116,3819,GET /my-account,200,OK,Usuarios concurrentes 1-17,text,true,,51735,964,47,47,http://127.0.0.1:8765/my-account,3814,0,0
+1796603864984,3998,GET /my-account,200,OK,Usuarios concurrentes 1-16,text,true,,51735,964,47,47,http://127.0.0.1:8765/my-account,3996,0,0
+1796603864367,4695,GET /dashboard,200,OK,Usuarios concurrentes 1-32,text,true,,52063,963,47,47,http://127.0.0.1:8765/dashboard,4596,0,0
+1796603864708,4408,GET /my-line,200,OK,Usuarios concurrentes 1-7,text,true,,55877,961,47,47,http://127.0.0.1:8765/my-line,4404,0,0
+1796603858145,11034,GET /dashboard,200,OK,Usuarios concurrentes 1-11,text,true,,52063,963,47,47,http://127.0.0.1:8765/dashboard,11026,0,0
+1796603864977,4466,GET /my-line,200,OK,Usuarios concurrentes 1-31,text,true,,55877,961,47,47,http://127.0.0.1:8765/my-line,4448,0,0
+1796603864149,5353,GET /my-line,200,OK,Usuarios concurrentes 1-37,text,true,,55877,961,47,47,http://127.0.0.1:8765/my-line,5347,0,0
+1796603865124,4535,GET /dashboard,200,OK,Usuarios concurrentes 1-24,text,true,,52063,963,47,47,http://127.0.0.1:8765/dashboard,4521,0,0
+1796603864144,5679,01 POST /login,302,Found,Usuarios concurrentes 1-47,text,true,,1581,1448,47,47,http://127.0.0.1:8765/login,5679,0,0
+1796603865171,4778,GET /dashboard,200,OK,Usuarios concurrentes 1-40,text,true,,52063,963,47,47,http://127.0.0.1:8765/dashboard,4766,0,0
+1796603858581,11382,GET /dashboard,200,OK,Usuarios concurrentes 1-10,text,true,,52063,963,47,47,http://127.0.0.1:8765/dashboard,11376,0,0
+1796603865130,4882,GET /my-account,200,OK,Usuarios concurrentes 1-12,text,true,,51735,964,47,47,http://127.0.0.1:8765/my-account,4822,0,0
+1796603865249,4763,GET /my-account,200,OK,Usuarios concurrentes 1-9,text,true,,51735,964,47,47,http://127.0.0.1:8765/my-account,4757,0,0
+1796603865240,4849,GET /my-line,200,OK,Usuarios concurrentes 1-39,text,true,,55877,961,46,46,http://127.0.0.1:8765/my-line,4837,0,0
+1796603864691,5405,GET /my-line,200,OK,Usuarios concurrentes 1-14,text,true,,55877,961,46,46,http://127.0.0.1:8765/my-line,5384,0,0
+1796603865756,4391,GET /dashboard,200,OK,Usuarios concurrentes 1-33,text,true,,52063,963,46,46,http://127.0.0.1:8765/dashboard,4387,0,0
+1796603865761,4631,GET /dashboard,200,OK,Usuarios concurrentes 1-41,text,true,,52063,963,46,46,http://127.0.0.1:8765/dashboard,4624,0,0
+1796603865194,5332,GET /my-line,200,OK,Usuarios concurrentes 1-21,text,true,,55877,961,46,46,http://127.0.0.1:8765/my-line,5329,0,0
+1796603865577,5516,01 POST /login,302,Found,Usuarios concurrentes 1-46,text,true,,1581,1448,46,46,http://127.0.0.1:8765/login,5516,0,0
+1796603865761,5640,GET /my-account,200,OK,Usuarios concurrentes 1-2,text,true,,51735,964,46,46,http://127.0.0.1:8765/my-account,5627,0,0
+1796603865268,6151,GET /dashboard,200,OK,Usuarios concurrentes 1-19,text,true,,52063,963,45,45,http://127.0.0.1:8765/dashboard,6124,0,0
+1796603867174,4246,GET /dashboard,200,OK,Usuarios concurrentes 1-38,text,true,,52063,963,45,45,http://127.0.0.1:8765/dashboard,4228,0,0
+1796603865384,6045,GET /dashboard,200,OK,Usuarios concurrentes 1-30,text,true,,52063,963,45,45,http://127.0.0.1:8765/dashboard,6026,0,0
+1796603864715,6723,GET /dashboard,200,OK,Usuarios concurrentes 1-28,text,true,,52063,963,45,45,http://127.0.0.1:8765/dashboard,6722,0,0
+1796603865618,6118,01 POST /login,302,Found,Usuarios concurrentes 1-49,text,true,,1581,1448,45,45,http://127.0.0.1:8765/login,6118,0,0
+1796603865905,5833,01 POST /login,302,Found,Usuarios concurrentes 1-48,text,true,,1581,1448,45,45,http://127.0.0.1:8765/login,5832,0,0
+1796603868015,4076,GET /dashboard,200,OK,Usuarios concurrentes 1-22,text,true,,52063,963,45,45,http://127.0.0.1:8765/dashboard,4034,0,0
+1796603866769,5333,GET /dashboard,200,OK,Usuarios concurrentes 1-27,text,true,,52063,963,45,45,http://127.0.0.1:8765/dashboard,5284,0,0
+1796603866586,5562,GET /my-line,200,OK,Usuarios concurrentes 1-35,text,true,,55877,961,45,45,http://127.0.0.1:8765/my-line,5558,0,0
+1796603867884,4296,GET /my-account,200,OK,Usuarios concurrentes 1-8,text,true,,51735,964,45,45,http://127.0.0.1:8765/my-account,4287,0,0
+1796603865761,6461,GET /dashboard,200,OK,Usuarios concurrentes 1-25,text,true,,52063,963,44,44,http://127.0.0.1:8765/dashboard,6451,0,0
+1796603866864,5416,GET /my-account,200,OK,Usuarios concurrentes 1-5,text,true,,51735,964,44,44,http://127.0.0.1:8765/my-account,5377,0,0
+1796603865712,6903,GET /my-account,200,OK,Usuarios concurrentes 1-36,text,true,,51735,964,43,43,http://127.0.0.1:8765/my-account,6899,0,0
+1796603868073,4627,GET /my-line,200,OK,Usuarios concurrentes 1-18,text,true,,55877,961,43,43,http://127.0.0.1:8765/my-line,4623,0,0
+1796603869711,3493,GET /dashboard,200,OK,Usuarios concurrentes 1-43,text,true,,52063,963,43,43,http://127.0.0.1:8765/dashboard,3490,0,0
+1796603868212,5030,GET /my-account,200,OK,Usuarios concurrentes 1-3,text,true,,51735,964,43,43,http://127.0.0.1:8765/my-account,5026,0,0
+1796603866822,6456,GET /my-line,200,OK,Usuarios concurrentes 1-29,text,true,,55877,961,42,42,http://127.0.0.1:8765/my-line,6397,0,0
+1796603867977,5357,GET /my-line,200,OK,Usuarios concurrentes 1-20,text,true,,55877,961,42,42,http://127.0.0.1:8765/my-line,5322,0,0
+1796603869132,4239,GET /my-line,200,OK,Usuarios concurrentes 1-13,text,true,,55877,961,42,42,http://127.0.0.1:8765/my-line,4219,0,0
+1796603868049,5349,GET /my-line,200,OK,Usuarios concurrentes 1-15,text,true,,55877,961,42,42,http://127.0.0.1:8765/my-line,5337,0,0
+1796603869133,4268,GET /my-line,200,OK,Usuarios concurrentes 1-23,text,true,,55877,961,42,42,http://127.0.0.1:8765/my-line,4262,0,0
+1796603868092,5571,01 POST /login,302,Found,Usuarios concurrentes 1-50,text,true,,1581,1448,42,42,http://127.0.0.1:8765/login,5570,0,0
+1796603869772,4936,GET /dashboard,200,OK,Usuarios concurrentes 1-44,text,true,,52063,963,42,42,http://127.0.0.1:8765/dashboard,4932,0,0
+1796603869195,5515,GET /my-account,200,OK,Usuarios concurrentes 1-26,text,true,,51735,964,42,42,http://127.0.0.1:8765/my-account,5475,0,0
+1796603870066,4649,GET /dashboard,200,OK,Usuarios concurrentes 1-16,text,true,,52063,963,42,42,http://127.0.0.1:8765/dashboard,4618,0,0
+1796603869172,5544,GET /my-account,200,OK,Usuarios concurrentes 1-34,text,true,,51735,964,42,42,http://127.0.0.1:8765/my-account,5537,0,0
+1796603870131,4587,GET /my-account,200,OK,Usuarios concurrentes 1-7,text,true,,51735,964,42,42,http://127.0.0.1:8765/my-account,4565,0,0
+1796603870181,4539,GET /my-line,200,OK,Usuarios concurrentes 1-11,text,true,,55877,961,41,41,http://127.0.0.1:8765/my-line,4536,0,0
+1796603869721,5001,GET /dashboard,200,OK,Usuarios concurrentes 1-45,text,true,,52063,963,41,41,http://127.0.0.1:8765/dashboard,4998,0,0
+1796603868308,6532,GET /dashboard,200,OK,Usuarios concurrentes 1-42,text,true,,52063,963,41,41,http://127.0.0.1:8765/dashboard,6525,0,0
+1796603870958,4376,GET /my-line,200,OK,Usuarios concurrentes 1-40,text,true,,55877,961,41,41,http://127.0.0.1:8765/my-line,4370,0,0
+1796603870832,4508,GET /dashboard,200,OK,Usuarios concurrentes 1-47,text,true,,52063,963,41,41,http://127.0.0.1:8765/dashboard,4500,0,0
+1796603870449,4897,GET /my-account,200,OK,Usuarios concurrentes 1-31,text,true,,51735,964,41,41,http://127.0.0.1:8765/my-account,4878,0,0
+1796603870507,4842,GET /my-account,200,OK,Usuarios concurrentes 1-37,text,true,,51735,964,41,41,http://127.0.0.1:8765/my-account,4840,0,0
+1796603870970,4380,GET /my-line,200,OK,Usuarios concurrentes 1-10,text,true,,55877,961,41,41,http://127.0.0.1:8765/my-line,4378,0,0
+1796603869969,5389,GET /dashboard,200,OK,Usuarios concurrentes 1-17,text,true,,52063,963,41,41,http://127.0.0.1:8765/dashboard,5373,0,0
+1796603870076,5283,GET /my-line,200,OK,Usuarios concurrentes 1-32,text,true,,55877,961,41,41,http://127.0.0.1:8765/my-line,5279,0,0
+1796603870722,4651,GET /my-line,200,OK,Usuarios concurrentes 1-24,text,true,,55877,961,41,41,http://127.0.0.1:8765/my-line,4634,0,0
+1796603871100,4668,GET /my-account,200,OK,Usuarios concurrentes 1-39,text,true,,51735,964,41,41,http://127.0.0.1:8765/my-account,4667,0,0
+1796603872104,3670,GET /dashboard,200,OK,Usuarios concurrentes 1-46,text,true,,52063,963,41,41,http://127.0.0.1:8765/dashboard,3667,0,0
+1796603871531,4248,GET /my-account,200,OK,Usuarios concurrentes 1-21,text,true,,51735,964,41,41,http://127.0.0.1:8765/my-account,4246,0,0
+1796603871100,4683,GET /my-account,200,OK,Usuarios concurrentes 1-14,text,true,,51735,964,41,41,http://127.0.0.1:8765/my-account,4673,0,0
+1796603871022,4810,GET /dashboard,200,OK,Usuarios concurrentes 1-12,text,true,,52063,963,41,41,http://127.0.0.1:8765/dashboard,4784,0,0
+1796603872431,3404,GET /my-line,200,OK,Usuarios concurrentes 1-30,text,true,,55877,961,41,41,http://127.0.0.1:8765/my-line,3379,0,0
+1796603871161,4674,GET /my-line,200,OK,Usuarios concurrentes 1-33,text,true,,55877,961,41,41,http://127.0.0.1:8765/my-line,4668,0,0
+1796603871409,4425,GET /my-line,200,OK,Usuarios concurrentes 1-41,text,true,,55877,961,41,41,http://127.0.0.1:8765/my-line,4418,0,0
+1796603873095,3097,GET /my-line,200,OK,Usuarios concurrentes 1-22,text,true,,55877,961,41,41,http://127.0.0.1:8765/my-line,3093,0,0
+1796603872449,3793,GET /my-line,200,OK,Usuarios concurrentes 1-28,text,true,,55877,961,41,41,http://127.0.0.1:8765/my-line,3789,0,0
+1796603872743,3507,GET /dashboard,200,OK,Usuarios concurrentes 1-48,text,true,,52063,963,41,41,http://127.0.0.1:8765/dashboard,3500,0,0
+1796603872431,3851,GET /my-line,200,OK,Usuarios concurrentes 1-19,text,true,,55877,961,41,41,http://127.0.0.1:8765/my-line,3847,0,0
+1796603872743,3554,GET /dashboard,200,OK,Usuarios concurrentes 1-49,text,true,,52063,963,41,41,http://127.0.0.1:8765/dashboard,3547,0,0
+1796603872433,3874,GET /my-line,200,OK,Usuarios concurrentes 1-38,text,true,,55877,961,41,41,http://127.0.0.1:8765/my-line,3861,0,0
+1796603873119,3199,GET /my-line,200,OK,Usuarios concurrentes 1-27,text,true,,55877,961,41,41,http://127.0.0.1:8765/my-line,3187,0,0
+1796603873628,3066,GET /dashboard,200,OK,Usuarios concurrentes 1-36,text,true,,52063,963,41,41,http://127.0.0.1:8765/dashboard,3050,0,0
+1796603874206,2499,GET /my-line,200,OK,Usuarios concurrentes 1-43,text,true,,55877,961,41,41,http://127.0.0.1:8765/my-line,2493,0,0
+1796603874337,2382,GET /my-account,200,OK,Usuarios concurrentes 1-20,text,true,,51735,964,41,41,http://127.0.0.1:8765/my-account,2373,0,0
+1796603873707,3025,GET /my-account,200,OK,Usuarios concurrentes 1-18,text,true,,51735,964,41,41,http://127.0.0.1:8765/my-account,3004,0,0
+1796603874289,2442,GET /my-account,200,OK,Usuarios concurrentes 1-29,text,true,,51735,964,41,41,http://127.0.0.1:8765/my-account,2434,0,0
+1796603874407,2327,GET /my-account,200,OK,Usuarios concurrentes 1-15,text,true,,51735,964,41,41,http://127.0.0.1:8765/my-account,2320,0,0
+1796603873242,3493,GET /my-line,200,OK,Usuarios concurrentes 1-25,text,true,,55877,961,41,41,http://127.0.0.1:8765/my-line,3466,0,0
+1796603875729,1246,GET /my-account,200,OK,Usuarios concurrentes 1-11,text,true,,51735,964,41,41,http://127.0.0.1:8765/my-account,1242,0,0
+1796603875714,1357,GET /dashboard,200,OK,Usuarios concurrentes 1-26,text,true,,52063,963,40,40,http://127.0.0.1:8765/dashboard,1353,0,0
+1796603875729,1380,GET /dashboard,200,OK,Usuarios concurrentes 1-34,text,true,,52063,963,40,40,http://127.0.0.1:8765/dashboard,1365,0,0
+1796603875730,1399,GET /my-line,200,OK,Usuarios concurrentes 1-45,text,true,,55877,961,40,40,http://127.0.0.1:8765/my-line,1388,0,0
+1796603875714,1418,GET /my-line,200,OK,Usuarios concurrentes 1-16,text,true,,55877,961,40,40,http://127.0.0.1:8765/my-line,1404,0,0
+1796603875714,1490,GET /my-line,200,OK,Usuarios concurrentes 1-44,text,true,,55877,961,40,40,http://127.0.0.1:8765/my-line,1477,0,0
+1796603874409,2814,GET /my-account,200,OK,Usuarios concurrentes 1-23,text,true,,51735,964,40,40,http://127.0.0.1:8765/my-account,2803,0,0
+1796603876348,1013,GET /my-account,200,OK,Usuarios concurrentes 1-40,text,true,,51735,964,40,40,http://127.0.0.1:8765/my-account,1009,0,0
+1796603876348,1320,GET /dashboard,200,OK,Usuarios concurrentes 1-31,text,true,,52063,963,40,40,http://127.0.0.1:8765/dashboard,1298,0,0
+1796603876365,1343,GET /my-account,200,OK,Usuarios concurrentes 1-10,text,true,,51735,964,40,40,http://127.0.0.1:8765/my-account,1295,0,0
+1796603875847,1870,GET /my-line,200,OK,Usuarios concurrentes 1-42,text,true,,55877,961,39,39,http://127.0.0.1:8765/my-line,1819,0,0
+1796603876365,1353,GET /my-account,200,OK,Usuarios concurrentes 1-32,text,true,,51735,964,39,39,http://127.0.0.1:8765/my-account,1324,0,0
+1796603876348,1479,GET /my-line,200,OK,Usuarios concurrentes 1-47,text,true,,55877,961,39,39,http://127.0.0.1:8765/my-line,1374,0,0
+1796603876365,1468,GET /my-line,200,OK,Usuarios concurrentes 1-17,text,true,,55877,961,39,39,http://127.0.0.1:8765/my-line,1462,0,0
+1796603876786,1111,GET /dashboard,200,OK,Usuarios concurrentes 1-21,text,true,,52063,963,39,39,http://127.0.0.1:8765/dashboard,1090,0,0
+1796603876369,1716,GET /dashboard,200,OK,Usuarios concurrentes 1-37,text,true,,52063,963,39,39,http://127.0.0.1:8765/dashboard,1708,0,0
+1796603876798,1337,GET /dashboard,200,OK,Usuarios concurrentes 1-14,text,true,,52063,963,39,39,http://127.0.0.1:8765/dashboard,1331,0,0
+1796603876847,1302,GET /my-account,200,OK,Usuarios concurrentes 1-30,text,true,,51735,964,39,39,http://127.0.0.1:8765/my-account,1298,0,0
+1796603876773,1398,GET /dashboard,200,OK,Usuarios concurrentes 1-39,text,true,,52063,963,39,39,http://127.0.0.1:8765/dashboard,1389,0,0
+1796603876851,1374,GET /my-account,200,OK,Usuarios concurrentes 1-33,text,true,,51735,964,39,39,http://127.0.0.1:8765/my-account,1370,0,0
+1796603876782,1447,GET /my-line,200,OK,Usuarios concurrentes 1-46,text,true,,55877,961,39,39,http://127.0.0.1:8765/my-line,1444,0,0
+1796603877203,1460,GET /my-account,200,OK,Usuarios concurrentes 1-22,text,true,,51735,964,39,39,http://127.0.0.1:8765/my-account,1446,0,0
+1796603876851,1833,GET /my-account,200,OK,Usuarios concurrentes 1-41,text,true,,51735,964,39,39,http://127.0.0.1:8765/my-account,1800,0,0
+1796603877247,1439,GET /my-account,200,OK,Usuarios concurrentes 1-28,text,true,,51735,964,39,39,http://127.0.0.1:8765/my-account,1420,0,0
+1796603877736,971,GET /dashboard,200,OK,Usuarios concurrentes 1-18,text,true,,52063,963,39,39,http://127.0.0.1:8765/dashboard,970,0,0
+1796603876861,1886,GET /my-line,200,OK,Usuarios concurrentes 1-12,text,true,,55877,961,39,39,http://127.0.0.1:8765/my-line,1878,0,0
+1796603877261,1503,GET /my-line,200,OK,Usuarios concurrentes 1-48,text,true,,55877,961,39,39,http://127.0.0.1:8765/my-line,1488,0,0
+1796603877311,1725,GET /my-account,200,OK,Usuarios concurrentes 1-38,text,true,,51735,964,39,39,http://127.0.0.1:8765/my-account,1711,0,0
+1796603877320,1767,GET /my-account,200,OK,Usuarios concurrentes 1-27,text,true,,51735,964,39,39,http://127.0.0.1:8765/my-account,1746,0,0
+1796603878077,1082,GET /my-line,200,OK,Usuarios concurrentes 1-26,text,true,,55877,961,39,39,http://127.0.0.1:8765/my-line,1072,0,0
+1796603877712,1451,GET /my-account,200,OK,Usuarios concurrentes 1-43,text,true,,51735,964,39,39,http://127.0.0.1:8765/my-account,1439,0,0
+1796603877744,1452,GET /dashboard,200,OK,Usuarios concurrentes 1-20,text,true,,52063,963,39,39,http://127.0.0.1:8765/dashboard,1449,0,0
+1796603877742,1476,GET /dashboard,200,OK,Usuarios concurrentes 1-15,text,true,,52063,963,39,39,http://127.0.0.1:8765/dashboard,1469,0,0
+1796603878236,1478,GET /dashboard,200,OK,Usuarios concurrentes 1-23,text,true,,52063,963,39,39,http://127.0.0.1:8765/dashboard,1465,0,0
+1796603878139,1585,GET /my-account,200,OK,Usuarios concurrentes 1-45,text,true,,51735,964,39,39,http://127.0.0.1:8765/my-account,1583,0,0
+1796603878134,1595,GET /my-account,200,OK,Usuarios concurrentes 1-16,text,true,,51735,964,39,39,http://127.0.0.1:8765/my-account,1589,0,0
+1796603877750,1989,GET /dashboard,200,OK,Usuarios concurrentes 1-29,text,true,,52063,963,39,39,http://127.0.0.1:8765/dashboard,1982,0,0
+1796603877726,2017,GET /my-line,200,OK,Usuarios concurrentes 1-36,text,true,,55877,961,39,39,http://127.0.0.1:8765/my-line,2008,0,0
+1796603878118,1654,GET /my-line,200,OK,Usuarios concurrentes 1-34,text,true,,55877,961,39,39,http://127.0.0.1:8765/my-line,1640,0,0
+1796603878732,1290,GET /my-account,200,OK,Usuarios concurrentes 1-42,text,true,,51735,964,39,39,http://127.0.0.1:8765/my-account,1276,0,0
+1796603878210,1925,GET /my-account,200,OK,Usuarios concurrentes 1-44,text,true,,51735,964,39,39,http://127.0.0.1:8765/my-account,1924,0,0
+1796603878674,1505,GET /my-line,200,OK,Usuarios concurrentes 1-31,text,true,,55877,961,39,39,http://127.0.0.1:8765/my-line,1493,0,0
+1796603878831,1354,GET /my-account,200,OK,Usuarios concurrentes 1-47,text,true,,51735,964,39,39,http://127.0.0.1:8765/my-account,1352,0,0
+1796603878733,1463,GET /dashboard,200,OK,Usuarios concurrentes 1-32,text,true,,52063,963,39,39,http://127.0.0.1:8765/dashboard,1456,0,0
+1796603878367,1843,GET /dashboard,200,OK,Usuarios concurrentes 1-40,text,true,,52063,963,39,39,http://127.0.0.1:8765/dashboard,1836,0,0
+1796603879246,1326,GET /my-account,200,OK,Usuarios concurrentes 1-46,text,true,,51735,964,39,39,http://127.0.0.1:8765/my-account,1313,0,0
+1796603879098,1485,GET /my-line,200,OK,Usuarios concurrentes 1-37,text,true,,55877,961,39,39,http://127.0.0.1:8765/my-line,1465,0,0
+1796603879142,1452,GET /my-line,200,OK,Usuarios concurrentes 1-14,text,true,,55877,961,39,39,http://127.0.0.1:8765/my-line,1447,0,0
+1796603879230,1365,GET /dashboard,200,OK,Usuarios concurrentes 1-33,text,true,,52063,963,39,39,http://127.0.0.1:8765/dashboard,1363,0,0
+1796603878909,1707,GET /my-line,200,OK,Usuarios concurrentes 1-21,text,true,,55877,961,39,39,http://127.0.0.1:8765/my-line,1703,0,0
+1796603879189,1432,GET /my-line,200,OK,Usuarios concurrentes 1-39,text,true,,55877,961,39,39,http://127.0.0.1:8765/my-line,1420,0,0
+1796603873159,7761,GET /my-account,200,OK,Usuarios concurrentes 1-35,text,true,,51735,964,39,39,http://127.0.0.1:8765/my-account,7751,0,0
+1796603879690,1323,GET /dashboard,200,OK,Usuarios concurrentes 1-41,text,true,,52063,963,39,39,http://127.0.0.1:8765/dashboard,1311,0,0
+1796603879156,1876,GET /dashboard,200,OK,Usuarios concurrentes 1-30,text,true,,52063,963,39,39,http://127.0.0.1:8765/dashboard,1871,0,0
+1796603879703,1368,GET /dashboard,200,OK,Usuarios concurrentes 1-28,text,true,,52063,963,39,39,http://127.0.0.1:8765/dashboard,1362,0,0
+1796603879670,1430,GET /dashboard,200,OK,Usuarios concurrentes 1-22,text,true,,52063,963,39,39,http://127.0.0.1:8765/dashboard,1422,0,0
+1796603879752,1364,GET /my-account,200,OK,Usuarios concurrentes 1-12,text,true,,51735,964,39,39,http://127.0.0.1:8765/my-account,1361,0,0
+1796603879712,1420,GET /my-line,200,OK,Usuarios concurrentes 1-18,text,true,,55877,961,38,38,http://127.0.0.1:8765/my-line,1416,0,0
+1796603874377,6844,GET /my-account,200,OK,Usuarios concurrentes 1-13,text,true,,51735,964,38,38,http://127.0.0.1:8765/my-account,6839,0,0
+1796603880170,1347,GET /dashboard,200,OK,Usuarios concurrentes 1-43,text,true,,52063,963,37,37,http://127.0.0.1:8765/dashboard,1344,0,0
+1796603879771,1751,GET /my-account,200,OK,Usuarios concurrentes 1-48,text,true,,51735,964,37,37,http://127.0.0.1:8765/my-account,1731,0,0
+1796603880092,1433,GET /dashboard,200,OK,Usuarios concurrentes 1-27,text,true,,52063,963,37,37,http://127.0.0.1:8765/dashboard,1425,0,0
+1796603880202,1348,GET /my-line,200,OK,Usuarios concurrentes 1-20,text,true,,55877,961,37,37,http://127.0.0.1:8765/my-line,1337,0,0
+1796603880050,1511,GET /dashboard,200,OK,Usuarios concurrentes 1-38,text,true,,52063,963,37,37,http://127.0.0.1:8765/dashboard,1507,0,0
+1796603880227,1389,GET /my-line,200,OK,Usuarios concurrentes 1-15,text,true,,55877,961,37,37,http://127.0.0.1:8765/my-line,1387,0,0
+1796603874662,6956,GET /dashboard,200,OK,Usuarios concurrentes 1-50,text,true,,52063,963,37,37,http://127.0.0.1:8765/dashboard,6955,0,0
+1796603880750,1157,GET /my-account,200,OK,Usuarios concurrentes 1-36,text,true,,51735,964,37,37,http://127.0.0.1:8765/my-account,1141,0,0
+1796603880171,1888,GET /my-account,200,OK,Usuarios concurrentes 1-26,text,true,,51735,964,37,37,http://127.0.0.1:8765/my-account,1864,0,0
+1796603880750,1311,GET /my-line,200,OK,Usuarios concurrentes 1-29,text,true,,55877,961,37,37,http://127.0.0.1:8765/my-line,1307,0,0
+1796603877302,4758,GET /my-line,200,OK,Usuarios concurrentes 1-49,text,true,,55877,961,37,37,http://127.0.0.1:8765/my-line,4752,0,0
+1796603880719,1443,GET /my-line,200,OK,Usuarios concurrentes 1-23,text,true,,55877,961,37,37,http://127.0.0.1:8765/my-line,1441,0,0
+1796603880742,1584,GET /dashboard,200,OK,Usuarios concurrentes 1-45,text,true,,52063,963,37,37,http://127.0.0.1:8765/dashboard,1579,0,0
+1796603880742,1587,GET /dashboard,200,OK,Usuarios concurrentes 1-16,text,true,,52063,963,37,37,http://127.0.0.1:8765/dashboard,1585,0,0
+1796603881139,1472,GET /dashboard,200,OK,Usuarios concurrentes 1-44,text,true,,52063,963,37,37,http://127.0.0.1:8765/dashboard,1469,0,0
+1796603881186,1872,GET /my-account,200,OK,Usuarios concurrentes 1-31,text,true,,51735,964,37,37,http://127.0.0.1:8765/my-account,1863,0,0
+1796603881031,2041,GET /dashboard,200,OK,Usuarios concurrentes 1-42,text,true,,52063,963,37,37,http://127.0.0.1:8765/dashboard,2037,0,0
+1796603881602,1499,GET /my-account,200,OK,Usuarios concurrentes 1-14,text,true,,51735,964,37,37,http://127.0.0.1:8765/my-account,1493,0,0
+1796603881212,1897,GET /my-line,200,OK,Usuarios concurrentes 1-32,text,true,,55877,961,36,36,http://127.0.0.1:8765/my-line,1893,0,0
+1796603880782,2329,GET /my-account,200,OK,Usuarios concurrentes 1-34,text,true,,51735,964,36,36,http://127.0.0.1:8765/my-account,2299,0,0
+1796603881620,1498,GET /my-account,200,OK,Usuarios concurrentes 1-21,text,true,,51735,964,36,36,http://127.0.0.1:8765/my-account,1492,0,0
+1796603881195,1928,GET /dashboard,200,OK,Usuarios concurrentes 1-47,text,true,,52063,963,36,36,http://127.0.0.1:8765/dashboard,1922,0,0
+1796603876385,6865,GET /my-account,200,OK,Usuarios concurrentes 1-24,text,true,,51735,964,36,36,http://127.0.0.1:8765/my-account,6860,0,0
+1796603881586,1962,GET /my-account,200,OK,Usuarios concurrentes 1-37,text,true,,51735,964,36,36,http://127.0.0.1:8765/my-account,1958,0,0
+1796603881634,1939,GET /my-account,200,OK,Usuarios concurrentes 1-39,text,true,,51735,964,36,36,http://127.0.0.1:8765/my-account,1920,0,0
+1796603881586,2007,GET /dashboard,200,OK,Usuarios concurrentes 1-46,text,true,,52063,963,36,36,http://127.0.0.1:8765/dashboard,2003,0,0
+1796603882027,1573,GET /my-line,200,OK,Usuarios concurrentes 1-41,text,true,,55877,961,36,36,http://127.0.0.1:8765/my-line,1569,0,0
+1796603881928,1673,GET /dashboard,200,OK,Usuarios concurrentes 1-35,text,true,,52063,963,36,36,http://127.0.0.1:8765/dashboard,1669,0,0
+1796603881219,2410,GET /my-line,200,OK,Usuarios concurrentes 1-40,text,true,,55877,961,36,36,http://127.0.0.1:8765/my-line,2408,0,0
+1796603881602,2081,GET /my-line,200,OK,Usuarios concurrentes 1-33,text,true,,55877,961,36,36,http://127.0.0.1:8765/my-line,2076,0,0
+1796603877285,6448,GET /my-account,200,OK,Usuarios concurrentes 1-19,text,true,,51735,964,36,36,http://127.0.0.1:8765/my-account,6445,0,0
+1796603882084,1832,GET /my-line,200,OK,Usuarios concurrentes 1-28,text,true,,55877,961,36,36,http://127.0.0.1:8765/my-line,1829,0,0
+1796603882527,1437,GET /my-line,200,OK,Usuarios concurrentes 1-27,text,true,,55877,961,36,36,http://127.0.0.1:8765/my-line,1420,0,0
+1796603882134,1832,GET /my-account,200,OK,Usuarios concurrentes 1-18,text,true,,51735,964,36,36,http://127.0.0.1:8765/my-account,1816,0,0
+1796603882527,1512,GET /dashboard,200,OK,Usuarios concurrentes 1-48,text,true,,52063,963,35,35,http://127.0.0.1:8765/dashboard,1508,0,0
+1796603882037,2050,GET /my-line,200,OK,Usuarios concurrentes 1-30,text,true,,55877,961,35,35,http://127.0.0.1:8765/my-line,2045,0,0
+1796603882110,1997,GET /my-line,200,OK,Usuarios concurrentes 1-22,text,true,,55877,961,35,35,http://127.0.0.1:8765/my-line,1993,0,0
+1796603882527,1585,GET /my-line,200,OK,Usuarios concurrentes 1-43,text,true,,55877,961,35,35,http://127.0.0.1:8765/my-line,1556,0,0
+1796603877742,6421,GET /my-account,200,OK,Usuarios concurrentes 1-25,text,true,,51735,964,35,35,http://127.0.0.1:8765/my-account,6420,0,0
+1796603882633,1686,GET /my-account,200,OK,Usuarios concurrentes 1-15,text,true,,51735,964,35,35,http://127.0.0.1:8765/my-account,1667,0,0
+1796603883168,1262,GET /my-account,200,OK,Usuarios concurrentes 1-23,text,true,,51735,964,34,34,http://127.0.0.1:8765/my-account,1255,0,0
+1796603882569,1872,GET /my-line,200,OK,Usuarios concurrentes 1-38,text,true,,55877,961,34,34,http://127.0.0.1:8765/my-line,1868,0,0
+1796603882915,1968,GET /dashboard,200,OK,Usuarios concurrentes 1-36,text,true,,52063,963,34,34,http://127.0.0.1:8765/dashboard,1962,0,0
+1796603883069,1820,GET /my-account,200,OK,Usuarios concurrentes 1-49,text,true,,51735,964,34,34,http://127.0.0.1:8765/my-account,1817,0,0
+1796603883062,1829,GET /dashboard,200,OK,Usuarios concurrentes 1-26,text,true,,52063,963,34,34,http://127.0.0.1:8765/dashboard,1826,0,0
+1796603882560,2354,GET /my-account,200,OK,Usuarios concurrentes 1-20,text,true,,51735,964,34,34,http://127.0.0.1:8765/my-account,2339,0,0
+1796603878842,6110,GET /my-account,200,OK,Usuarios concurrentes 1-17,text,true,,51735,964,33,33,http://127.0.0.1:8765/my-account,6099,0,0
+1796603883331,1654,GET /my-line,200,OK,Usuarios concurrentes 1-45,text,true,,55877,961,33,33,http://127.0.0.1:8765/my-line,1650,0,0
+1796603882632,2362,GET /my-line,200,OK,Usuarios concurrentes 1-50,text,true,,55877,961,33,33,http://127.0.0.1:8765/my-line,2358,0,0
+1796603884064,1007,GET /dashboard,200,OK,Usuarios concurrentes 1-31,text,true,,52063,963,33,33,http://127.0.0.1:8765/dashboard,998,0,0
+1796603883069,2250,GET /my-account,200,OK,Usuarios concurrentes 1-29,text,true,,51735,964,33,33,http://127.0.0.1:8765/my-account,2246,0,0
+1796603883358,2120,GET /my-line,200,OK,Usuarios concurrentes 1-16,text,true,,55877,961,33,33,http://127.0.0.1:8765/my-line,2116,0,0
+1796603884126,1363,GET /dashboard,200,OK,Usuarios concurrentes 1-21,text,true,,52063,963,33,33,http://127.0.0.1:8765/dashboard,1360,0,0
+1796603884073,1463,GET /my-line,200,OK,Usuarios concurrentes 1-42,text,true,,55877,961,33,33,http://127.0.0.1:8765/my-line,1448,0,0
+1796603883630,1920,GET /my-line,200,OK,Usuarios concurrentes 1-44,text,true,,55877,961,33,33,http://127.0.0.1:8765/my-line,1918,0,0
+1796603884261,1302,GET /dashboard,200,OK,Usuarios concurrentes 1-24,text,true,,52063,963,33,33,http://127.0.0.1:8765/dashboard,1301,0,0
+1796603884576,1070,GET /dashboard,200,OK,Usuarios concurrentes 1-39,text,true,,52063,963,33,33,http://127.0.0.1:8765/dashboard,1065,0,0
+1796603884126,1932,GET /dashboard,200,OK,Usuarios concurrentes 1-34,text,true,,52063,963,33,33,http://127.0.0.1:8765/dashboard,1917,0,0
+1796603884698,1368,GET /my-account,200,OK,Usuarios concurrentes 1-33,text,true,,51735,964,33,33,http://127.0.0.1:8765/my-account,1365,0,0
+1796603884116,1964,GET /my-account,200,OK,Usuarios concurrentes 1-32,text,true,,51735,964,33,33,http://127.0.0.1:8765/my-account,1953,0,0
+1796603884600,1497,GET /my-line,200,OK,Usuarios concurrentes 1-46,text,true,,55877,961,33,33,http://127.0.0.1:8765/my-line,1495,0,0
+1796603884617,1484,GET /my-line,200,OK,Usuarios concurrentes 1-35,text,true,,55877,961,33,33,http://127.0.0.1:8765/my-line,1470,0,0
+1796603884126,1977,GET /my-line,200,OK,Usuarios concurrentes 1-47,text,true,,55877,961,33,33,http://127.0.0.1:8765/my-line,1973,0,0
+1796603884617,1491,GET /my-account,200,OK,Usuarios concurrentes 1-41,text,true,,51735,964,33,33,http://127.0.0.1:8765/my-account,1481,0,0
+1796603884576,1545,GET /dashboard,200,OK,Usuarios concurrentes 1-37,text,true,,52063,963,33,33,http://127.0.0.1:8765/dashboard,1541,0,0
+1796603885115,1475,GET /my-account,200,OK,Usuarios concurrentes 1-22,text,true,,51735,964,33,33,http://127.0.0.1:8765/my-account,1419,0,0
+1796603884927,1667,GET /my-account,200,OK,Usuarios concurrentes 1-28,text,true,,51735,964,32,32,http://127.0.0.1:8765/my-account,1662,0,0
+1796603885173,1424,GET /dashboard,200,OK,Usuarios concurrentes 1-25,text,true,,52063,963,32,32,http://127.0.0.1:8765/dashboard,1397,0,0
+1796603884976,1630,GET /my-account,200,OK,Usuarios concurrentes 1-27,text,true,,51735,964,32,32,http://127.0.0.1:8765/my-account,1627,0,0
+1796603884632,1984,GET /my-account,200,OK,Usuarios concurrentes 1-40,text,true,,51735,964,32,32,http://127.0.0.1:8765/my-account,1971,0,0
+1796603885115,1521,GET /my-account,200,OK,Usuarios concurrentes 1-43,text,true,,51735,964,32,32,http://127.0.0.1:8765/my-account,1517,0,0
+1796603885094,1584,GET /my-account,200,OK,Usuarios concurrentes 1-30,text,true,,51735,964,32,32,http://127.0.0.1:8765/my-account,1580,0,0
+1796603885891,1144,GET /dashboard,200,OK,Usuarios concurrentes 1-49,text,true,,52063,963,32,32,http://127.0.0.1:8765/dashboard,1131,0,0
+1796603885437,1612,GET /dashboard,200,OK,Usuarios concurrentes 1-23,text,true,,52063,963,32,32,http://127.0.0.1:8765/dashboard,1607,0,0
+1796603885961,1145,GET /dashboard,200,OK,Usuarios concurrentes 1-17,text,true,,52063,963,32,32,http://127.0.0.1:8765/dashboard,1118,0,0
+1796603885894,1225,GET /my-line,200,OK,Usuarios concurrentes 1-36,text,true,,55877,961,32,32,http://127.0.0.1:8765/my-line,1221,0,0
+1796603885451,1680,GET /my-account,200,OK,Usuarios concurrentes 1-38,text,true,,51735,964,32,32,http://127.0.0.1:8765/my-account,1678,0,0
+1796603884739,2415,GET /dashboard,200,OK,Usuarios concurrentes 1-19,text,true,,52063,963,32,32,http://127.0.0.1:8765/dashboard,2410,0,0
+1796603885907,1288,GET /my-line,200,OK,Usuarios concurrentes 1-26,text,true,,55877,961,32,32,http://127.0.0.1:8765/my-line,1283,0,0
+1796603886568,1089,GET /my-account,200,OK,Usuarios concurrentes 1-44,text,true,,51735,964,32,32,http://127.0.0.1:8765/my-account,1083,0,0
+1796603886338,1326,GET /dashboard,200,OK,Usuarios concurrentes 1-29,text,true,,52063,963,32,32,http://127.0.0.1:8765/dashboard,1317,0,0
+1796603886541,1144,GET /my-account,200,OK,Usuarios concurrentes 1-42,text,true,,51735,964,32,32,http://127.0.0.1:8765/my-account,1136,0,0
+1796603886087,1633,GET /my-line,200,OK,Usuarios concurrentes 1-31,text,true,,55877,961,32,32,http://127.0.0.1:8765/my-line,1619,0,0
+1796603886494,1240,GET /my-account,200,OK,Usuarios concurrentes 1-16,text,true,,51735,964,32,32,http://127.0.0.1:8765/my-account,1229,0,0
+1796603886568,1173,GET /my-line,200,OK,Usuarios concurrentes 1-24,text,true,,55877,961,31,31,http://127.0.0.1:8765/my-line,1168,0,0
+1796603886492,1266,GET /my-line,200,OK,Usuarios concurrentes 1-21,text,true,,55877,961,31,31,http://127.0.0.1:8765/my-line,1257,0,0
+1796603887102,863,GET /my-account,200,OK,Usuarios concurrentes 1-46,text,true,,51735,964,31,31,http://127.0.0.1:8765/my-account,839,0,0
+1796603887115,950,GET /dashboard,200,OK,Usuarios concurrentes 1-41,text,true,,52063,963,31,31,http://127.0.0.1:8765/dashboard,925,0,0
+1796603887112,956,GET /my-account,200,OK,Usuarios concurrentes 1-35,text,true,,51735,964,31,31,http://127.0.0.1:8765/my-account,950,0,0
+1796603887062,1035,GET /my-line,200,OK,Usuarios concurrentes 1-34,text,true,,55877,961,31,31,http://127.0.0.1:8765/my-line,1020,0,0
+1796603887087,1016,GET /dashboard,200,OK,Usuarios concurrentes 1-32,text,true,,52063,963,31,31,http://127.0.0.1:8765/dashboard,1013,0,0
+1796603887130,1021,GET /my-line,200,OK,Usuarios concurrentes 1-37,text,true,,55877,961,31,31,http://127.0.0.1:8765/my-line,1020,0,0
+1796603886654,1546,GET /my-line,200,OK,Usuarios concurrentes 1-39,text,true,,55877,961,31,31,http://127.0.0.1:8765/my-line,1538,0,0
+1796603887615,709,GET /dashboard,200,OK,Usuarios concurrentes 1-28,text,true,,52063,963,31,31,http://127.0.0.1:8765/dashboard,705,0,0
+1796603887643,989,GET /dashboard,200,OK,Usuarios concurrentes 1-43,text,true,,52063,963,31,31,http://127.0.0.1:8765/dashboard,976,0,0
+1796603887112,1526,GET /my-account,200,OK,Usuarios concurrentes 1-47,text,true,,51735,964,31,31,http://127.0.0.1:8765/my-account,1518,0,0
+1796603887085,1555,GET /dashboard,200,OK,Usuarios concurrentes 1-33,text,true,,52063,963,31,31,http://127.0.0.1:8765/dashboard,1537,0,0
+1796603887631,1018,GET /dashboard,200,OK,Usuarios concurrentes 1-40,text,true,,52063,963,31,31,http://127.0.0.1:8765/dashboard,990,0,0
+1796603887617,1040,GET /dashboard,200,OK,Usuarios concurrentes 1-27,text,true,,52063,963,31,31,http://127.0.0.1:8765/dashboard,1017,0,0
+1796603887607,1058,GET /my-line,200,OK,Usuarios concurrentes 1-25,text,true,,55877,961,31,31,http://127.0.0.1:8765/my-line,1046,0,0
+1796603888050,641,GET /my-line,200,OK,Usuarios concurrentes 1-49,text,true,,55877,961,31,31,http://127.0.0.1:8765/my-line,638,0,0
+1796603888053,860,GET /my-line,200,OK,Usuarios concurrentes 1-23,text,true,,55877,961,31,31,http://127.0.0.1:8765/my-line,856,0,0
+1796603888135,853,GET /dashboard,200,OK,Usuarios concurrentes 1-38,text,true,,52063,963,31,31,http://127.0.0.1:8765/dashboard,841,0,0
+1796603887691,1332,GET /dashboard,200,OK,Usuarios concurrentes 1-30,text,true,,52063,963,31,31,http://127.0.0.1:8765/dashboard,1324,0,0
+1796603888159,987,GET /my-line,200,OK,Usuarios concurrentes 1-19,text,true,,55877,961,31,31,http://127.0.0.1:8765/my-line,979,0,0
+1796603888118,1073,GET /my-line,200,OK,Usuarios concurrentes 1-17,text,true,,55877,961,31,31,http://127.0.0.1:8765/my-line,1055,0,0
+1796603888202,993,GET /my-account,200,OK,Usuarios concurrentes 1-26,text,true,,51735,964,31,31,http://127.0.0.1:8765/my-account,980,0,0
+1796603888770,566,GET /my-account,200,OK,Usuarios concurrentes 1-21,text,true,,51735,964,31,31,http://127.0.0.1:8765/my-account,561,0,0
+1796603888755,905,GET /my-account,200,OK,Usuarios concurrentes 1-24,text,true,,51735,964,30,30,http://127.0.0.1:8765/my-account,897,0,0
+1796603888693,968,GET /dashboard,200,OK,Usuarios concurrentes 1-42,text,true,,52063,963,30,30,http://127.0.0.1:8765/dashboard,935,0,0
+1796603888723,960,GET /my-account,200,OK,Usuarios concurrentes 1-31,text,true,,51735,964,30,30,http://127.0.0.1:8765/my-account,957,0,0
+1796603888967,717,GET /dashboard,200,OK,Usuarios concurrentes 1-46,text,true,,52063,963,30,30,http://127.0.0.1:8765/dashboard,708,0,0
+1796603888663,1026,GET /dashboard,200,OK,Usuarios concurrentes 1-44,text,true,,52063,963,30,30,http://127.0.0.1:8765/dashboard,1019,0,0
+1796603889080,628,GET /my-line,200,OK,Usuarios concurrentes 1-41,text,true,,55877,961,30,30,http://127.0.0.1:8765/my-line,624,0,0
+1796603889099,828,GET /my-account,200,OK,Usuarios concurrentes 1-34,text,true,,51735,964,30,30,http://127.0.0.1:8765/my-account,817,0,0
+1796603889202,860,GET /my-account,200,OK,Usuarios concurrentes 1-39,text,true,,51735,964,30,30,http://127.0.0.1:8765/my-account,805,0,0
+1796603889157,908,GET /my-account,200,OK,Usuarios concurrentes 1-37,text,true,,51735,964,30,30,http://127.0.0.1:8765/my-account,861,0,0
+1796603889633,436,GET /my-line,200,OK,Usuarios concurrentes 1-43,text,true,,55877,961,30,30,http://127.0.0.1:8765/my-line,434,0,0
+1796603889337,740,GET /my-line,200,OK,Usuarios concurrentes 1-28,text,true,,55877,961,30,30,http://127.0.0.1:8765/my-line,736,0,0
+1796603889080,1031,GET /dashboard,200,OK,Usuarios concurrentes 1-35,text,true,,52063,963,30,30,http://127.0.0.1:8765/dashboard,1028,0,0
+1796603889117,1104,GET /my-line,200,OK,Usuarios concurrentes 1-32,text,true,,55877,961,30,30,http://127.0.0.1:8765/my-line,1102,0,0
+1796603889648,787,GET /dashboard,200,OK,Usuarios concurrentes 1-47,text,true,,52063,963,30,30,http://127.0.0.1:8765/dashboard,784,0,0
+1796603889659,784,GET /my-line,200,OK,Usuarios concurrentes 1-40,text,true,,55877,961,30,30,http://127.0.0.1:8765/my-line,780,0,0
+1796603889699,755,GET /my-account,200,OK,Usuarios concurrentes 1-49,text,true,,51735,964,30,30,http://127.0.0.1:8765/my-account,745,0,0
+1796603889648,820,GET /my-line,200,OK,Usuarios concurrentes 1-33,text,true,,55877,961,30,30,http://127.0.0.1:8765/my-line,806,0,0
+1796603889659,811,GET /my-line,200,OK,Usuarios concurrentes 1-27,text,true,,55877,961,30,30,http://127.0.0.1:8765/my-line,805,0,0
+1796603889994,477,GET /my-line,200,OK,Usuarios concurrentes 1-38,text,true,,55877,961,30,30,http://127.0.0.1:8765/my-line,473,0,0
+1796603890203,556,GET /my-account,200,OK,Usuarios concurrentes 1-17,text,true,,51735,964,30,30,http://127.0.0.1:8765/my-account,553,0,0
+1796603890162,627,GET /my-account,200,OK,Usuarios concurrentes 1-19,text,true,,51735,964,29,29,http://127.0.0.1:8765/my-account,618,0,0
+1796603890203,630,GET /dashboard,200,OK,Usuarios concurrentes 1-26,text,true,,52063,963,28,28,http://127.0.0.1:8765/dashboard,575,0,0
+1796603889670,1169,GET /my-account,200,OK,Usuarios concurrentes 1-25,text,true,,51735,964,28,28,http://127.0.0.1:8765/my-account,1121,0,0
+1796603890665,475,GET /dashboard,200,OK,Usuarios concurrentes 1-24,text,true,,52063,963,28,28,http://127.0.0.1:8765/dashboard,468,0,0
+1796603885044,6225,GET /my-line,200,OK,Usuarios concurrentes 1-48,text,true,,55877,961,28,28,http://127.0.0.1:8765/my-line,6219,0,0
+1796603890665,642,GET /my-line,200,OK,Usuarios concurrentes 1-42,text,true,,55877,961,28,28,http://127.0.0.1:8765/my-line,637,0,0
+1796603890691,624,GET /my-line,200,OK,Usuarios concurrentes 1-44,text,true,,55877,961,28,28,http://127.0.0.1:8765/my-line,620,0,0
+1796603890934,393,GET /dashboard,200,OK,Usuarios concurrentes 1-34,text,true,,52063,963,28,28,http://127.0.0.1:8765/dashboard,387,0,0
+1796603890691,667,GET /my-line,200,OK,Usuarios concurrentes 1-46,text,true,,55877,961,28,28,http://127.0.0.1:8765/my-line,664,0,0
+1796603891093,535,GET /my-account,200,OK,Usuarios concurrentes 1-28,text,true,,51735,964,28,28,http://127.0.0.1:8765/my-account,524,0,0
+1796603890716,915,GET /my-account,200,OK,Usuarios concurrentes 1-41,text,true,,51735,964,28,28,http://127.0.0.1:8765/my-account,906,0,0
+1796603891072,561,GET /my-account,200,OK,Usuarios concurrentes 1-43,text,true,,51735,964,28,28,http://127.0.0.1:8765/my-account,550,0,0
+1796603891072,562,GET /dashboard,200,OK,Usuarios concurrentes 1-39,text,true,,52063,963,28,28,http://127.0.0.1:8765/dashboard,552,0,0
+1796603885991,5645,GET /my-account,200,OK,Usuarios concurrentes 1-45,text,true,,51735,964,28,28,http://127.0.0.1:8765/my-account,5639,0,0
+1796603891072,565,GET /dashboard,200,OK,Usuarios concurrentes 1-37,text,true,,52063,963,28,28,http://127.0.0.1:8765/dashboard,560,0,0
+1796603886006,5829,GET /my-account,200,OK,Usuarios concurrentes 1-50,text,true,,51735,964,28,28,http://127.0.0.1:8765/my-account,5826,0,0
+1796603891448,404,GET /my-account,200,OK,Usuarios concurrentes 1-40,text,true,,51735,964,28,28,http://127.0.0.1:8765/my-account,399,0,0
+1796603891463,390,GET /dashboard,200,OK,Usuarios concurrentes 1-49,text,true,,52063,963,28,28,http://127.0.0.1:8765/dashboard,378,0,0
+1796603891244,615,GET /my-account,200,OK,Usuarios concurrentes 1-32,text,true,,51735,964,28,28,http://127.0.0.1:8765/my-account,612,0,0
+1796603891113,750,GET /my-line,200,OK,Usuarios concurrentes 1-35,text,true,,55877,961,28,28,http://127.0.0.1:8765/my-line,749,0,0
+1796603891440,442,GET /my-line,200,OK,Usuarios concurrentes 1-47,text,true,,55877,961,28,28,http://127.0.0.1:8765/my-line,438,0,0
+1796603891479,561,GET /my-account,200,OK,Usuarios concurrentes 1-33,text,true,,51735,964,28,28,http://127.0.0.1:8765/my-account,557,0,0
+1796603891478,577,GET /my-account,200,OK,Usuarios concurrentes 1-38,text,true,,51735,964,28,28,http://127.0.0.1:8765/my-account,572,0,0
+1796603891842,226,GET /my-line,200,OK,Usuarios concurrentes 1-26,text,true,,55877,961,28,28,http://127.0.0.1:8765/my-line,223,0,0
+1796603891842,239,GET /dashboard,200,OK,Usuarios concurrentes 1-25,text,true,,52063,963,28,28,http://127.0.0.1:8765/dashboard,235,0,0
+1796603888126,4253,GET /my-account,200,OK,Usuarios concurrentes 1-36,text,true,,51735,964,28,28,http://127.0.0.1:8765/my-account,4249,0,0
+1796603892145,297,GET /my-line,200,OK,Usuarios concurrentes 1-24,text,true,,55877,961,28,28,http://127.0.0.1:8765/my-line,294,0,0
+1796603892282,206,GET /my-account,200,OK,Usuarios concurrentes 1-48,text,true,,51735,964,28,28,http://127.0.0.1:8765/my-account,202,0,0
+1796603892315,236,GET /my-account,200,OK,Usuarios concurrentes 1-42,text,true,,51735,964,28,28,http://127.0.0.1:8765/my-account,231,0,0
+1796603892323,231,GET /my-account,200,OK,Usuarios concurrentes 1-44,text,true,,51735,964,28,28,http://127.0.0.1:8765/my-account,227,0,0
+1796603892368,252,GET /my-account,200,OK,Usuarios concurrentes 1-46,text,true,,51735,964,28,28,http://127.0.0.1:8765/my-account,248,0,0
+1796603892331,301,GET /my-line,200,OK,Usuarios concurrentes 1-34,text,true,,55877,961,28,28,http://127.0.0.1:8765/my-line,297,0,0
+1796603888675,3981,GET /my-line,200,OK,Usuarios concurrentes 1-29,text,true,,55877,961,28,28,http://127.0.0.1:8765/my-line,3978,0,0
+1796603892638,243,GET /dashboard,200,OK,Usuarios concurrentes 1-28,text,true,,52063,963,28,28,http://127.0.0.1:8765/dashboard,242,0,0
+1796603892637,261,GET /dashboard,200,OK,Usuarios concurrentes 1-43,text,true,,52063,963,28,28,http://127.0.0.1:8765/dashboard,251,0,0
+1796603892637,277,GET /dashboard,200,OK,Usuarios concurrentes 1-45,text,true,,52063,963,28,28,http://127.0.0.1:8765/dashboard,273,0,0
+1796603889918,2997,GET /my-account,200,OK,Usuarios concurrentes 1-23,text,true,,51735,964,28,28,http://127.0.0.1:8765/my-account,2991,0,0
+1796603892638,289,GET /dashboard,200,OK,Usuarios concurrentes 1-41,text,true,,52063,963,27,27,http://127.0.0.1:8765/dashboard,286,0,0
+1796603892637,292,GET /my-line,200,OK,Usuarios concurrentes 1-39,text,true,,55877,961,27,27,http://127.0.0.1:8765/my-line,288,0,0
+1796603892645,292,GET /my-line,200,OK,Usuarios concurrentes 1-37,text,true,,55877,961,27,27,http://127.0.0.1:8765/my-line,288,0,0
+1796603892857,298,GET /my-line,200,OK,Usuarios concurrentes 1-49,text,true,,55877,961,27,27,http://127.0.0.1:8765/my-line,294,0,0
+1796603892842,326,GET /dashboard,200,OK,Usuarios concurrentes 1-50,text,true,,52063,963,27,27,http://127.0.0.1:8765/dashboard,323,0,0
+1796603892866,306,GET /my-account,200,OK,Usuarios concurrentes 1-35,text,true,,51735,964,27,27,http://127.0.0.1:8765/my-account,303,0,0
+1796603892857,330,GET /dashboard,200,OK,Usuarios concurrentes 1-40,text,true,,52063,963,27,27,http://127.0.0.1:8765/dashboard,326,0,0
+1796603892866,340,GET /dashboard,200,OK,Usuarios concurrentes 1-32,text,true,,52063,963,27,27,http://127.0.0.1:8765/dashboard,336,0,0
+1796603892891,321,GET /my-account,200,OK,Usuarios concurrentes 1-47,text,true,,51735,964,27,27,http://127.0.0.1:8765/my-account,318,0,0
+1796603890025,3406,GET /my-line,200,OK,Usuarios concurrentes 1-30,text,true,,55877,961,27,27,http://127.0.0.1:8765/my-line,3400,0,0
+1796603893050,431,GET /dashboard,200,OK,Usuarios concurrentes 1-33,text,true,,52063,963,27,27,http://127.0.0.1:8765/dashboard,427,0,0
+1796603893070,414,GET /my-account,200,OK,Usuarios concurrentes 1-26,text,true,,51735,964,27,27,http://127.0.0.1:8765/my-account,406,0,0
+1796603893094,415,GET /my-line,200,OK,Usuarios concurrentes 1-25,text,true,,55877,961,26,26,http://127.0.0.1:8765/my-line,411,0,0
+1796603893390,228,GET /dashboard,200,OK,Usuarios concurrentes 1-36,text,true,,52063,963,26,26,http://127.0.0.1:8765/dashboard,211,0,0
+1796603893447,235,GET /my-account,200,OK,Usuarios concurrentes 1-24,text,true,,51735,964,26,26,http://127.0.0.1:8765/my-account,228,0,0
+1796603890691,3005,GET /dashboard,200,OK,Usuarios concurrentes 1-31,text,true,,52063,963,25,25,http://127.0.0.1:8765/dashboard,2998,0,0
+1796603893062,637,GET /dashboard,200,OK,Usuarios concurrentes 1-38,text,true,,52063,963,25,25,http://127.0.0.1:8765/dashboard,630,0,0
+1796603893496,253,GET /dashboard,200,OK,Usuarios concurrentes 1-48,text,true,,52063,963,25,25,http://127.0.0.1:8765/dashboard,249,0,0
+1796603893561,285,GET /dashboard,200,OK,Usuarios concurrentes 1-42,text,true,,52063,963,25,25,http://127.0.0.1:8765/dashboard,278,0,0
+1796603893561,290,GET /dashboard,200,OK,Usuarios concurrentes 1-44,text,true,,52063,963,25,25,http://127.0.0.1:8765/dashboard,284,0,0
+1796603893642,239,GET /my-account,200,OK,Usuarios concurrentes 1-34,text,true,,51735,964,25,25,http://127.0.0.1:8765/my-account,236,0,0
+1796603893675,215,GET /my-account,200,OK,Usuarios concurrentes 1-29,text,true,,51735,964,25,25,http://127.0.0.1:8765/my-account,213,0,0
+1796603893634,263,GET /dashboard,200,OK,Usuarios concurrentes 1-46,text,true,,52063,963,25,25,http://127.0.0.1:8765/dashboard,259,0,0
+1796603891478,2424,GET /my-account,200,OK,Usuarios concurrentes 1-27,text,true,,51735,964,25,25,http://127.0.0.1:8765/my-account,2422,0,0
+1796603893895,169,GET /my-line,200,OK,Usuarios concurrentes 1-28,text,true,,55877,961,24,24,http://127.0.0.1:8765/my-line,166,0,0
+1796603893910,170,GET /my-line,200,OK,Usuarios concurrentes 1-43,text,true,,55877,961,24,24,http://127.0.0.1:8765/my-line,167,0,0
+1796603893937,157,GET /my-account,200,OK,Usuarios concurrentes 1-39,text,true,,51735,964,24,24,http://127.0.0.1:8765/my-account,153,0,0
+1796603893920,176,GET /my-line,200,OK,Usuarios concurrentes 1-45,text,true,,55877,961,24,24,http://127.0.0.1:8765/my-line,173,0,0
+1796603893937,176,GET /my-line,200,OK,Usuarios concurrentes 1-41,text,true,,55877,961,24,24,http://127.0.0.1:8765/my-line,174,0,0
+1796603894192,272,GET /my-line,200,OK,Usuarios concurrentes 1-40,text,true,,55877,961,24,24,http://127.0.0.1:8765/my-line,263,0,0
+1796603894217,247,GET /dashboard,200,OK,Usuarios concurrentes 1-47,text,true,,52063,963,24,24,http://127.0.0.1:8765/dashboard,239,0,0
+1796603894175,291,GET /my-line,200,OK,Usuarios concurrentes 1-50,text,true,,55877,961,24,24,http://127.0.0.1:8765/my-line,284,0,0
+1796603894175,292,GET /dashboard,200,OK,Usuarios concurrentes 1-35,text,true,,52063,963,24,24,http://127.0.0.1:8765/dashboard,285,0,0
+1796603894160,309,GET /my-account,200,OK,Usuarios concurrentes 1-49,text,true,,51735,964,24,24,http://127.0.0.1:8765/my-account,301,0,0
+1796603894217,254,GET /my-line,200,OK,Usuarios concurrentes 1-32,text,true,,55877,961,24,24,http://127.0.0.1:8765/my-line,251,0,0
+1796603894436,151,GET /my-account,200,OK,Usuarios concurrentes 1-30,text,true,,51735,964,24,24,http://127.0.0.1:8765/my-account,148,0,0
+1796603894484,161,GET /my-line,200,OK,Usuarios concurrentes 1-33,text,true,,55877,961,24,24,http://127.0.0.1:8765/my-line,156,0,0
+1796603894525,151,GET /my-account,200,OK,Usuarios concurrentes 1-25,text,true,,51735,964,24,24,http://127.0.0.1:8765/my-account,148,0,0
+1796603894623,177,GET /my-line,200,OK,Usuarios concurrentes 1-36,text,true,,55877,961,23,23,http://127.0.0.1:8765/my-line,171,0,0
+1796603894713,181,GET /my-line,200,OK,Usuarios concurrentes 1-38,text,true,,55877,961,23,23,http://127.0.0.1:8765/my-line,174,0,0
+1796603894713,183,GET /my-line,200,OK,Usuarios concurrentes 1-31,text,true,,55877,961,23,23,http://127.0.0.1:8765/my-line,175,0,0
+1796603894762,220,GET /my-line,200,OK,Usuarios concurrentes 1-48,text,true,,55877,961,23,23,http://127.0.0.1:8765/my-line,216,0,0
+1796603894865,229,GET /my-line,200,OK,Usuarios concurrentes 1-44,text,true,,55877,961,23,23,http://127.0.0.1:8765/my-line,220,0,0
+1796603894888,220,GET /dashboard,200,OK,Usuarios concurrentes 1-34,text,true,,52063,963,23,23,http://127.0.0.1:8765/dashboard,208,0,0
+1796603894899,224,GET /dashboard,200,OK,Usuarios concurrentes 1-29,text,true,,52063,963,23,23,http://127.0.0.1:8765/dashboard,220,0,0
+1796603894899,252,GET /my-line,200,OK,Usuarios concurrentes 1-46,text,true,,55877,961,23,23,http://127.0.0.1:8765/my-line,244,0,0
+1796603895087,268,GET /my-account,200,OK,Usuarios concurrentes 1-43,text,true,,51735,964,23,23,http://127.0.0.1:8765/my-account,261,0,0
+1796603895121,235,GET /my-account,200,OK,Usuarios concurrentes 1-41,text,true,,51735,964,23,23,http://127.0.0.1:8765/my-account,230,0,0
+1796603895111,247,GET /my-account,200,OK,Usuarios concurrentes 1-45,text,true,,51735,964,23,23,http://127.0.0.1:8765/my-account,238,0,0
+1796603895073,285,GET /my-account,200,OK,Usuarios concurrentes 1-28,text,true,,51735,964,23,23,http://127.0.0.1:8765/my-account,280,0,0
+1796603895097,278,GET /dashboard,200,OK,Usuarios concurrentes 1-39,text,true,,52063,963,22,22,http://127.0.0.1:8765/dashboard,276,0,0
+1796603895473,201,GET /my-account,200,OK,Usuarios concurrentes 1-40,text,true,,51735,964,22,22,http://127.0.0.1:8765/my-account,198,0,0
+1796603895473,202,GET /my-account,200,OK,Usuarios concurrentes 1-32,text,true,,51735,964,22,22,http://127.0.0.1:8765/my-account,197,0,0
+1796603893946,1730,GET /my-account,200,OK,Usuarios concurrentes 1-37,text,true,,51735,964,22,22,http://127.0.0.1:8765/my-account,1727,0,0
+1796603895473,213,GET /my-line,200,OK,Usuarios concurrentes 1-35,text,true,,55877,961,21,21,http://127.0.0.1:8765/my-line,208,0,0
+1796603895473,215,GET /my-account,200,OK,Usuarios concurrentes 1-50,text,true,,51735,964,21,21,http://127.0.0.1:8765/my-account,212,0,0
+1796603895473,225,GET /my-line,200,OK,Usuarios concurrentes 1-47,text,true,,55877,961,21,21,http://127.0.0.1:8765/my-line,221,0,0
+1796603895473,229,GET /dashboard,200,OK,Usuarios concurrentes 1-49,text,true,,52063,963,21,21,http://127.0.0.1:8765/dashboard,226,0,0
+1796603895650,166,GET /my-account,200,OK,Usuarios concurrentes 1-33,text,true,,51735,964,21,21,http://127.0.0.1:8765/my-account,163,0,0
+1796603895590,246,GET /dashboard,200,OK,Usuarios concurrentes 1-30,text,true,,52063,963,20,20,http://127.0.0.1:8765/dashboard,242,0,0
+1796603895803,115,GET /my-account,200,OK,Usuarios concurrentes 1-36,text,true,,51735,964,20,20,http://127.0.0.1:8765/my-account,112,0,0
+1796603895902,122,GET /my-account,200,OK,Usuarios concurrentes 1-38,text,true,,51735,964,20,20,http://127.0.0.1:8765/my-account,119,0,0
+1796603895902,124,GET /my-account,200,OK,Usuarios concurrentes 1-31,text,true,,51735,964,20,20,http://127.0.0.1:8765/my-account,121,0,0
+1796603895985,133,GET /my-account,200,OK,Usuarios concurrentes 1-48,text,true,,51735,964,19,19,http://127.0.0.1:8765/my-account,130,0,0
+1796603896158,194,GET /my-account,200,OK,Usuarios concurrentes 1-46,text,true,,51735,964,19,19,http://127.0.0.1:8765/my-account,190,0,0
+1796603896100,255,GET /my-account,200,OK,Usuarios concurrentes 1-44,text,true,,51735,964,19,19,http://127.0.0.1:8765/my-account,247,0,0
+1796603896117,257,GET /my-line,200,OK,Usuarios concurrentes 1-34,text,true,,55877,961,19,19,http://127.0.0.1:8765/my-line,255,0,0
+1796603896133,243,GET /my-line,200,OK,Usuarios concurrentes 1-29,text,true,,55877,961,19,19,http://127.0.0.1:8765/my-line,238,0,0
+1796603894848,1635,GET /my-line,200,OK,Usuarios concurrentes 1-42,text,true,,55877,961,19,19,http://127.0.0.1:8765/my-line,1630,0,0
+1796603896363,199,GET /dashboard,200,OK,Usuarios concurrentes 1-41,text,true,,52063,963,19,19,http://127.0.0.1:8765/dashboard,193,0,0
+1796603896363,208,GET /dashboard,200,OK,Usuarios concurrentes 1-45,text,true,,52063,963,19,19,http://127.0.0.1:8765/dashboard,204,0,0
+1796603896363,211,GET /dashboard,200,OK,Usuarios concurrentes 1-43,text,true,,52063,963,19,19,http://127.0.0.1:8765/dashboard,207,0,0
+1796603896381,211,GET /my-line,200,OK,Usuarios concurrentes 1-39,text,true,,55877,961,19,19,http://127.0.0.1:8765/my-line,208,0,0
+1796603896705,288,GET /my-account,200,OK,Usuarios concurrentes 1-47,text,true,,51735,964,19,19,http://127.0.0.1:8765/my-account,285,0,0
+1796603896680,324,GET /dashboard,200,OK,Usuarios concurrentes 1-40,text,true,,52063,963,19,19,http://127.0.0.1:8765/dashboard,309,0,0
+1796603896680,327,GET /dashboard,200,OK,Usuarios concurrentes 1-37,text,true,,52063,963,19,19,http://127.0.0.1:8765/dashboard,320,0,0
+1796603896691,324,GET /my-account,200,OK,Usuarios concurrentes 1-35,text,true,,51735,964,19,19,http://127.0.0.1:8765/my-account,320,0,0
+1796603896691,346,GET /dashboard,200,OK,Usuarios concurrentes 1-50,text,true,,52063,963,19,19,http://127.0.0.1:8765/dashboard,340,0,0
+1796603896705,340,GET /my-line,200,OK,Usuarios concurrentes 1-49,text,true,,55877,961,19,19,http://127.0.0.1:8765/my-line,330,0,0
+1796603896837,306,GET /my-line,200,OK,Usuarios concurrentes 1-30,text,true,,55877,961,19,19,http://127.0.0.1:8765/my-line,301,0,0
+1796603896924,248,GET /dashboard,200,OK,Usuarios concurrentes 1-36,text,true,,52063,963,19,19,http://127.0.0.1:8765/dashboard,244,0,0
+1796603897037,384,GET /dashboard,200,OK,Usuarios concurrentes 1-38,text,true,,52063,963,19,19,http://127.0.0.1:8765/dashboard,381,0,0
+1796603897125,298,GET /dashboard,200,OK,Usuarios concurrentes 1-48,text,true,,52063,963,19,19,http://127.0.0.1:8765/dashboard,294,0,0
+1796603897376,132,GET /my-account,200,OK,Usuarios concurrentes 1-34,text,true,,51735,964,19,19,http://127.0.0.1:8765/my-account,128,0,0
+1796603897363,147,GET /dashboard,200,OK,Usuarios concurrentes 1-46,text,true,,52063,963,18,18,http://127.0.0.1:8765/dashboard,144,0,0
+1796603897363,155,GET /dashboard,200,OK,Usuarios concurrentes 1-44,text,true,,52063,963,18,18,http://127.0.0.1:8765/dashboard,152,0,0
+1796603897387,142,GET /my-account,200,OK,Usuarios concurrentes 1-29,text,true,,51735,964,18,18,http://127.0.0.1:8765/my-account,139,0,0
+1796603897487,147,GET /my-account,200,OK,Usuarios concurrentes 1-42,text,true,,51735,964,17,17,http://127.0.0.1:8765/my-account,144,0,0
+1796603897569,157,GET /my-line,200,OK,Usuarios concurrentes 1-41,text,true,,55877,961,17,17,http://127.0.0.1:8765/my-line,155,0,0
+1796603897599,135,GET /my-account,200,OK,Usuarios concurrentes 1-39,text,true,,51735,964,17,17,http://127.0.0.1:8765/my-account,132,0,0
+1796603897587,152,GET /my-line,200,OK,Usuarios concurrentes 1-45,text,true,,55877,961,16,16,http://127.0.0.1:8765/my-line,149,0,0
+1796603897587,170,GET /my-line,200,OK,Usuarios concurrentes 1-43,text,true,,55877,961,16,16,http://127.0.0.1:8765/my-line,168,0,0
+1796603897995,174,GET /dashboard,200,OK,Usuarios concurrentes 1-47,text,true,,52063,963,16,16,http://127.0.0.1:8765/dashboard,170,0,0
+1796603898022,207,GET /dashboard,200,OK,Usuarios concurrentes 1-35,text,true,,52063,963,16,16,http://127.0.0.1:8765/dashboard,200,0,0
+1796603898013,225,GET /my-line,200,OK,Usuarios concurrentes 1-37,text,true,,55877,961,16,16,http://127.0.0.1:8765/my-line,218,0,0
+1796603898054,185,GET /my-account,200,OK,Usuarios concurrentes 1-49,text,true,,51735,964,16,16,http://127.0.0.1:8765/my-account,182,0,0
+1796603898014,230,GET /my-line,200,OK,Usuarios concurrentes 1-40,text,true,,55877,961,16,16,http://127.0.0.1:8765/my-line,227,0,0
+1796603898046,206,GET /my-line,200,OK,Usuarios concurrentes 1-50,text,true,,55877,961,16,16,http://127.0.0.1:8765/my-line,203,0,0
+1796603898155,165,GET /my-account,200,OK,Usuarios concurrentes 1-30,text,true,,51735,964,16,16,http://127.0.0.1:8765/my-account,162,0,0
+1796603898189,165,GET /my-line,200,OK,Usuarios concurrentes 1-36,text,true,,55877,961,15,15,http://127.0.0.1:8765/my-line,163,0,0
+1796603898431,148,GET /my-line,200,OK,Usuarios concurrentes 1-38,text,true,,55877,961,15,15,http://127.0.0.1:8765/my-line,145,0,0
+1796603898431,178,GET /my-line,200,OK,Usuarios concurrentes 1-48,text,true,,55877,961,15,15,http://127.0.0.1:8765/my-line,174,0,0
+1796603898518,176,GET /my-line,200,OK,Usuarios concurrentes 1-46,text,true,,55877,961,15,15,http://127.0.0.1:8765/my-line,173,0,0
+1796603898529,179,GET /my-line,200,OK,Usuarios concurrentes 1-44,text,true,,55877,961,15,15,http://127.0.0.1:8765/my-line,176,0,0
+1796603898636,220,GET /dashboard,200,OK,Usuarios concurrentes 1-42,text,true,,52063,963,15,15,http://127.0.0.1:8765/dashboard,212,0,0
+1796603898736,209,GET /my-account,200,OK,Usuarios concurrentes 1-41,text,true,,51735,964,15,15,http://127.0.0.1:8765/my-account,206,0,0
+1796603898752,217,GET /my-account,200,OK,Usuarios concurrentes 1-45,text,true,,51735,964,14,14,http://127.0.0.1:8765/my-account,211,0,0
+1796603898763,263,GET /my-account,200,OK,Usuarios concurrentes 1-43,text,true,,51735,964,14,14,http://127.0.0.1:8765/my-account,258,0,0
+1796603899361,645,GET /my-account,200,OK,Usuarios concurrentes 1-36,text,true,,51735,964,13,13,http://127.0.0.1:8765/my-account,613,0,0
+1796603899242,769,GET /dashboard,200,OK,Usuarios concurrentes 1-49,text,true,,52063,963,12,12,http://127.0.0.1:8765/dashboard,766,0,0
+1796603899252,760,GET /my-account,200,OK,Usuarios concurrentes 1-40,text,true,,51735,964,12,12,http://127.0.0.1:8765/my-account,757,0,0
+1796603899244,816,GET /my-account,200,OK,Usuarios concurrentes 1-37,text,true,,51735,964,11,11,http://127.0.0.1:8765/my-account,811,0,0
+1796603899266,808,GET /my-account,200,OK,Usuarios concurrentes 1-50,text,true,,51735,964,10,10,http://127.0.0.1:8765/my-account,796,0,0
+1796603899583,542,GET /my-account,200,OK,Usuarios concurrentes 1-38,text,true,,51735,964,10,10,http://127.0.0.1:8765/my-account,536,0,0
+1796603899171,986,GET /my-line,200,OK,Usuarios concurrentes 1-47,text,true,,55877,961,9,9,http://127.0.0.1:8765/my-line,981,0,0
+1796603899234,955,GET /my-line,200,OK,Usuarios concurrentes 1-35,text,true,,55877,961,9,9,http://127.0.0.1:8765/my-line,954,0,0
+1796603899699,759,GET /my-account,200,OK,Usuarios concurrentes 1-46,text,true,,51735,964,9,9,http://127.0.0.1:8765/my-account,751,0,0
+1796603899975,752,GET /dashboard,200,OK,Usuarios concurrentes 1-45,text,true,,52063,963,8,8,http://127.0.0.1:8765/dashboard,750,0,0
+1796603899614,1114,GET /my-account,200,OK,Usuarios concurrentes 1-48,text,true,,51735,964,8,8,http://127.0.0.1:8765/my-account,1106,0,0
+1796603899716,1020,GET /my-account,200,OK,Usuarios concurrentes 1-44,text,true,,51735,964,8,8,http://127.0.0.1:8765/my-account,1006,0,0
+1796603899859,885,GET /my-line,200,OK,Usuarios concurrentes 1-42,text,true,,55877,961,7,7,http://127.0.0.1:8765/my-line,879,0,0
+1796603901164,971,GET /my-account,200,OK,Usuarios concurrentes 1-47,text,true,,51735,964,7,7,http://127.0.0.1:8765/my-account,960,0,0
+1796603901076,1061,GET /dashboard,200,OK,Usuarios concurrentes 1-50,text,true,,52063,963,7,7,http://127.0.0.1:8765/dashboard,1053,0,0
+1796603901020,1120,GET /my-line,200,OK,Usuarios concurrentes 1-49,text,true,,55877,961,6,6,http://127.0.0.1:8765/my-line,1110,0,0
+1796603901745,444,GET /dashboard,200,OK,Usuarios concurrentes 1-48,text,true,,52063,963,6,6,http://127.0.0.1:8765/dashboard,432,0,0
+1796603901203,993,GET /my-account,200,OK,Usuarios concurrentes 1-35,text,true,,51735,964,6,6,http://127.0.0.1:8765/my-account,982,0,0
+1796603901762,449,GET /my-line,200,OK,Usuarios concurrentes 1-45,text,true,,55877,961,5,5,http://127.0.0.1:8765/my-line,445,0,0
+1796603901749,488,GET /my-account,200,OK,Usuarios concurrentes 1-42,text,true,,51735,964,5,5,http://127.0.0.1:8765/my-account,484,0,0
+1796603903140,463,GET /my-line,200,OK,Usuarios concurrentes 1-50,text,true,,55877,961,4,4,http://127.0.0.1:8765/my-line,460,0,0
+1796603903223,381,GET /my-account,200,OK,Usuarios concurrentes 1-45,text,true,,51735,964,4,4,http://127.0.0.1:8765/my-account,378,0,0
+1796603903156,448,GET /my-account,200,OK,Usuarios concurrentes 1-49,text,true,,51735,964,4,4,http://127.0.0.1:8765/my-account,443,0,0
+1796603903198,407,GET /my-line,200,OK,Usuarios concurrentes 1-48,text,true,,55877,961,2,2,http://127.0.0.1:8765/my-line,402,0,0
+1796603904614,185,GET /my-account,200,OK,Usuarios concurrentes 1-50,text,true,,51735,964,2,2,http://127.0.0.1:8765/my-account,182,0,0
+1796603904614,189,GET /my-account,200,OK,Usuarios concurrentes 1-48,text,true,,51735,964,2,2,http://127.0.0.1:8765/my-account,186,0,0
+1796603905801,168,GET /dashboard,200,OK,Usuarios concurrentes 1-50,text,true,,52063,963,1,1,http://127.0.0.1:8765/dashboard,165,0,0
+1796603906975,536,GET /my-line,200,OK,Usuarios concurrentes 1-50,text,true,,55877,961,1,1,http://127.0.0.1:8765/my-line,532,0,0
+1796603908522,214,GET /my-account,200,OK,Usuarios concurrentes 1-50,text,true,,51735,964,1,1,http://127.0.0.1:8765/my-account,210,0,0

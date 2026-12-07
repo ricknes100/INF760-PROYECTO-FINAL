@@ -9,7 +9,8 @@
 #>
 param(
     [Parameter(Mandatory = $true)][ValidateSet('nginx', 'serve')][string]$Server,
-    [Parameter(Mandatory = $true)][ValidateSet('normal', 'pico', 'estres', 'humo')][string]$Scenario,
+    [Parameter(Mandatory = $true)][ValidateSet('normal', 'pico', 'estres', 'humo', 'exploratorio')][string]$Scenario,
+    [int]$ExploreThreads = 0,   # solo para 'exploratorio' (cargas menores para ubicar dónde empieza a degradar)
     [int]$Port = 8765,
     [int]$Loops = 5,
     [int]$ThinkMs = 1000
@@ -22,10 +23,12 @@ $env:JAVA_HOME = (Get-ChildItem (Join-Path $root '.tools\jdk') -Directory | Sele
 $env:JVM_ARGS = '-Xms512m -Xmx2g'
 
 $threads = @{ normal = 200; pico = 300; estres = 500; humo = 3 }[$Scenario]
+if ($Scenario -eq 'exploratorio') { if ($ExploreThreads -lt 1) { throw 'Con -Scenario exploratorio indica -ExploreThreads N.' }; $threads = $ExploreThreads }
 $ramp = if ($Scenario -eq 'humo') { 2 } else { 30 }
 if ($Scenario -eq 'humo') { $Loops = 2; $ThinkMs = 200 }
 
-$out = Join-Path $root "docs\pruebas\carga\$Server-$Scenario"
+$label = if ($Scenario -eq 'exploratorio') { "exploratorio-$threads" } else { $Scenario }
+$out = Join-Path $root "docs\pruebas\carga\$Server-$label"
 if (Test-Path $out) { Remove-Item $out -Recurse -Force }
 New-Item -ItemType Directory -Path $out | Out-Null
 
