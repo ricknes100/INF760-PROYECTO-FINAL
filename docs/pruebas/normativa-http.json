@@ -1,0 +1,484 @@
+{
+  "rbac": [
+    {
+      "rol": "secretary",
+      "ruta": "/reports",
+      "esperado": 403,
+      "obtenido": 403,
+      "ok": true
+    },
+    {
+      "rol": "manager",
+      "ruta": "/members",
+      "esperado": 403,
+      "obtenido": 403,
+      "ok": true
+    },
+    {
+      "rol": "manager",
+      "ruta": "/lines",
+      "esperado": 403,
+      "obtenido": 403,
+      "ok": true
+    },
+    {
+      "rol": "member",
+      "ruta": "/users",
+      "esperado": 403,
+      "obtenido": 403,
+      "ok": true
+    },
+    {
+      "rol": "admin",
+      "ruta": "/reports",
+      "esperado": 403,
+      "obtenido": 403,
+      "ok": true
+    },
+    {
+      "rol": "manager",
+      "ruta": "/reports",
+      "esperado": 200,
+      "obtenido": 200,
+      "ok": true
+    },
+    {
+      "rol": "secretary",
+      "ruta": "/minutes",
+      "esperado": 403,
+      "obtenido": 403,
+      "ok": true
+    },
+    {
+      "rol": "member",
+      "ruta": "/minutes",
+      "esperado": 403,
+      "obtenido": 403,
+      "ok": true
+    },
+    {
+      "rol": "admin",
+      "ruta": "/users",
+      "esperado": 200,
+      "obtenido": 200,
+      "ok": true
+    },
+    {
+      "rol": "secretary",
+      "ruta": "/members",
+      "esperado": 200,
+      "obtenido": 200,
+      "ok": true
+    },
+    {
+      "rol": "member",
+      "ruta": "/my-account",
+      "esperado": 200,
+      "obtenido": 200,
+      "ok": true
+    },
+    {
+      "rol": "anónimo",
+      "ruta": "/dashboard",
+      "esperado": "302 → /login",
+      "obtenido": "302 → http://127.0.0.1:8765/login",
+      "ok": true
+    },
+    {
+      "rol": "anónimo",
+      "ruta": "/members",
+      "esperado": "302 → /login",
+      "obtenido": "302 → http://127.0.0.1:8765/login",
+      "ok": true
+    },
+    {
+      "rol": "anónimo",
+      "ruta": "/reports",
+      "esperado": "302 → /login",
+      "obtenido": "302 → http://127.0.0.1:8765/login",
+      "ok": true
+    }
+  ],
+  "registro": {
+    "GET /register": 404,
+    "POST /register": 404
+  },
+  "bloqueo_login": {
+    "codigos_7_intentos_fallidos": [
+      302,
+      302,
+      302,
+      302,
+      302,
+      302,
+      302
+    ],
+    "con_clave_correcta_despues": 302,
+    "respuesta_json": {
+      "status": 422,
+      "body": "{\"message\":\"Too many login attempts. Please try again in 57 seconds.\",\"errors\":{\"email\":[\"Too many login attempts. Please try again in 57 seconds.\"]}}"
+    }
+  },
+  "csrf": {
+    "POST /members sin token (sesión válida)": 419,
+    "POST /members con token falso": 419,
+    "POST /login sin token": 419
+  },
+  "logout": {
+    "dashboard con sesión": 200,
+    "POST /logout": "302 → http://127.0.0.1:8765",
+    "dashboard tras salir": "302 → http://127.0.0.1:8765/login"
+  },
+  "usuario_inactivo": {
+    "dashboard antes de desactivar": 200,
+    "desactivación": "1 fila(s)",
+    "dashboard con sesión abierta tras desactivar": "302 → http://127.0.0.1:8765/login",
+    "nuevo login estando inactivo": "302 → http://127.0.0.1:8765/login"
+  },
+  "sqli": {
+    "intentos": 36,
+    "con_500": 0,
+    "con_error_sql_visible": 0,
+    "mas_lento_ms": 1080,
+    "tabla_users_intacta": true,
+    "detalle": [
+      {
+        "ruta": "/members",
+        "parametro": "search",
+        "payload": "' OR '1'='1",
+        "estado": 200,
+        "ms": 268,
+        "error_sql_visible": false
+      },
+      {
+        "ruta": "/members",
+        "parametro": "search",
+        "payload": "'; DROP TABLE users;--",
+        "estado": 200,
+        "ms": 308,
+        "error_sql_visible": false
+      },
+      {
+        "ruta": "/members",
+        "parametro": "search",
+        "payload": "\" UNION SELECT password FROM users--",
+        "estado": 200,
+        "ms": 178,
+        "error_sql_visible": false
+      },
+      {
+        "ruta": "/members",
+        "parametro": "search",
+        "payload": "1' AND SLEEP(5)--",
+        "estado": 200,
+        "ms": 140,
+        "error_sql_visible": false
+      },
+      {
+        "ruta": "/members",
+        "parametro": "search",
+        "payload": "%' OR 1=1 --",
+        "estado": 200,
+        "ms": 228,
+        "error_sql_visible": false
+      },
+      {
+        "ruta": "/members",
+        "parametro": "search",
+        "payload": "\\",
+        "estado": 200,
+        "ms": 238,
+        "error_sql_visible": false
+      },
+      {
+        "ruta": "/lines",
+        "parametro": "q",
+        "payload": "' OR '1'='1",
+        "estado": 200,
+        "ms": 122,
+        "error_sql_visible": false
+      },
+      {
+        "ruta": "/lines",
+        "parametro": "q",
+        "payload": "'; DROP TABLE users;--",
+        "estado": 200,
+        "ms": 83,
+        "error_sql_visible": false
+      },
+      {
+        "ruta": "/lines",
+        "parametro": "q",
+        "payload": "\" UNION SELECT password FROM users--",
+        "estado": 200,
+        "ms": 127,
+        "error_sql_visible": false
+      },
+      {
+        "ruta": "/lines",
+        "parametro": "q",
+        "payload": "1' AND SLEEP(5)--",
+        "estado": 200,
+        "ms": 140,
+        "error_sql_visible": false
+      },
+      {
+        "ruta": "/lines",
+        "parametro": "q",
+        "payload": "%' OR 1=1 --",
+        "estado": 200,
+        "ms": 108,
+        "error_sql_visible": false
+      },
+      {
+        "ruta": "/lines",
+        "parametro": "q",
+        "payload": "\\",
+        "estado": 200,
+        "ms": 97,
+        "error_sql_visible": false
+      },
+      {
+        "ruta": "/stops",
+        "parametro": "q",
+        "payload": "' OR '1'='1",
+        "estado": 200,
+        "ms": 143,
+        "error_sql_visible": false
+      },
+      {
+        "ruta": "/stops",
+        "parametro": "q",
+        "payload": "'; DROP TABLE users;--",
+        "estado": 200,
+        "ms": 403,
+        "error_sql_visible": false
+      },
+      {
+        "ruta": "/stops",
+        "parametro": "q",
+        "payload": "\" UNION SELECT password FROM users--",
+        "estado": 200,
+        "ms": 103,
+        "error_sql_visible": false
+      },
+      {
+        "ruta": "/stops",
+        "parametro": "q",
+        "payload": "1' AND SLEEP(5)--",
+        "estado": 200,
+        "ms": 102,
+        "error_sql_visible": false
+      },
+      {
+        "ruta": "/stops",
+        "parametro": "q",
+        "payload": "%' OR 1=1 --",
+        "estado": 200,
+        "ms": 148,
+        "error_sql_visible": false
+      },
+      {
+        "ruta": "/stops",
+        "parametro": "q",
+        "payload": "\\",
+        "estado": 200,
+        "ms": 98,
+        "error_sql_visible": false
+      },
+      {
+        "ruta": "/segments",
+        "parametro": "q",
+        "payload": "' OR '1'='1",
+        "estado": 200,
+        "ms": 118,
+        "error_sql_visible": false
+      },
+      {
+        "ruta": "/segments",
+        "parametro": "q",
+        "payload": "'; DROP TABLE users;--",
+        "estado": 200,
+        "ms": 82,
+        "error_sql_visible": false
+      },
+      {
+        "ruta": "/segments",
+        "parametro": "q",
+        "payload": "\" UNION SELECT password FROM users--",
+        "estado": 200,
+        "ms": 153,
+        "error_sql_visible": false
+      },
+      {
+        "ruta": "/segments",
+        "parametro": "q",
+        "payload": "1' AND SLEEP(5)--",
+        "estado": 200,
+        "ms": 133,
+        "error_sql_visible": false
+      },
+      {
+        "ruta": "/segments",
+        "parametro": "q",
+        "payload": "%' OR 1=1 --",
+        "estado": 200,
+        "ms": 97,
+        "error_sql_visible": false
+      },
+      {
+        "ruta": "/segments",
+        "parametro": "q",
+        "payload": "\\",
+        "estado": 200,
+        "ms": 107,
+        "error_sql_visible": false
+      },
+      {
+        "ruta": "/users",
+        "parametro": "q",
+        "payload": "' OR '1'='1",
+        "estado": 200,
+        "ms": 150,
+        "error_sql_visible": false
+      },
+      {
+        "ruta": "/users",
+        "parametro": "q",
+        "payload": "'; DROP TABLE users;--",
+        "estado": 200,
+        "ms": 65,
+        "error_sql_visible": false
+      },
+      {
+        "ruta": "/users",
+        "parametro": "q",
+        "payload": "\" UNION SELECT password FROM users--",
+        "estado": 200,
+        "ms": 80,
+        "error_sql_visible": false
+      },
+      {
+        "ruta": "/users",
+        "parametro": "q",
+        "payload": "1' AND SLEEP(5)--",
+        "estado": 200,
+        "ms": 147,
+        "error_sql_visible": false
+      },
+      {
+        "ruta": "/users",
+        "parametro": "q",
+        "payload": "%' OR 1=1 --",
+        "estado": 200,
+        "ms": 101,
+        "error_sql_visible": false
+      },
+      {
+        "ruta": "/users",
+        "parametro": "q",
+        "payload": "\\",
+        "estado": 200,
+        "ms": 1080,
+        "error_sql_visible": false
+      },
+      {
+        "ruta": "/minutes",
+        "parametro": "q",
+        "payload": "' OR '1'='1",
+        "estado": 200,
+        "ms": 319,
+        "error_sql_visible": false
+      },
+      {
+        "ruta": "/minutes",
+        "parametro": "q",
+        "payload": "'; DROP TABLE users;--",
+        "estado": 200,
+        "ms": 169,
+        "error_sql_visible": false
+      },
+      {
+        "ruta": "/minutes",
+        "parametro": "q",
+        "payload": "\" UNION SELECT password FROM users--",
+        "estado": 200,
+        "ms": 105,
+        "error_sql_visible": false
+      },
+      {
+        "ruta": "/minutes",
+        "parametro": "q",
+        "payload": "1' AND SLEEP(5)--",
+        "estado": 200,
+        "ms": 120,
+        "error_sql_visible": false
+      },
+      {
+        "ruta": "/minutes",
+        "parametro": "q",
+        "payload": "%' OR 1=1 --",
+        "estado": 200,
+        "ms": 95,
+        "error_sql_visible": false
+      },
+      {
+        "ruta": "/minutes",
+        "parametro": "q",
+        "payload": "\\",
+        "estado": 200,
+        "ms": 81,
+        "error_sql_visible": false
+      }
+    ]
+  },
+  "xss": {
+    "alta de parada con <script> en el nombre": 302,
+    "HTML de la lista contiene el <script> SIN escapar": false,
+    "HTML contiene el nombre escapado (&lt;script&gt; / \\u003c)": true,
+    "búsqueda reflejada con <img onerror> sin escapar": false
+  },
+  "rutas_sensibles": {
+    "/.env": 403,
+    "/.git/config": 403,
+    "/storage/logs/laravel.log": 404,
+    "/composer.json": 404,
+    "/artisan": 404,
+    "/database/e2e.sqlite": 404,
+    "/vendor/autoload.php": 404,
+    "/storage/app/private": 404
+  },
+  "pagina_404": {
+    "contiene_traza": false,
+    "status_ruta_invalida": 404
+  },
+  "cabeceras": {
+    "presentes": [],
+    "ausentes": [
+      "x-frame-options",
+      "x-content-type-options",
+      "content-security-policy",
+      "strict-transport-security",
+      "referrer-policy",
+      "permissions-policy"
+    ],
+    "server": "nginx/1.31.10",
+    "x-powered-by": "PHP/8.5.13",
+    "todas": {
+      "cache-control": "no-cache, private",
+      "connection": "keep-alive",
+      "content-type": "text/html; charset=utf-8",
+      "date": "Sun, 06 Dec 2026 23:38:02 GMT",
+      "link": "<http://127.0.0.1:8765/build/assets/app-DHGrtJn1.css>; rel=\"preload\"; as=\"style\", <http://127.0.0.1:8765/build/assets/app-CUpTrtqM.js>; rel=\"modulepreload\"; as=\"script\", <http://127.0.0.1:8765/build/assets/Login-DVTfL3nz.js>; rel=\"modulepreload\"; as=\"script\", <http://127.0.0.1:8765/build/assets/TextInput-n7n_K5FY.js>; rel=\"modulepreload\"; as=\"script\", <http://127.0.0.1:8765/build/assets/GuestLayout-BLxezywZ.js>; rel=\"modulepreload\"; as=\"script\", <http://127.0.0.1:8765/build/assets/ApplicationLogo-dYHPovxh.js>; rel=\"modulepreload\"; as=\"script\"",
+      "server": "nginx/1.31.10",
+      "set-cookie": "sindicato-e2e-session=eyJpdiI6IldzczFmbEZvd2hPL1FiWFZSMkhSQUE9PSIsInZhbHVlIjoiRWI1Uk5qRU5FcjFTRERjYjk5VlpzUUgvSjZNc3NSOFJwdUoxbWFpbDFBaU5tQllmSFJnOWtCUzVveVQ2Tk0vMkQ0WWJ6VVZCeHlPMHBYQmtDYTZReVlDREozdzhzZTl3NjBtTnVzb0plNzVXTEVIWkx4ZFQwNjVGbktNMGduRk8iLCJtYWMiOiJlYThhNWEyMmMxYjM5MmUzYzU2N2FhMzAyMDg1ZDlkMmYzNTg0ZTg5YmJkOTQxY2I0ZTQ2ZDQ2OWVjMmYyYTY1IiwidGFnIjoiIn0%3D; expires=Mon, 07 Dec 2026 01:38:02 GMT; Max-Age=7200; path=/; httponly; samesite=lax",
+      "transfer-encoding": "chunked",
+      "vary": "X-Inertia",
+      "x-powered-by": "PHP/8.5.13"
+    }
+  },
+  "cookies_sesion": [
+    "XSRF-TOKEN=<valor>; expires=Mon, 07 Dec 2026 01:38:02 GMT; Max-Age=7200; path=/; samesite=lax",
+    "sindicato-e2e-session=<valor>; expires=Mon, 07 Dec 2026 01:38:02 GMT; Max-Age=7200; path=/; httponly; samesite=lax"
+  ]
+}

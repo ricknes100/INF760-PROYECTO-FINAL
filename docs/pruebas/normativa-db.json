@@ -1,0 +1,88 @@
+{
+    "passwords": {
+        "usuarios": 506,
+        "con_bcrypt_$2y$": 506,
+        "en_texto_plano": 0,
+        "ejemplo": "$2y$12$…(60 caracteres)",
+        "bcrypt_rounds": "12",
+        "driver": "bcrypt"
+    },
+    "integridad": {
+        "foreign_keys_activadas": 1,
+        "tablas_con_fk": 17,
+        "fk_total": 27,
+        "tablas_con_unicos": 11,
+        "unicos_total": 13,
+        "unicos_clave": {
+            "users": [
+                "email"
+            ],
+            "stops": [
+                "name"
+            ],
+            "lines": [
+                "pair_id",
+                "name+direction"
+            ],
+            "segments": [
+                "origin_stop_id+destination_stop_id",
+                "name"
+            ]
+        },
+        "intentos_de_violacion": {
+            "CI duplicado en people": "RECHAZADO: SQLSTATE[23000]: Integrity constraint violation: 19 UNIQUE constraint failed: people.ci (C",
+            "placa duplicada en vehicles": "RECHAZADO: SQLSTATE[23000]: Integrity constraint violation: 19 UNIQUE constraint failed: vehicles.pla",
+            "correo duplicado en users": "RECHAZADO: SQLSTATE[23000]: Integrity constraint violation: 19 UNIQUE constraint failed: users.email ",
+            "vehículo con afiliado inexistente (FK)": "RECHAZADO: SQLSTATE[23000]: Integrity constraint violation: 19 FOREIGN KEY constraint failed (Connect",
+            "pago con cobro inexistente (FK)": "RECHAZADO: SQLSTATE[23000]: Integrity constraint violation: 19 FOREIGN KEY constraint failed (Connect",
+            "borrar persona con afiliado (FK restrict)": "ACEPTADO (no hay restricción)"
+        }
+    },
+    "auditoria": {
+        "paquete_de_auditoria_en_composer": false,
+        "tablas_de_auditoria": [],
+        "columnas_de_autoria": {
+            "payment_transactions.registered_by": true,
+            "assignment_generations.user_id": true,
+            "minutes.user_id": true
+        },
+        "llamadas_Log_en_app": 3,
+        "controladores_que_registran": {
+            "UserController": 2
+        },
+        "controladores_total": 20
+    },
+    "respaldo": {
+        "archivos_en_database_backups": [
+            "database-20261202-235252.sqlite"
+        ],
+        "paquete_de_respaldo_en_composer": false,
+        "tarea_programada_de_respaldo": false,
+        "comandos_artisan_de_respaldo": [],
+        "README_documenta_respaldo_de_la_base": false,
+        "backups_ignorados_por_git": true
+    },
+    "configuracion": {
+        "e2e": {
+            "APP_DEBUG": false,
+            "APP_ENV": "e2e",
+            "SESSION_LIFETIME_min": 120,
+            "session.http_only": true,
+            "session.same_site": "lax",
+            "session.secure": null,
+            "session.encrypt": false
+        },
+        ".env.example": {
+            "APP_DEBUG": "true",
+            "APP_ENV": "local",
+            "SESSION_LIFETIME": "120",
+            "SESSION_SECURE_COOKIE": "(no definido)",
+            "SESSION_ENCRYPT": "false",
+            "BCRYPT_ROUNDS": "12"
+        },
+        "rutas_register": 0,
+        "storage_link_public": false,
+        "disco_local_root": "D:/Ingenieria-Informatica/Semestre-07/INF760-Taller-de-Desarrollo-de-Software/Proyecto/webapp/sindicato-transporte/storage-e2e\\app/private",
+        "disco_local_visibility": "private"
+    }
+}
