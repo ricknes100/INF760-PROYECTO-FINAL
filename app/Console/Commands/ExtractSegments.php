@@ -42,7 +42,7 @@ class ExtractSegments extends Command
             for ($i = 0; $i < $stops->count() - 1; $i++) {
                 [$from, $to, $a, $b] = [$stops[$i], $stops[$i + 1], $anchors[$i], $anchors[$i + 1]];
 
-                if ($a === null || $b === null || $b - $a < 2 || $route->segments->contains(fn ($s) => (int) $s->pivot->order === $i + 1)) {
+                if ($a === null || $b === null || $b - $a - 1 < Segment::MIN_WAYPOINTS || $route->segments->contains(fn ($s) => (int) $s->pivot->order === $i + 1)) {
                     continue;
                 }
 

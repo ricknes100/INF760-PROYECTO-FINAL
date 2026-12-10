@@ -15,6 +15,7 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
 require_once __DIR__.'/../Helpers/assignments.php';
+require_once __DIR__.'/../Helpers/segments.php';
 
 beforeEach(function () {
     $this->seed(RolePermissionSeeder::class);
@@ -62,8 +63,9 @@ function lpStops(int $n): array
 function lpPayload(array $stops, array $over = []): array
 {
     $dir = fn ($list) => [
-        'path'  => collect($list)->map(fn ($s) => ['lat' => (float) $s->latitude, 'lng' => (float) $s->longitude])->all(),
+        'path'  => testPath($list),
         'stops' => collect($list)->map(fn ($s) => ['id' => $s->id, 'inBanner' => true])->all(),
+        'segments' => testLinks($list),
     ];
 
     return $over + ['name' => 'Nueva', 'color' => '112233', 'ida' => $dir($stops), 'vuelta' => $dir(array_reverse($stops))];

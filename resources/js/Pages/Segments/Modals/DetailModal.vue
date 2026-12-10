@@ -29,8 +29,12 @@ watch(() => props.open, async (isOpen) => {
     }
 });
 
-const ends = () => [detail.value.origin.id, detail.value.destination.id]
-    .map(id => props.stops.find(s => s.id === id))
+const ends = () => ['origin', 'destination']
+    .map((role) => {
+        const stop = props.stops.find(s => s.id === detail.value[role].id);
+
+        return stop && { ...stop, role };
+    })
     .filter(Boolean);
 </script>
 
@@ -58,7 +62,7 @@ const ends = () => [detail.value.origin.id, detail.value.destination.id]
                             <p v-else-if="!detail" class="mt-6 text-sm text-slate-500">Cargando…</p>
                             <div v-else class="mt-4 flex gap-6 text-sm text-slate-700 max-lg:flex-col">
                                 <div class="h-80 min-w-0 flex-1">
-                                    <MapView :model-value="detail.points" :stops="ends()" color="#0ea5e9" readonly />
+                                    <MapView :model-value="detail.points" :stops="ends()" color="#0ea5e9" readonly show-points ends-as-pins />
                                 </div>
                                 <div class="flex flex-col gap-2 lg:w-64">
                                     <p><span class="text-slate-500">Origen:</span> {{ detail.origin.name }}</p>

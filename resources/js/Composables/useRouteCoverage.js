@@ -86,42 +86,50 @@ export function anchorIndexes(path, stops, toleranceM) {
 export const stopPoint = (stop) => ({ lat: Number(stop.latitude), lng: Number(stop.longitude) });
 
 // Tramos registrados por par de paradas (caché en memoria; se limpia al abrir el modal de línea).
+// Las respuestas vacías o fallidas no se guardan: el tramo puede registrarse en otra pestaña.
 const lookupCache = new Map();
+const nextCache = new Map();
 
-export const clearLegCache = () => lookupCache.clear();
+export const clearLegCache = () => {
+    lookupCache.clear();
+    nextCache.clear();
+};
 
-/** Candidatos para ir de una parada a otra: exactos primero, luego invertidos. [] si falla. */
-export async function fetchCandidates(from, to) {
-    const key = `${from.id}-${to.id}`;
-    if (!lookupCache.has(key)) {
-        lookupCache.set(key, axios.get(route('segments.lookup'), { params: { from: from.id, to: to.id } })
+function cached(cache, key, url, params) {
+    if (!cache.has(key)) {
+        cache.set(key, axios.get(url, { params })
             .then(({ data }) => (Array.isArray(data) ? data : []))
-            .catch(() => {
-                lookupCache.delete(key);
+            .catch(() => [])
+            .then((data) => {
+                if (!data.length) cache.delete(key);
 
-                return [];
+                return data;
             }));
     }
 
-    return lookupCache.get(key);
+    return cache.get(key);
 }
 
-/** Puntos de un tramo con los extremos en las coordenadas actuales de las paradas (sin candidato: recta). */
-export const legPoints = (from, to, candidate = null) => [
-    stopPoint(from), ...(candidate ? candidate.points.slice(1, -1) : []), stopPoint(to),
-];
+/** Candidatos para ir de una parada a otra: exactos (predeterminado primero) y luego invertidos. */
+export const fetchCandidates = (from, to) => cached(lookupCache, `${from.id}-${to.id}`,
+    route('segments.lookup'), { from: from.id, to: to.id });
+
+/** Ids de las paradas a las que se llega con un tramo desde `from`. */
+export const fetchReachable = (from) => cached(nextCache, from.id, route('segments.next'), { from: from.id });
+
+/** Puntos de un tramo con los extremos en las coordenadas actuales de las paradas. */
+export const legPoints = (from, to, candidate) => [stopPoint(from), ...candidate.points.slice(1, -1), stopPoint(to)];
 
 /**
- * Tramo entre dos paradas consecutivas: el primer tramo registrado en ese mismo sentido, o la recta.
- * Los invertidos nunca se aplican solos (quedan como sugerencia en el editor).
+ * Tramo entre dos paradas consecutivas: el primer candidato (exacto predeterminado, otro exacto o,
+ * si no hay, uno invertido). null si no hay ninguno: una línea no se traza con rectas.
  */
 export async function buildLeg(from, to) {
-    const exact = (await fetchCandidates(from, to)).find((c) => !c.reversed) ?? null;
+    const candidate = (await fetchCandidates(from, to))[0];
 
-    return {
-        points: legPoints(from, to, exact),
-        segment: exact ? { id: exact.id, reversed: false, name: exact.name } : null,
-    };
+    return candidate
+        ? { points: legPoints(from, to, candidate), segment: { id: candidate.id, reversed: candidate.reversed, name: candidate.name } }
+        : null;
 }
 
 /** Mensajes iguales a los del servidor (StoreLineRequest), en un solo texto de varias líneas. */
@@ -131,6 +139,20 @@ export function coverageMessage(problems, direction, toleranceM) {
         ? `El trazo de ${label} pasa por «${p.name}» fuera de orden: debe recorrer las paradas en el orden indicado.`
         : `El trazo de ${label} no pasa por la parada «${p.name}» (queda a ${p.distance_m} m del trazo; máximo ${toleranceM} m).`));
     if (problems.length > 3) lines.push(`… y ${problems.length - 3} más.`);
+
+    return lines.join('\n');
+}
+
+/** Pares de paradas consecutivas de un sentido sin tramo vinculado. */
+export const missingLinks = (direction) => direction.stops.slice(1).flatMap((to, i) => (
+    (direction.segments ?? []).some((l) => l.order === i + 1) ? [] : [{ from: direction.stops[i], to }]
+));
+
+/** Igual que el mensaje del servidor (StoreLineRequest). */
+export function missingLinksMessage(missing, direction) {
+    const label = direction === 'ida' ? 'la ida' : 'la vuelta';
+    const lines = missing.slice(0, 3).map(({ from, to }) => `Falta elegir el tramo registrado entre «${from.name}» y «${to.name}» en ${label}.`);
+    if (missing.length > 3) lines.push(`… y ${missing.length - 3} más.`);
 
     return lines.join('\n');
 }

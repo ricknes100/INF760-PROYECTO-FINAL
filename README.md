@@ -57,8 +57,16 @@ Comprueba los valores con `php -i | findstr /i "post_max_size upload_max_filesiz
 ## Tramos
 
 Un **tramo** (menú «Tramos») es un camino registrado de una parada A a una parada B: `[A, puntos de paso, B]`.
-Los extremos salen siempre de las coordenadas actuales de las paradas. En el editor de líneas, al elegir A y luego B
+Los extremos salen siempre de las coordenadas actuales de las paradas. Los puntos de paso (mínimo 3) se dibujan
+con clics en el mapa y no son paradas. En el editor de líneas, al elegir A y luego B
 se usa el tramo A→B registrado (el predeterminado primero); los de sentido contrario solo se ofrecen como sugerencia.
+
+**Las líneas solo se trazan con tramos registrados** (no hay rectas ni trazos a mano): cada par de paradas
+consecutivas de un sentido necesita un tramo, directo o invertido. Registra los tramos antes de crear la línea.
+`php artisan lines:check-routes` informa los pares de líneas antiguas que aún no tienen tramo.
+
+En los mapas, al seleccionar una parada se iluminan las que tienen tramo con ella. En Tramos, el origen y el
+destino se muestran como pines (círculo verde y banderita roja), sin números.
 
 **Las líneas guardan una copia del trazo:** editar o eliminar un tramo después no cambia ninguna línea ya guardada.
 `route_segment` solo registra de qué tramo salió cada parte de la ruta.

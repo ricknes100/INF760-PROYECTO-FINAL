@@ -215,22 +215,27 @@ class StoreLineRequest extends FormRequest
         }
     }
 
-    /** Cada tramo vinculado debe ir entre las paradas de ese punto de la ruta (no se compara el trazo). */
+    /**
+     * Las líneas solo se trazan con tramos registrados: cada par de paradas consecutivas necesita un
+     * vínculo, y cada vínculo debe ir entre SUS dos paradas (no se compara el trazo).
+     */
     private function checkSegments($validator): void
     {
         foreach (Line::DIRECTIONS as $dir) {
-            $links = $this->input("$dir.segments");
             $stops = $this->input("$dir.stops");
-            $keys = collect($validator->errors()->keys());
-            $broken = $keys->contains(fn ($k) => str_starts_with($k, "$dir.segments") || str_starts_with($k, "$dir.stops"));
+            $links = $this->input("$dir.segments") ?? [];
+            $broken = collect($validator->errors()->keys())
+                ->contains(fn ($k) => str_starts_with($k, "$dir.segments") || str_starts_with($k, "$dir.stops"));
 
-            if (! is_array($links) || $links === [] || ! is_array($stops) || $broken) {
+            // Editar solo nombre, color o estado no envía trazo ni paradas.
+            if (! is_array($this->input("$dir.path")) || ! is_array($stops) || ! is_array($links) || $broken) {
                 continue;
             }
 
             $ids = array_map(fn ($s) => (int) $s['id'], array_values($stops));
             $segments = Segment::findMany(array_column($links, 'segment_id'))->keyBy('id');
             $label = $dir === 'ida' ? 'la ida' : 'la vuelta';
+            $covered = [];
 
             foreach ($links as $link) {
                 $order = (int) $link['order'];
@@ -243,9 +248,31 @@ class StoreLineRequest extends FormRequest
 
                 if ($order >= count($ids) || $ends !== [$ids[$order - 1], $ids[$order]]) {
                     $validator->errors()->add("$dir.segments", "El tramo «{$segment->name}» no corresponde a las paradas del tramo $order de $label.");
-                    break;
+
+                    continue 2;
                 }
+
+                $covered[$order] = true;
             }
+
+            $missing = array_values(array_filter(range(1, max(1, count($ids) - 1)), fn ($order) => count($ids) > 1 && ! isset($covered[$order])));
+
+            if ($missing === []) {
+                continue;
+            }
+
+            $names = Stop::whereIn('id', $ids)->pluck('name', 'id');
+            $messages = array_map(
+                fn ($order) => "Falta elegir el tramo registrado entre «{$names[$ids[$order - 1]]}» y «{$names[$ids[$order]]}» en $label.",
+                array_slice($missing, 0, 3)
+            );
+
+            if (count($missing) > 3) {
+                $messages[] = '… y '.(count($missing) - 3).' más.';
+            }
+
+            // Un solo mensaje de varias líneas: Inertia solo envía el primero de cada clave.
+            $validator->errors()->add("$dir.segments", implode("\n", $messages));
         }
     }
 
@@ -262,7 +289,7 @@ class StoreLineRequest extends FormRequest
         foreach (['ida' => 'la ida', 'vuelta' => 'la vuelta'] as $dir => $label) {
             $messages += [
                 "$dir.required"            => "Completa los datos de $label.",
-                "$dir.path.required_with"  => "Dibuja el trazo de $label en el mapa.",
+                "$dir.path.required_with"  => "Arma el trazo de $label con tramos registrados.",
                 "$dir.path.min"            => "El trazo de $label necesita al menos 2 puntos.",
                 "$dir.path.max"            => "El trazo de $label no puede tener más de ".self::MAX_PATH_POINTS.' puntos.',
                 "$dir.path.*.lat.between"  => "La latitud de un punto de $label debe estar entre -90 y 90.",

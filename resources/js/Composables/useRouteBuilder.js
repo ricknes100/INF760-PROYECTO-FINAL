@@ -1,30 +1,24 @@
 import { anchorIndexes, buildLeg, stopPoint } from './useRouteCoverage';
 
-// Reconstrucciones en curso por sentido. Fuera del componente: las pestañas lo desmontan.
-const pending = new WeakMap();
+const ids = (stops) => stops.map((s) => s.id).join();
 
 /**
- * Rehace el trazo de un sentido tras cambiar sus paradas. Reutiliza (con sus puntos manuales y su
- * vínculo) los tramos cuyos extremos ya eran consecutivos; los demás salen de buildLeg.
+ * Arma el trazo para la nueva lista de paradas y solo entonces aplica paradas, trazo y vínculos.
+ * Los pares que ya eran consecutivos conservan su geometría y su vínculo (salvo `fromScratch`);
+ * los demás salen de un tramo registrado.
  *
- * Mientras se espera la consulta de tramos el trazo sigue siendo el anterior, así que una segunda
- * acción debe compararse con las paradas de ese trazo, no con las de la acción intermedia.
- *
- * @returns los tramos registrados que se aplicaron solos: [{ name, from, to }], o null si quedó obsoleta.
+ * @returns {missing: [{from, to}]} si algún par no tiene tramo (no cambia nada);
+ *          {applied: [{name, from, to, reversed}]} si se aplicó; null si las paradas cambiaron entretanto.
  */
-export async function rebuildRoute(dir, previousStops, toleranceM, fromScratch = false) {
-    const current = pending.get(dir);
-    const base = fromScratch ? [] : (current?.base ?? previousStops);
-    const run = (current?.run ?? 0) + 1;
-    pending.set(dir, { run, base });
-
-    const stops = [...dir.stops];
+export async function rebuildRoute(dir, nextStops, toleranceM, fromScratch = false) {
+    const previous = [...dir.stops];
+    const base = fromScratch ? [] : previous;
     const oldPath = [...dir.path];
     const oldLinks = dir.segments ?? [];
     const anchors = anchorIndexes(oldPath, base, toleranceM);
 
-    const legs = await Promise.all(stops.slice(1).map(async (to, i) => {
-        const from = stops[i];
+    const legs = await Promise.all(nextStops.slice(1).map(async (to, i) => {
+        const from = nextStops[i];
         const k = base.findIndex((s, j) => s.id === from.id && base[j + 1]?.id === to.id);
         const [a, b] = k < 0 ? [null, null] : [anchors[k], anchors[k + 1]];
 
@@ -34,22 +28,27 @@ export async function rebuildRoute(dir, previousStops, toleranceM, fromScratch =
             return { points: [stopPoint(from), ...oldPath.slice(a + 1, b), stopPoint(to)], link };
         }
 
-        const { points, segment } = await buildLeg(from, to);
+        const leg = await buildLeg(from, to);
 
-        return {
-            points,
-            link: segment && { segment_id: segment.id, reversed: segment.reversed },
-            applied: segment && { name: segment.name, from: from.name, to: to.name },
-        };
+        return leg
+            ? {
+                points: leg.points,
+                link: { segment_id: leg.segment.id, reversed: leg.segment.reversed },
+                applied: { name: leg.segment.name, reversed: leg.segment.reversed, from: from.name, to: to.name },
+            }
+            : { missing: { from, to } };
     }));
 
-    if (pending.get(dir)?.run !== run) return null;
-    pending.delete(dir);
+    if (ids(dir.stops) !== ids(previous)) return null;
 
+    const missing = legs.flatMap((leg) => (leg.missing ? [leg.missing] : []));
+    if (missing.length) return { missing };
+
+    dir.stops.splice(0, dir.stops.length, ...nextStops);
     dir.path = legs.flatMap((leg, i) => (i === 0 ? leg.points : leg.points.slice(1)));
     dir.segments = legs.flatMap((leg, i) => (leg.link
         ? [{ order: i + 1, segment_id: leg.link.segment_id, reversed: leg.link.reversed }]
         : []));
 
-    return legs.flatMap((leg) => (leg.applied ? [leg.applied] : []));
+    return { applied: legs.flatMap((leg) => (leg.applied ? [leg.applied] : [])) };
 }

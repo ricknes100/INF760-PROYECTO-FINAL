@@ -33,3 +33,12 @@ export function readableOnWhite(hex) {
 
     return 1.05 / (l + 0.05) >= 4.5 ? hex : '#334155';
 }
+
+/** Color del halo de un marcador: ámbar, o azul si el fondo se le parece (distancia RGB < 120). */
+export function glowFor(bg) {
+    let h = String(bg ?? '').replace('#', '');
+    if (h.length === 3) h = [...h].map(c => c + c).join('');
+    const distance = Math.hypot(...[0xf5, 0x9e, 0x0b].map((v, i) => v - parseInt(h.slice(i * 2, i * 2 + 2), 16)));
+
+    return distance < 120 ? '#2563eb' : '#f59e0b';
+}

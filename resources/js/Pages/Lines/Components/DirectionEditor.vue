@@ -1,9 +1,11 @@
 <script setup>
-import { ref, computed, watch } from 'vue';
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
+import { useAuth } from '@/Composables/useAuth';
+import { useStopLinks } from '@/Composables/useStopLinks';
 import MapView from '@/Components/mapview/MapView.vue';
 import { X } from '@boxicons/vue';
 import { markerTheme } from '@/Composables/useContrast';
-import { anchorIndexes, checkCoverage, fetchCandidates, legPoints } from '@/Composables/useRouteCoverage';
+import { anchorIndexes, checkCoverage, fetchCandidates, fetchReachable, legPoints } from '@/Composables/useRouteCoverage';
 import { rebuildRoute } from '@/Composables/useRouteBuilder';
 
 const props = defineProps({
@@ -16,17 +18,43 @@ const props = defineProps({
 });
 
 const SIGN_STOPS = 5;
+const { can } = useAuth();
+
+// Resaltado de las paradas con tramo en común con la seleccionada en el mapa.
+const mapView = ref(null);
+const { highlightIds, onSelect } = useStopLinks();
+const lookupStop = (id) => [...props.dir.stops, ...props.availableStops].find(s => s.id === id);
 
 const search = ref('');
 const localError = ref('');
 const draggedIndex = ref(null);
 
-// Paradas que aún no están en este sentido (buscador y puntos grises del mapa).
+// Paradas que aún no están en este sentido. Desde la segunda, solo las que tienen tramo desde la última.
 const unusedStops = computed(() => props.availableStops.filter(s => !props.dir.stops.some(x => x.id === s.id)));
+const lastStop = computed(() => props.dir.stops.at(-1) ?? null);
+const reachable = ref(null);   // ids con tramo desde la última parada (null: sin filtrar)
+const showAll = ref(false);
+
+async function loadReachable() {
+    const from = lastStop.value;
+    reachable.value = null;
+    if (!from) return;
+    const found = await fetchReachable(from);
+    if (lastStop.value?.id === from.id) reachable.value = found;
+}
+
+watch(() => lastStop.value?.id, () => {
+    showAll.value = false;
+    loadReachable();
+}, { immediate: true });
+
+const selectableStops = computed(() => (showAll.value || !reachable.value
+    ? unusedStops.value
+    : unusedStops.value.filter(s => reachable.value.includes(s.id))));
 const filteredStops = computed(() => {
     const q = search.value.trim().toLowerCase();
     if (!q) return [];
-    return unusedStops.value.filter(s => s.name.toLowerCase().includes(q)).slice(0, 5);
+    return selectableStops.value.filter(s => s.name.toLowerCase().includes(q)).slice(0, 5);
 });
 
 // --- Cobertura: ¿el trazo pasa por todas las paradas, en orden? ---
@@ -36,69 +64,105 @@ const coveredCount = computed(() => coverage.value.perStop.filter(r => r.ok).len
 const invalidStopIds = computed(() => (showCoverage.value ? coverage.value.problems.map(p => p.stop_id) : []));
 const coverageLabel = (r) => (r.kind === 'orden' ? 'Fuera de orden' : r.distance === null ? 'Fuera del trazo' : `Fuera del trazo · ${r.distance} m`);
 
-// --- Trazo derivado de las paradas (y de los tramos registrados) ---
-const status = ref('');   // qué tramos se aplicaron solos en la última acción
+// --- El trazo sale SOLO de tramos registrados ---
+const status = ref('');    // tramos que se aplicaron solos en la última acción
+const warning = ref('');   // por qué no se pudo hacer la última acción
+const busy = ref(false);
 
-async function rebuildPath(previousStops = [], fromScratch = false) {
-    const applied = await rebuildRoute(props.dir, previousStops, props.routeToleranceM, fromScratch);
-    if (applied) {
-        status.value = applied.map(a => `Se usó el tramo «${a.name}» entre ${a.from} y ${a.to}.`).join('\n');
+const describe = (applied) => applied.map(a => (a.reversed
+    ? `Se usó el tramo «${a.name}» (invertido) entre ${a.from} y ${a.to}. Comprueba que la calle admita ese sentido.`
+    : `Se usó el tramo «${a.name}» entre ${a.from} y ${a.to}.`)).join('\n');
+
+/** Aplica la nueva lista de paradas si todos sus pares tienen tramo; si no, explica cuál falta. */
+async function applyStops(nextStops, failure, fromScratch = false) {
+    if (busy.value) return false;
+    busy.value = true;
+    status.value = warning.value = localError.value = '';
+    try {
+        const result = await rebuildRoute(props.dir, nextStops, props.routeToleranceM, fromScratch);
+        if (result?.missing) warning.value = failure(result.missing);
+        if (!result?.applied) return false;
+        status.value = describe(result.applied);
+
+        return true;
+    } finally {
+        busy.value = false;
     }
 }
 
-function rebuildFromStops() {
-    if (!window.confirm('¿Descartar el trazo actual y generarlo de nuevo desde las paradas (tramos registrados o rectas)?')) return;
-    rebuildPath([], true);
+async function changeStops(mutate, failure) {
+    const next = [...props.dir.stops];
+    mutate(next);
+    const done = await applyStops(next, failure);
+    if (done) stopsChanged();
+
+    return done;
 }
 
-// Candidatos de cada par de paradas consecutivas.
+function rebuildFromStops() {
+    if (!window.confirm('¿Volver a armar el trazo con los tramos registrados?')) return;
+    applyStops([...props.dir.stops], (missing) => 'No se puede rehacer el trazo: no hay un tramo registrado entre '
+        + `${missing.map(p => `«${p.from.name}» y «${p.to.name}»`).join('; ')}. Regístralo en Tramos.`, true);
+}
+
+const failureFor = (action, name) => ([{ from, to }]) => `No se puede ${action} «${name}»: `
+    + `no hay un tramo registrado entre «${from.name}» y «${to.name}». Regístralo en Tramos.`;
+
+// Candidatos de cada par de paradas consecutivas (sin entrada: todavía consultando).
 const candidates = ref({});
 const pairKey = (i) => `${props.dir.stops[i].id}-${props.dir.stops[i + 1].id}`;
 
-watch(() => props.dir.stops.map(s => s.id).join(), () => {
+function loadCandidates() {
     props.dir.stops.slice(0, -1).forEach(async (from, i) => {
         const key = pairKey(i);
-        const found = await fetchCandidates(from, props.dir.stops[i + 1]);
-        candidates.value[key] = found;
+        candidates.value[key] = await fetchCandidates(from, props.dir.stops[i + 1]);
     });
-}, { immediate: true });
+}
 
-// Sin trazo no hay vínculos ("Limpiar").
-watch(() => props.dir.path.length < 2, (empty) => {
-    if (empty) props.dir.segments = [];
-});
+watch(() => props.dir.stops.map(s => s.id).join(), loadCandidates, { immediate: true });
+
+// Al volver de registrar un tramo en otra pestaña.
+const refresh = () => {
+    mapView.value?.clearSelection();
+    loadCandidates();
+    loadReachable();
+};
+onMounted(() => window.addEventListener('focus', refresh));
+onBeforeUnmount(() => window.removeEventListener('focus', refresh));
 
 const anchors = computed(() => anchorIndexes(props.dir.path, props.dir.stops, props.routeToleranceM));
-const samePoints = (a, b) => a.length === b.length
-    && a.every((p, i) => Math.abs(p.lat - b[i].lat) < 1e-6 && Math.abs(p.lng - b[i].lng) < 1e-6);
 const optionValue = (c) => `${c.id}:${c.reversed ? 1 : 0}`;
 
-/** Selector de cada tramo: lo elegido se deduce del trazo; si no coincide con nada es "Personalizado". */
+/** Selector bajo cada parada que tiene una siguiente. */
 const legChoices = computed(() => props.dir.stops.slice(0, -1).map((from, i) => {
-    const options = candidates.value[pairKey(i)] ?? [];
-    const [a, b] = [anchors.value[i], anchors.value[i + 1]];
-    if (!options.length || a === null || b === null || a >= b) return null;
+    const options = candidates.value[pairKey(i)];
+    if (!options) return null;
 
-    const inner = props.dir.path.slice(a + 1, b);
-    const matches = (c) => samePoints(inner, c.points.slice(1, -1));
     const link = (props.dir.segments ?? []).find(l => l.order === i + 1);
-    const linked = link && options.find(c => c.id === link.segment_id && c.reversed === link.reversed);
-    const match = linked && matches(linked) ? linked : options.find(matches);
+    const value = link ? optionValue({ id: link.segment_id, reversed: link.reversed }) : '';
 
-    return { options, value: match ? optionValue(match) : inner.length ? 'custom' : 'straight' };
+    return {
+        from, to: props.dir.stops[i + 1], options, value,
+        stale: !!link && !options.some(c => optionValue(c) === value),   // el tramo ya no se ofrece
+    };
 }));
 
 function chooseLeg(i, value) {
+    const candidate = legChoices.value[i].options.find(c => optionValue(c) === value);
     const [a, b] = [anchors.value[i], anchors.value[i + 1]];
-    const candidate = legChoices.value[i].options.find(c => optionValue(c) === value) ?? null;
+    if (!candidate) return;
+    if (a === null || b === null || a >= b) {
+        warning.value = 'El trazo actual no pasa por estas paradas: usa «Rehacer trazo con los tramos».';
+        return;
+    }
     const leg = legPoints(props.dir.stops[i], props.dir.stops[i + 1], candidate);
 
     props.dir.path = [...props.dir.path.slice(0, a), ...leg, ...props.dir.path.slice(b + 1)];
     props.dir.segments = [
         ...(props.dir.segments ?? []).filter(l => l.order !== i + 1),
-        ...(candidate ? [{ order: i + 1, segment_id: candidate.id, reversed: candidate.reversed }] : []),
+        { order: i + 1, segment_id: candidate.id, reversed: candidate.reversed },
     ].sort((x, y) => x.order - y.order);
-    status.value = '';
+    status.value = warning.value = '';
 }
 
 const km = (value) => Number(value).toFixed(1).replace('.', ',');
@@ -133,37 +197,33 @@ function stopsChanged() {
     if (!signTouched.value) applyDefaultSign();
 }
 
-/** Aplica un cambio a la lista de paradas y recalcula el trazo una sola vez. */
-function changeStops(mutate) {
-    const previous = [...props.dir.stops];
-    mutate(props.dir.stops);
-    stopsChanged();
-    rebuildPath(previous);
-}
-
-function addStop(stop) {
+async function addStop(stop) {
     if (!stop || props.dir.stops.some(s => s.id === stop.id)) return;
-    changeStops(stops => stops.push({ id: stop.id, name: stop.name, latitude: stop.latitude, longitude: stop.longitude, inBanner: false }));
-    search.value = '';
+    const previous = lastStop.value;
+    const added = await changeStops(
+        stops => stops.push({ id: stop.id, name: stop.name, latitude: stop.latitude, longitude: stop.longitude, inBanner: false }),
+        () => `No se puede agregar «${stop.name}» después de «${previous.name}»: no hay un tramo registrado entre ellas. Regístralo en Tramos.`,
+    );
+    if (added) search.value = '';
 }
 
 const addStopById = (id) => addStop(props.availableStops.find(s => s.id === id));
 
 function removeStop(index) {
-    changeStops(stops => stops.splice(index, 1));
+    changeStops(stops => stops.splice(index, 1), failureFor('quitar', props.dir.stops[index].name));
 }
 
 function move(index, delta) {
     const target = index + delta;
     if (target < 0 || target >= props.dir.stops.length) return;
-    changeStops(stops => stops.splice(target, 0, ...stops.splice(index, 1)));
+    changeStops(stops => stops.splice(target, 0, ...stops.splice(index, 1)), failureFor('mover', props.dir.stops[index].name));
 }
 
 function onDrop(target) {
     const from = draggedIndex.value;
     draggedIndex.value = null;
     if (from === null || from === target) return;
-    changeStops(stops => stops.splice(target, 0, ...stops.splice(from, 1)));
+    changeStops(stops => stops.splice(target, 0, ...stops.splice(from, 1)), failureFor('mover', props.dir.stops[from].name));
 }
 
 function toggleSign(stop, event) {
@@ -185,22 +245,29 @@ function resetSign() {
 <template>
     <div class="flex max-lg:flex-col gap-6 h-full">
         <div class="flex flex-1 flex-col min-h-[24rem]">
-            <MapView v-model="dir.path" :stops="dir.stops" :color="color" :available-stops="unusedStops"
+            <MapView ref="mapView" :highlight-ids="highlightIds" @select-stop="id => onSelect(id, lookupStop)" v-model="dir.path" :stops="dir.stops" :color="color" :available-stops="selectableStops" :edit-points="false"
                 :invalid-stop-ids="invalidStopIds" :route-tolerance-m="routeToleranceM" @add-stop="addStopById" />
             <button v-if="dir.stops.length >= 2" type="button" class="mt-2 self-start text-xs text-primary hover:underline" @click="rebuildFromStops">
-                Reconstruir trazo desde las paradas
+                Rehacer trazo con los tramos
             </button>
         </div>
 
         <div class="lg:w-80 flex-shrink-0">
             <label class="text-slate-600 mb-1 block text-sm font-semibold">Paradas</label>
             <div class="relative">
-                <input type="text" v-model="search" class="input w-full" placeholder="Buscar y agregar parada..." />
+                <input type="text" v-model="search" class="input w-full" placeholder="Buscar y agregar parada..." :disabled="busy" />
                 <ul v-if="filteredStops.length" class="absolute z-20 w-full bg-white border border-gray-200 mt-1 rounded-md shadow-lg max-h-40 overflow-y-auto text-sm">
                     <li v-for="stop in filteredStops" :key="stop.id" @click="addStop(stop)"
                         class="px-4 py-2 hover:bg-slate-100 cursor-pointer">{{ stop.name }}</li>
                 </ul>
             </div>
+
+            <p v-if="lastStop && reachable" class="mt-1 text-xs text-slate-500">
+                {{ showAll ? 'Se muestran todas las paradas.' : `Solo paradas con tramo desde «${lastStop.name}».` }}
+                <button type="button" class="text-primary hover:underline" @click="showAll = !showAll">
+                    {{ showAll ? 'Ver solo las alcanzables' : 'Ver todas' }}
+                </button>
+            </p>
 
             <div v-if="errors.length || localError" class="mt-2 text-red-600 text-xs font-semibold bg-red-50 p-2 rounded border border-red-200 space-y-1" role="alert">
                 <p v-for="(e, i) in errors" :key="i" class="whitespace-pre-line">{{ e }}</p>
@@ -254,27 +321,36 @@ function resetSign() {
                                 <span>Cartel</span>
                             </label>
                             <button type="button" class="text-slate-500 hover:text-slate-800 disabled:opacity-30 px-0.5"
-                                :disabled="index === 0" :aria-label="`Subir ${stop.name}`" @click="move(index, -1)">▲</button>
+                                :disabled="busy || index === 0" :aria-label="`Subir ${stop.name}`" @click="move(index, -1)">▲</button>
                             <button type="button" class="text-slate-500 hover:text-slate-800 disabled:opacity-30 px-0.5"
-                                :disabled="index === dir.stops.length - 1" :aria-label="`Bajar ${stop.name}`" @click="move(index, 1)">▼</button>
-                            <button type="button" class="text-red-500 hover:text-red-700" :aria-label="`Quitar ${stop.name}`" @click="removeStop(index)">
+                                :disabled="busy || index === dir.stops.length - 1" :aria-label="`Bajar ${stop.name}`" @click="move(index, 1)">▼</button>
+                            <button type="button" class="text-red-500 hover:text-red-700 disabled:opacity-30" :disabled="busy" :aria-label="`Quitar ${stop.name}`" @click="removeStop(index)">
                                 <X size="xs" />
                             </button>
                         </div>
                     </li>
-                    <li v-if="legChoices[index]" class="flex items-center gap-2 pl-7 text-xs text-slate-500">
-                        <label :for="`leg-${index}`">Tramo:</label>
-                        <select :id="`leg-${index}`" class="min-w-0 flex-1 rounded border-gray-300 py-0.5 pl-2 pr-7 text-xs"
-                            :value="legChoices[index].value" @change="chooseLeg(index, $event.target.value)">
-                            <option v-if="legChoices[index].value === 'custom'" value="custom" disabled>Personalizado</option>
-                            <option v-for="c in legChoices[index].options" :key="optionValue(c)" :value="optionValue(c)">
-                                {{ c.name }}{{ c.reversed ? ' (invertido)' : '' }} ({{ km(c.distance_km) }} km)
-                            </option>
-                            <option value="straight">Recta</option>
-                        </select>
+                    <li v-if="legChoices[index]" class="pl-7 text-xs text-slate-500">
+                        <div v-if="legChoices[index].options.length" class="flex items-center gap-2">
+                            <label :for="`leg-${index}`">Tramo:</label>
+                            <select :id="`leg-${index}`" class="min-w-0 flex-1 rounded border-gray-300 py-0.5 pl-2 pr-7 text-xs"
+                                :value="legChoices[index].value" @change="chooseLeg(index, $event.target.value)">
+                                <option v-if="!legChoices[index].value" value="" disabled>Elige un tramo…</option>
+                                <option v-if="legChoices[index].stale" :value="legChoices[index].value" disabled>Tramo actual (no disponible)</option>
+                                <option v-for="c in legChoices[index].options" :key="optionValue(c)" :value="optionValue(c)">
+                                    {{ c.name }}{{ c.reversed ? ' (invertido)' : '' }} ({{ km(c.distance_km) }} km)
+                                </option>
+                            </select>
+                        </div>
+                        <p v-else-if="legChoices[index].stale">Usa un tramo que ya no está disponible.</p>
+                        <p v-else class="text-red-600">
+                            No hay un tramo registrado entre «{{ legChoices[index].from.name }}» y «{{ legChoices[index].to.name }}».
+                            <a v-if="can('segments.create')" :href="route('segments.index')" target="_blank" rel="noopener" class="text-primary underline">Registrar tramo</a>
+                        </p>
                     </li>
                     </template>
                 </ul>
+
+                <p v-if="warning" class="mt-2 rounded border border-red-200 bg-red-50 p-2 text-xs font-semibold text-red-600" role="alert">{{ warning }}</p>
 
                 <button type="button" class="mt-2 text-xs text-primary hover:underline" @click="resetSign">
                     Marcar cartel por defecto

@@ -8,6 +8,8 @@ use App\Support\RouteCoverage;
 use Database\Seeders\RolePermissionSeeder;
 use Inertia\Testing\AssertableInertia as Assert;
 
+require_once __DIR__.'/../Helpers/segments.php';
+
 beforeEach(function () {
     $this->seed(RolePermissionSeeder::class);
     $this->admin = User::factory()->create()->assignRole('admin');
@@ -91,8 +93,9 @@ function rcDbStops(int $n = 3): array
 function rcDir(array $stops, ?array $path = null): array
 {
     return [
-        'path' => $path ?? array_map(fn ($s) => rcPoint((float) $s->latitude, (float) $s->longitude), $stops),
+        'path' => $path ?? testPath($stops),
         'stops' => collect($stops)->map(fn ($s, $i) => ['id' => $s->id, 'inBanner' => $i < 5])->all(),
+        'segments' => testLinks($stops),
     ];
 }
 
@@ -116,11 +119,9 @@ it('crea la línea si el trazo pasa por las paradas', function () {
 it('rechaza un trazo que no pasa por una parada, en cada sentido, sin crear nada', function (string $dir, string $label) {
     $stops = rcDbStops();
     $payload = rcPayload($stops);
-    $payload[$dir]['path'] = array_values(array_filter(
-        $payload[$dir]['path'], fn ($p) => $p['lat'] !== (float) $stops[1]->latitude
-    ));
-    // Un desvío impide que la recta entre las otras dos pase por la parada intermedia.
-    array_splice($payload[$dir]['path'], 1, 0, [rcPoint(-19.504, -65.80)]);
+    // De la primera a la última parada dando un rodeo lejos de la intermedia.
+    $path = $payload[$dir]['path'];
+    $payload[$dir]['path'] = [$path[0], rcPoint(-19.504, -65.80), $path[array_key_last($path)]];
 
     $this->actingAs($this->admin)->post('/lines', $payload)->assertSessionHasErrors("$dir.path");
 

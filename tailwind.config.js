@@ -23,7 +23,11 @@ export default {
             danger: '#f43F5E',
             warning: '#eab308',
             gray: colors.gray,
-            slate: colors.slate
+            slate: colors.slate,
+            // Estados (correcto, error, aviso): sin esto sus clases no generan CSS.
+            green: colors.green,
+            red: colors.red,
+            amber: colors.amber
         },
         extend: {
             fontFamily: {

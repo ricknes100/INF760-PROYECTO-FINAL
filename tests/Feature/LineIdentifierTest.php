@@ -8,6 +8,7 @@ use App\Support\LinePairing;
 use Database\Seeders\RolePermissionSeeder;
 
 require_once __DIR__.'/../Helpers/assignments.php';
+require_once __DIR__.'/../Helpers/segments.php';
 
 beforeEach(function () {
     $this->seed(RolePermissionSeeder::class);
@@ -21,8 +22,9 @@ beforeEach(function () {
 function liPayload(array $stops, string $ida, ?string $vuelta = null): array
 {
     $dir = fn (array $list) => [
-        'path' => collect($list)->map(fn ($s) => ['lat' => (float) $s->latitude, 'lng' => (float) $s->longitude])->all(),
+        'path' => testPath($list),
         'stops' => collect($list)->map(fn ($s) => ['id' => $s->id, 'inBanner' => true])->all(),
+        'segments' => testLinks($list),
     ];
     $payload = ['color' => '112233', 'ida' => $dir($stops), 'vuelta' => $dir(array_reverse($stops))];
 

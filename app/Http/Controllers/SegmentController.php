@@ -65,6 +65,7 @@ class SegmentController extends Controller
 
         return Inertia::render('Segments/Index', [
             'segments' => $segments,
+            'minWaypoints' => Segment::MIN_WAYPOINTS,
             'stops'    => Stop::select('id', 'name', 'latitude', 'longitude')->orderBy('name')->get(),
             'filters'  => [
                 'q' => $q, 'origin' => $origin ? (int) $origin : '',
@@ -105,6 +106,14 @@ class SegmentController extends Controller
         ]);
 
         return response()->json(SegmentCandidates::between((int) $data['from'], (int) $data['to']));
+    }
+
+    /** Paradas alcanzables desde una dada, para filtrar el mapa del editor de líneas. */
+    public function next(Request $request): JsonResponse
+    {
+        $data = $request->validate(['from' => ['required', 'integer', 'exists:stops,id']]);
+
+        return response()->json(SegmentCandidates::reachable((int) $data['from']));
     }
 
     public function store(StoreSegmentRequest $request): RedirectResponse

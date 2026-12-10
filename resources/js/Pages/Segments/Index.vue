@@ -11,6 +11,7 @@ import DetailModal from './Modals/DetailModal.vue';
 const props = defineProps({
     segments: Object,   // paginador
     stops: Array,
+    minWaypoints: Number,
     filters: Object,    // { q, origin, destination, status }
 });
 
@@ -122,7 +123,11 @@ const remove = (segment) => {
                                 <td>{{ segment.name }}</td>
                                 <td>{{ segment.origin.name }} → {{ segment.destination.name }}</td>
                                 <td>{{ segment.distance_km.toFixed(2) }}</td>
-                                <td>{{ segment.waypoints.length }}</td>
+                                <td class="whitespace-nowrap">
+                                    {{ segment.waypoints.length }}
+                                    <span v-if="segment.waypoints.length < minWaypoints" class="ml-1 rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800"
+                                        :title="`Edítalo para llegar al mínimo de ${minWaypoints} puntos de paso`">Pocos puntos</span>
+                                </td>
                                 <td><span v-if="segment.is_default" class="badge badge-success">Predeterminado</span><span v-else>—</span></td>
                                 <td><span class="badge" :class="segment.available ? 'badge-success' : 'badge-error'">{{ segment.available ? 'Disponible' : 'No disponible' }}</span></td>
                                 <td class="whitespace-nowrap">{{ segment.uses }} {{ segment.uses === 1 ? 'ruta' : 'rutas' }}</td>
@@ -145,7 +150,7 @@ const remove = (segment) => {
             </div>
         </div>
 
-        <FormModal :open="formOpen" :segment="editing" :stops="stops" @close="formOpen = false" />
+        <FormModal :open="formOpen" :segment="editing" :stops="stops" :min-waypoints="minWaypoints" @close="formOpen = false" />
         <DetailModal :open="detailOpen" :segment="viewing" :stops="stops" @close="detailOpen = false" />
     </AuthenticatedLayout>
 </template>

@@ -5,7 +5,7 @@ import { TransitionRoot, TransitionChild, Dialog, DialogPanel, DialogTitle, TabG
 import { X, Bus } from '@boxicons/vue';
 import DirectionEditor from '../Components/DirectionEditor.vue';
 import LineCartel from '../Components/LineCartel.vue';
-import { checkCoverage, clearLegCache, coverageMessage } from '@/Composables/useRouteCoverage';
+import { checkCoverage, clearLegCache, coverageMessage, missingLinks, missingLinksMessage } from '@/Composables/useRouteCoverage';
 
 const props = defineProps({
     open: Boolean,
@@ -148,7 +148,11 @@ watch(() => props.open, (isOpen) => {
 const copyReversed = () => {
     copyNotice.value = '';
     if (form.ida.path.length < 2 || form.ida.stops.length < 2) {
-        copyNotice.value = 'Primero completa la ida (trazo y al menos 2 paradas).';
+        copyNotice.value = 'Primero completa la ida (al menos 2 paradas).';
+        return;
+    }
+    if (missingLinks(form.ida).length) {
+        copyNotice.value = 'Primero elige un tramo registrado para cada par de paradas de la ida.';
         return;
     }
 
@@ -202,7 +206,7 @@ const validateClient = () => {
         let bad = false;
 
         if (d.path.length < 2) {
-            form.setError(`${dir}.path`, `Dibuja el trazo de ${label} en el mapa (mínimo 2 puntos).`);
+            form.setError(`${dir}.path`, `Arma el trazo de ${label} agregando paradas con tramos registrados.`);
             bad = true;
         }
         if (d.stops.length < 2) {
@@ -227,6 +231,11 @@ const validateClient = () => {
                 form.setError(`${dir}.path`, coverageMessage(problems, dir, props.routeToleranceM));
                 bad = true;
             }
+        }
+        const missing = missingLinks(d);
+        if (missing.length) {
+            form.setError(`${dir}.segments`, missingLinksMessage(missing, dir));
+            bad = true;
         }
         if (bad && firstBad < 0) firstBad = i;
     });

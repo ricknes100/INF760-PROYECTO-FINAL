@@ -40,7 +40,7 @@ class StoreSegmentRequest extends FormRequest
             'name'                => ['bail', 'required', 'string', 'max:'.self::NAME_MAX, $unique],
             'origin_stop_id'      => ['required', 'integer', 'exists:stops,id'],
             'destination_stop_id' => ['required', 'integer', 'exists:stops,id', 'different:origin_stop_id'],
-            'waypoints'           => ['required', 'array', 'min:1', 'max:'.self::MAX_WAYPOINTS],
+            'waypoints'           => ['required', 'array', 'min:'.Segment::MIN_WAYPOINTS, 'max:'.self::MAX_WAYPOINTS],
             'waypoints.*.lat'     => ['required', 'numeric', 'between:'.StopRules::LAT_MIN.','.StopRules::LAT_MAX],
             'waypoints.*.lng'     => ['required', 'numeric', 'between:'.StopRules::LNG_MIN.','.StopRules::LNG_MAX],
             'available'           => ['required', 'boolean'],
@@ -59,7 +59,7 @@ class StoreSegmentRequest extends FormRequest
 
     public function messages(): array
     {
-        $waypoints = 'Ajusta el trazo en el mapa: se necesita al menos 1 punto de paso entre las paradas.';
+        $waypoints = 'Un tramo necesita al menos '.Segment::MIN_WAYPOINTS.' puntos de paso entre las paradas. Dibuja la ruta en el mapa.';
         $outside = 'Los puntos del trazo deben estar dentro de Bolivia.';
 
         return [

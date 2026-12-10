@@ -7,6 +7,16 @@ use App\Models\Segment;
 /** Tramos disponibles para ir de una parada a otra, para el editor de líneas. */
 class SegmentCandidates
 {
+    /** Ids de las paradas a las que se llega desde $from con un tramo disponible (en cualquier sentido). */
+    public static function reachable(int $from): array
+    {
+        $available = fn () => Segment::query()->where('available', true);
+
+        return $available()->where('origin_stop_id', $from)->pluck('destination_stop_id')
+            ->concat($available()->where('destination_stop_id', $from)->pluck('origin_stop_id'))
+            ->unique()->sort()->values()->all();
+    }
+
     /** Primero los exactos (A→B) y después los invertidos (existe B→A). */
     public static function between(int $from, int $to): array
     {

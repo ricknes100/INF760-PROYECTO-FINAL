@@ -4,12 +4,14 @@ import { useForm } from '@inertiajs/vue3';
 import { TransitionRoot, TransitionChild, Dialog, DialogPanel, DialogTitle } from '@headlessui/vue';
 import { Path, X } from '@boxicons/vue';
 import MapView from '@/Components/mapview/MapView.vue';
+import { useStopLinks } from '@/Composables/useStopLinks';
 import StopPicker from '../Components/StopPicker.vue';
 
 const props = defineProps({
     open: Boolean,
     segment: { type: Object, default: null },   // null = crear
     stops: { type: Array, required: true },
+    minWaypoints: { type: Number, required: true },
 });
 
 const emit = defineEmits(['close']);
@@ -23,7 +25,13 @@ const picking = ref(false);   // "Elegir en el mapa"
 const stopById = (id) => props.stops.find(s => s.id === Number(id)) ?? null;
 const origin = computed(() => stopById(form.origin_stop_id));
 const destination = computed(() => stopById(form.destination_stop_id));
-const ends = computed(() => [origin.value, destination.value].filter(Boolean));
+const ends = computed(() => [
+    origin.value && { ...origin.value, role: 'origin' },
+    destination.value && { ...destination.value, role: 'destination' },
+].filter(Boolean));
+
+// Resaltado de las paradas que ya tienen un tramo con la que se tocó en el mapa.
+const { highlightIds, onSelect } = useStopLinks();
 const pickable = computed(() => (picking.value
     ? props.stops.filter(s => !ends.value.some(e => e.id === s.id))
     : []));
@@ -33,6 +41,7 @@ const point = (s) => ({ lat: Number(s.latitude), lng: Number(s.longitude) });
 const straight = () => (origin.value && destination.value ? [point(origin.value), point(destination.value)] : []);
 
 watch(() => props.open, (isOpen) => {
+    onSelect(null);
     if (!isOpen) return;
     const s = props.segment;
     form.defaults({
@@ -68,12 +77,22 @@ watch(() => path.value.length, (length) => {
     if (!length && origin.value && destination.value) path.value = straight();
 });
 
+// Puntos de paso dibujados (el trazo sin las dos paradas).
+const waypointCount = computed(() => Math.max(0, path.value.length - 2));
+watch(waypointCount, (n) => {
+    if (n >= props.minWaypoints) form.clearErrors('waypoints');
+});
+
 const waypointError = computed(() => Object.entries(form.errors)
     .find(([key]) => key.startsWith('waypoints'))?.[1]);
 
 const close = () => emit('close');
 
 function submit() {
+    if (waypointCount.value < props.minWaypoints) {
+        form.setError('waypoints', `Un tramo necesita al menos ${props.minWaypoints} puntos de paso entre las paradas. Dibuja la ruta en el mapa.`);
+        return;
+    }
     form.transform((data) => ({ ...data, waypoints: path.value.slice(1, -1) }));
     const options = { preserveScroll: true, preserveState: true, onSuccess: close };
     if (props.segment) form.put(route('segments.update', props.segment.id), options);
@@ -139,7 +158,16 @@ function submit() {
                                     </div>
 
                                     <div class="flex min-h-[26rem] min-w-0 flex-1 flex-col">
-                                        <MapView v-model="path" :stops="ends" :color="COLOR" :available-stops="pickable"
+                                        <p class="mb-1 text-sm text-slate-600">
+                                            1. Elige origen y destino (en los selectores o «Elegir en el mapa»). 2. Dibuja la ruta con clics en el mapa. 3. Guarda.
+                                        </p>
+                                        <p class="mb-2">
+                                            <span class="rounded px-2 py-0.5 text-xs font-semibold" role="status"
+                                                :class="waypointCount >= minWaypoints ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'">
+                                                Puntos de paso: {{ waypointCount }} (mínimo {{ minWaypoints }})
+                                            </span>
+                                        </p>
+                                        <MapView v-model="path" draw-between ends-as-pins :highlight-ids="highlightIds" @select-stop="id => onSelect(id, stopById)" :stops="ends" :color="COLOR" :available-stops="pickable"
                                             :add-stop-label="addStopLabel" @add-stop="pickOnMap" />
                                         <p v-if="waypointError" class="mt-2 text-sm text-danger" role="alert">{{ waypointError }}</p>
                                     </div>

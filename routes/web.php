@@ -175,6 +175,8 @@ Route::middleware(['auth', 'permission:stops.delete'])->group(function () {
 // La consulta del editor de líneas va antes de /segments/{segment}.
 Route::middleware(['auth', 'permission:lines.create|lines.edit|segments.view'])
     ->get('/segments/lookup', [SegmentController::class, 'lookup'])->name('segments.lookup');
+Route::middleware(['auth', 'permission:lines.create|lines.edit|segments.view'])
+    ->get('/segments/next', [SegmentController::class, 'next'])->name('segments.next');
 Route::middleware(['auth', 'permission:segments.view'])->group(function () {
     Route::get('/segments', [SegmentController::class, 'index'])->name('segments.index');
     Route::get('/segments/{segment}', [SegmentController::class, 'show'])->whereNumber('segment')->name('segments.show');

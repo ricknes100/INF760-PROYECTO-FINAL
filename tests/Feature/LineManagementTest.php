@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 
 require_once __DIR__.'/../Helpers/assignments.php';
+require_once __DIR__.'/../Helpers/segments.php';
 
 beforeEach(function () {
     $this->seed(RolePermissionSeeder::class);
@@ -34,23 +35,10 @@ function makeStops(int $n = 3): array
     })->all();
 }
 
-/** Trazo que pasa por las paradas dadas; con $extra, un punto intermedio (no parada) en cada tramo. */
-function pathOf(array $stops, bool $extra = false): array
+/** Trazo de los tramos registrados entre las paradas (3 puntos de paso por tramo). */
+function pathOf(array $stops): array
 {
-    $points = [];
-    foreach (array_values($stops) as $i => $stop) {
-        $point = ['lat' => (float) $stop->latitude, 'lng' => (float) $stop->longitude];
-        if ($extra && $i > 0) {
-            $previous = $points[array_key_last($points)];
-            $points[] = [
-                'lat' => round(($previous['lat'] + $point['lat']) / 2, 6),
-                'lng' => round(($previous['lng'] + $point['lng']) / 2, 6),
-            ];
-        }
-        $points[] = $point;
-    }
-
-    return $points;
+    return testPath($stops);
 }
 
 /** Un sentido: trazo + paradas (por defecto el cartel lleva min(5, n) paradas desde el inicio). */
@@ -60,6 +48,7 @@ function dirPayload(array $stops, ?array $path = null, ?array $marked = null): a
 
     return [
         'path' => $path ?? pathOf($stops),
+        'segments' => testLinks($stops),
         'stops' => collect($stops)->map(fn ($s, $i) => ['id' => $s->id, 'inBanner' => in_array($i, $marked, true)])->all(),
     ];
 }
@@ -226,7 +215,7 @@ test('el listado devuelve exactamente los mismos puntos y paradas guardados', fu
 
 test('editar un solo punto cambia solo ese punto y recalcula la distancia', function () {
     $stops = makeStops(3);
-    $original = pathOf($stops, extra: true);   // 5 puntos: paradas en los índices 0, 2 y 4
+    $original = pathOf($stops);   // 9 puntos: paradas en los índices 0, 4 y 8
     $ida = createLine($this, $stops, ['ida' => dirPayload($stops, $original)]);
     $before = $ida->route->fresh();
     $vueltaPath = Line::where('name', 'A')->where('direction', 'vuelta')->first()->route->path;
@@ -238,7 +227,7 @@ test('editar un solo punto cambia solo ese punto y recalcula la distancia', func
     $this->actingAs(lineUser('admin'))->put("/lines/{$ida->id}", $payload)->assertRedirect(route('lines.index'));
 
     $route = $ida->route()->first();
-    expect($route->path)->toHaveCount(5)
+    expect($route->path)->toHaveCount(9)
         ->and($route->path[0])->toBe($original[0])
         ->and($route->path[1])->toBe($path[1])
         ->and(array_slice($route->path, 2))->toBe(array_slice($original, 2))

@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
-import { markerTheme } from '@/Composables/useContrast';
+import { markerTheme, glowFor } from '@/Composables/useContrast';
 
 const props = defineProps({
     // Puntos del trazo [{lat, lng}, ...] (v-model).
@@ -19,10 +19,20 @@ const props = defineProps({
     invalidStopIds: { type: Array, default: () => [] },
     routeToleranceM: { type: Number, default: null },
     // Texto del botón de una parada disponible; recibe la posición que ocuparía.
+    // Dibujo de A a B (tramos): un clic en vacío agrega un punto de paso antes del último; van numerados.
+    drawBetween: { type: Boolean, default: false },
+    // Solo lectura: marca los puntos de paso (todos menos los extremos).
+    showPoints: { type: Boolean, default: false },
+    // false: solo se ve la ruta (sin vértices ni edición de puntos); el trazo lo arma quien lo usa.
+    editPoints: { type: Boolean, default: true },
+    // Ids de paradas con un tramo en común con la seleccionada (null: cargando o sin selección).
+    highlightIds: { type: Array, default: null },
+    // Los extremos de un tramo como pines; el rol sale de `stop.role` ('origin' | 'destination').
+    endsAsPins: { type: Boolean, default: false },
     addStopLabel: { type: Function, default: (n) => `Agregar como parada ${n}` },
 });
 
-const emit = defineEmits(['update:modelValue', 'add-stop']);
+const emit = defineEmits(['update:modelValue', 'add-stop', 'select-stop']);
 
 const MAX_POINTS = 500;
 const MIN_POINTS = 2;
@@ -31,6 +41,15 @@ const SOURCE_ID = 'line-route';
 const LAYER_ID = 'line-route-layer';
 const AVAILABLE_ID = 'available-stops';
 const HIT_ID = 'available-stops-hit';   // círculo invisible: área de clic algo mayor
+const HIGHLIGHT_ID = 'highlight-stops';
+const GLOW = '#f59e0b';
+const PINS = {
+    origin: { label: 'Origen', color: '#15803d', glyph: '<circle cx="14" cy="14" r="5" fill="#fff"/>' },
+    destination: { label: 'Destino', color: '#b91c1c', glyph: '<path d="M9 7h2v15H9z M11 7l10 4-10 4z" fill="#fff"/>' },
+};
+const pinSvg = (role) => '<svg width="28" height="38" viewBox="0 0 28 38" aria-hidden="true">'
+    + `<path d="M14 37C14 37 1.5 22.5 1.5 13.5a12.5 12.5 0 0 1 25 0C26.5 22.5 14 37 14 37Z" fill="${PINS[role].color}" stroke="#fff" stroke-width="2"/>`
+    + `${PINS[role].glyph}</svg>`;
 const ANCHOR_M = 1;   // un vértice a <= 1 m de una parada lo fija la parada: no se edita
 
 const token = import.meta.env.VITE_MAPBOX_TOKEN;
@@ -40,6 +59,8 @@ const mapContainer = ref(null);
 const points = ref(clonePoints(props.modelValue));
 const notice = ref('');
 const history = ref([]);   // instantáneas anteriores para Deshacer
+const selectedId = ref(null);   // parada con el popup abierto
+const selectedName = computed(() => [...props.stops, ...props.availableStops].find(s => s.id === selectedId.value)?.name);
 
 let map = null;
 let ready = false;
@@ -48,6 +69,7 @@ let stopMarkers = [];
 let resizeObserver = null;
 let noticeTimer = null;
 let addPopup = null;
+let pulseFrame = null;
 
 function clonePoints(list) {
     return (list ?? []).map(p => ({ lat: Number(p.lat), lng: Number(p.lng) }));
@@ -156,15 +178,78 @@ function nearestSegment(lngLat) {
     return best;
 }
 
-// Un clic en un lugar vacío no agrega puntos: solo se insertan sobre la línea.
+// Sobre la línea inserta en ese tramo. En vacío solo agrega con `drawBetween` (antes del último punto).
 function onMapClick(e) {
-    if (props.readonly || !ready) return;
+    if (props.readonly || !props.editPoints || !ready) return;
     // Clics sobre un marcador o sobre una parada disponible tienen su propio manejo.
-    if (e.originalEvent?.target?.closest?.('.mapboxgl-marker')) return;
+    if (e.originalEvent?.target?.closest?.('.mapboxgl-marker, .mapboxgl-popup')) return;
     if (map.queryRenderedFeatures(e.point, { layers: [HIT_ID] }).length) return;
+
+    if (props.drawBetween && points.value.length < 2) return flash('Elige primero el origen y el destino.');
 
     const seg = nearestSegment(e.lngLat);
     if (seg && seg.distance <= SNAP_PX) insertPoint(seg.index, seg.lngLat.lng, seg.lngLat.lat);
+    else if (props.drawBetween) insertPoint(points.value.length - 1, e.lngLat.lng, e.lngLat.lat);
+}
+
+// ---------------------------------------------------------------- selección y resaltado
+function select(id) {
+    if (props.readonly) return;
+    selectedId.value = id;
+    emit('select-stop', id);
+}
+
+/** Al cerrar un popup solo se limpia si no se abrió ya otra parada. */
+function deselect(id) {
+    if (selectedId.value === id) select(null);
+}
+
+function clearSelection() {
+    addPopup?.remove();
+    stopMarkers.forEach(({ marker }) => marker.getPopup()?.remove());
+}
+
+function highlightData() {
+    const ids = new Set(props.highlightIds ?? []);
+    if (selectedId.value != null) ids.add(selectedId.value);
+    const data = availableData();
+
+    return {
+        ...data,
+        features: data.features.filter(f => ids.has(f.properties.id))
+            .map(f => ({ ...f, properties: { ...f.properties, selected: f.properties.id === selectedId.value } })),
+    };
+}
+
+function stopPulse() {
+    cancelAnimationFrame(pulseFrame);
+    pulseFrame = null;
+}
+
+function pulse(time) {
+    if (!map?.getLayer('highlight-glow')) return;
+    const t = (Math.sin(time / 300) + 1) / 2;
+    map.setPaintProperty('highlight-glow', 'circle-radius', 12 + 10 * t);
+    map.setPaintProperty('highlight-glow', 'circle-opacity', 0.35 + 0.35 * t);
+    pulseFrame = requestAnimationFrame(pulse);
+}
+
+function refreshHighlight() {
+    if (!ready || props.readonly) return;
+    const data = highlightData();
+    map.getSource(HIGHLIGHT_ID)?.setData(data);
+
+    if (!data.features.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) stopPulse();
+    else if (pulseFrame === null) pulseFrame = requestAnimationFrame(pulse);
+}
+
+/** Halo y contorno de los marcadores, sin recrearlos (recrearlos cerraría el popup abierto). */
+function decorateStopMarkers() {
+    stopMarkers.forEach(({ id, marker }) => {
+        const el = marker.getElement();
+        el.classList.toggle('stop-glow', !props.readonly && !!props.highlightIds?.includes(id));
+        el.classList.toggle('stop-selected', !props.readonly && selectedId.value === id);
+    });
 }
 
 // ---------------------------------------------------------------- paradas disponibles
@@ -199,7 +284,10 @@ function onAvailableClick(e) {
     content.append(name, button);
 
     addPopup?.remove();
-    addPopup = new mapboxgl.Popup({ offset: 8 }).setLngLat(feature.geometry.coordinates).setDOMContent(content).addTo(map);
+    addPopup = new mapboxgl.Popup({ offset: 8 }).setLngLat(feature.geometry.coordinates).setDOMContent(content);
+    addPopup.on('close', () => deselect(stop.id));
+    addPopup.addTo(map);
+    select(stop.id);
 }
 
 function addAvailableLayer() {
@@ -216,12 +304,52 @@ function addAvailableLayer() {
         source: AVAILABLE_ID,
         paint: { 'circle-radius': 12, 'circle-color': '#000000', 'circle-opacity': 0 },
     });
+    // Resaltado de las paradas con tramo: debajo del área de clic.
+    map.addSource(HIGHLIGHT_ID, { type: 'geojson', data: highlightData() });
+    map.addLayer({
+        id: 'highlight-glow',
+        type: 'circle',
+        source: HIGHLIGHT_ID,
+        paint: {
+            'circle-color': GLOW, 'circle-blur': 0.9, 'circle-radius': 16, 'circle-opacity': 0.6,
+            'circle-radius-transition': { duration: 0 }, 'circle-opacity-transition': { duration: 0 },
+        },
+    }, HIT_ID);
+    map.addLayer({
+        id: 'highlight-dot',
+        type: 'circle',
+        source: HIGHLIGHT_ID,
+        paint: { 'circle-radius': 7, 'circle-color': GLOW, 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2 },
+    }, HIT_ID);
+    map.addLayer({
+        id: 'selected-ring',
+        type: 'circle',
+        source: HIGHLIGHT_ID,
+        filter: ['==', ['get', 'selected'], true],
+        paint: { 'circle-radius': 9, 'circle-opacity': 0, 'circle-stroke-color': '#0f172a', 'circle-stroke-width': 2 },
+    }, HIT_ID);
     map.on('click', HIT_ID, onAvailableClick);
     map.on('mouseenter', HIT_ID, () => { map.getCanvas().style.cursor = 'pointer'; });
     map.on('mouseleave', HIT_ID, () => { map.getCanvas().style.cursor = ''; });
 }
 
 // ---------------------------------------------------------------- marcadores
+/** Punto de paso: círculo con su número (dibujo de tramos) o punto pequeño (solo lectura). */
+function waypointEl(number) {
+    const theme = markerTheme(props.color);
+    const el = document.createElement('div');
+    const size = number ? 18 : 8;
+    el.textContent = number ?? '';
+    if (number) el.title = `Punto de paso ${number}`;
+    el.style.cssText = `
+        width: ${size}px; height: ${size}px; box-sizing: border-box; border-radius: 9999px;
+        background: ${theme.bg}; color: ${theme.ink}; border: 1px solid ${theme.edge};
+        display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold;
+        ${number ? 'cursor: grab;' : 'pointer-events: none;'}
+    `;
+    return el;
+}
+
 // Vértice del trazo: punto pequeño sin número, para no confundirlo con las paradas.
 function pointEl(index) {
     const theme = markerTheme(props.color);
@@ -242,12 +370,24 @@ function isAnchored(point) {
 function rebuildMarkers() {
     markers.forEach(m => m.remove());
     markers = [];
-    if (!map || props.readonly) return;
+    if (!map) return;
+
+    const isEnd = (index) => index === 0 || index === points.value.length - 1;
+
+    if (props.readonly) {
+        if (!props.showPoints) return;
+        markers = points.value.filter((_, i) => !isEnd(i))
+            .map(p => new mapboxgl.Marker({ element: waypointEl() }).setLngLat([p.lng, p.lat]).addTo(map));
+        return;
+    }
+
+    if (!props.editPoints) return;
 
     points.value.forEach((point, index) => {
-        if (isAnchored(point)) return;
+        // Al dibujar un tramo solo son fijos los extremos; en una línea, los vértices que son parada.
+        if (props.drawBetween ? isEnd(index) : isAnchored(point)) return;
 
-        const el = pointEl(index);
+        const el = props.drawBetween ? waypointEl(index) : pointEl(index);
         const marker = new mapboxgl.Marker({ element: el, draggable: true })
             .setLngLat([point.lng, point.lat])
             .addTo(map);
@@ -275,9 +415,46 @@ function rebuildMarkers() {
     });
 }
 
-function rebuildStopMarkers() {
-    stopMarkers.forEach(m => m.remove());
+function removeStopMarkers() {
+    stopMarkers.forEach(({ marker }) => {
+        marker.getPopup()?.remove();   // emite el cierre: deselecciona
+        marker.remove();
+    });
     stopMarkers = [];
+}
+
+/** Etiqueta encima del marcador (origen y destino). */
+function tagEl(text, border) {
+    const tag = document.createElement('span');
+    tag.textContent = text;
+    tag.style.cssText = `
+        position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%);
+        padding: 0 6px; border-radius: 9999px; background: #ffffff; color: #0f172a;
+        border: 1px solid ${border};
+        font-size: 10px; line-height: 14px; white-space: nowrap; pointer-events: none;
+    `;
+
+    return tag;
+}
+
+function addStopMarker(stop, el, popupText, offset, anchor = 'center') {
+    el.style.setProperty('--glow', glowFor(props.endsAsPins ? PINS[stop.role].color : props.color));
+    // El desplazamiento del pin solo vale hacia arriba: abierto hacia abajo lo taparía.
+    const popup = new mapboxgl.Popup({ offset, closeButton: false, anchor: anchor === 'bottom' ? 'bottom' : undefined }).setText(popupText);
+    popup.on('open', () => select(stop.id));
+    popup.on('close', () => deselect(stop.id));
+
+    stopMarkers.push({
+        id: stop.id,
+        marker: new mapboxgl.Marker({ element: el, anchor })
+            .setLngLat([Number(stop.longitude), Number(stop.latitude)])
+            .setPopup(popup)
+            .addTo(map),
+    });
+}
+
+function rebuildStopMarkers() {
+    removeStopMarkers();
     if (!map) return;
 
     const last = props.stops.length - 1;
@@ -285,9 +462,23 @@ function rebuildStopMarkers() {
     props.stops.forEach((stop, i) => {
         if (stop.latitude == null || stop.longitude == null) return;
 
-        const role = i === 0 ? 'Origen' : i === last ? 'Destino' : 'Parada';
-
         const el = document.createElement('div');
+
+        if (props.endsAsPins) {
+            const pin = PINS[stop.role];
+            if (!pin) return;
+
+            el.className = 'stop-pin';
+            el.title = `${pin.label}: ${stop.name}`;
+            el.style.cssText = 'width: 28px; height: 38px; cursor: pointer;';
+            el.innerHTML = pinSvg(stop.role);
+            el.appendChild(tagEl(pin.label, pin.color));
+            addStopMarker(stop, el, el.title, [0, -34], 'bottom');
+
+            return;
+        }
+
+        const role = i === 0 ? 'Origen' : i === last ? 'Destino' : 'Parada';
         el.title = `${i + 1}. ${stop.name} (${role})`;
         el.textContent = i + 1;
         const invalid = props.invalidStopIds.includes(stop.id);
@@ -303,28 +494,12 @@ function rebuildStopMarkers() {
         `;
 
         // Origen y destino se distinguen con una etiqueta encima (no con otro color).
-        if (last > 0 && (i === 0 || i === last)) {
-            const tag = document.createElement('span');
-            tag.textContent = role;
-            tag.style.cssText = `
-                position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%);
-                padding: 0 6px; border-radius: 9999px; background: #ffffff; color: #0f172a;
-                border: 1px solid ${theme.edge};
-                font-size: 10px; line-height: 14px; white-space: nowrap; pointer-events: none;
-            `;
-            el.appendChild(tag);
-        }
+        if (last > 0 && (i === 0 || i === last)) el.appendChild(tagEl(role, theme.edge));
 
-        const popup = new mapboxgl.Popup({ offset: 18, closeButton: false })
-            .setText(`${i + 1}. ${stop.name} — ${role}`);
-
-        stopMarkers.push(
-            new mapboxgl.Marker({ element: el })
-                .setLngLat([Number(stop.longitude), Number(stop.latitude)])
-                .setPopup(popup)
-                .addTo(map)
-        );
+        addStopMarker(stop, el, `${i + 1}. ${stop.name} — ${role}`, 18);
     });
+
+    decorateStopMarkers();
 }
 
 // ---------------------------------------------------------------- encuadre
@@ -336,13 +511,16 @@ function fit() {
     if (!coords.length) return;
 
     const bounds = coords.reduce((b, c) => b.extend(c), new mapboxgl.LngLatBounds(coords[0], coords[0]));
-    map.fitBounds(bounds, { padding: 50, maxZoom: 16, duration: 0 });
+    // Un pin con su etiqueta sobresale unos 60 px por encima de su coordenada.
+    const padding = { top: props.endsAsPins ? 75 : 50, bottom: 50, left: 50, right: 50 };
+    map.fitBounds(bounds, { padding, maxZoom: 16, duration: 0 });
 }
 
 /** En edición solo se reencuadra si algo quedó fuera de la vista: no mover el mapa en cada parada. */
 function fitIfHidden(coords) {
     const bounds = map.getBounds();
-    if (coords.some(c => !bounds.contains(c))) fit();
+    const clipped = (c) => !bounds.contains(c) || (props.endsAsPins && map.project(c).y < 60);
+    if (coords.some(clipped)) fit();
 }
 
 // ---------------------------------------------------------------- ciclo de vida
@@ -384,6 +562,7 @@ onMounted(() => {
         ready = true;
         redraw();
         rebuildStopMarkers();
+        refreshHighlight();
         fit();
     });
 
@@ -397,10 +576,11 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
     clearTimeout(noticeTimer);
+    stopPulse();
     resizeObserver?.disconnect();
     addPopup?.remove();
     markers.forEach(m => m.remove());
-    stopMarkers.forEach(m => m.remove());
+    removeStopMarkers();
     map?.remove();
 });
 
@@ -425,6 +605,10 @@ watch(() => props.stops, () => {
     else fitIfHidden(props.stops.filter(s => s.latitude != null).map(s => [Number(s.longitude), Number(s.latitude)]));
 }, { deep: true });
 
+watch(() => props.drawBetween, () => {
+    if (ready) rebuildMarkers();
+});
+
 watch(() => props.invalidStopIds.join(), () => {
     if (ready) rebuildStopMarkers();
 });
@@ -433,6 +617,17 @@ watch(() => props.availableStops.map(s => s.id).join(), () => {
     if (!ready || props.readonly) return;
     addPopup?.remove();
     map.getSource(AVAILABLE_ID)?.setData(availableData());
+    refreshHighlight();
+});
+
+watch(() => [props.highlightIds, selectedId.value], () => {
+    if (!ready) return;
+    refreshHighlight();
+    decorateStopMarkers();
+});
+
+watch(() => props.endsAsPins, () => {
+    if (ready) rebuildStopMarkers();
 });
 
 watch(() => props.color, (color) => {
@@ -443,7 +638,7 @@ watch(() => props.color, (color) => {
     }
 });
 
-defineExpose({ undo, clearRoute, fit });
+defineExpose({ undo, clearRoute, fit, clearSelection });
 </script>
 
 <template>
@@ -455,7 +650,7 @@ defineExpose({ undo, clearRoute, fit });
         </div>
         <div v-else ref="mapContainer" class="flex-1 w-full rounded-lg overflow-hidden" :class="readonly ? 'min-h-0' : 'min-h-[20rem]'"></div>
 
-        <div v-if="!readonly" class="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-500">
+        <div v-if="!readonly && editPoints" class="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-500">
             <div class="flex items-center gap-2">
                 <span>{{ points.length }} punto(s) · {{ distanceKm.toFixed(2) }} km</span>
             </div>
@@ -466,20 +661,66 @@ defineExpose({ undo, clearRoute, fit });
                     :disabled="!points.length" @click="clearRoute">Limpiar</button>
             </div>
         </div>
+        <p v-if="!readonly && !editPoints" class="text-sm text-slate-500">{{ distanceKm.toFixed(2).replace('.', ',') }} km</p>
         <div v-if="!readonly" class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
             <span class="flex items-center gap-1.5">
                 <span class="inline-block h-3.5 w-3.5 rounded-full border-2 border-white bg-slate-400 shadow" aria-hidden="true"></span>
                 Parada disponible (clic para agregar)
             </span>
-            <span class="flex items-center gap-1.5">
+            <template v-if="endsAsPins">
+                <span v-for="(pin, role) in PINS" :key="role" class="flex items-center gap-1.5">
+                    <span class="inline-block [&>svg]:h-4 [&>svg]:w-3" v-html="pinSvg(role)" aria-hidden="true"></span>
+                    {{ pin.label }}
+                </span>
+            </template>
+            <span v-else class="flex items-center gap-1.5">
                 <span class="inline-block h-3.5 w-3.5 rounded-sm" :style="{ backgroundColor: color }" aria-hidden="true"></span>
                 Parada de la ruta
             </span>
+            <span v-if="highlightIds?.length" class="flex items-center gap-1.5">
+                <span class="inline-block h-3 w-3 rounded-full bg-[#f59e0b] shadow-[0_0_6px_3px_#f59e0b]" aria-hidden="true"></span>
+                Tiene un tramo con la parada elegida
+            </span>
+            <span v-if="drawBetween" class="flex items-center gap-1.5">
+                <span class="inline-flex h-3.5 w-3.5 items-center justify-center rounded-full border text-[9px] font-bold"
+                    :style="{ backgroundColor: color, color: markerTheme(color).ink, borderColor: markerTheme(color).edge }" aria-hidden="true">1</span>
+                Punto de paso (no es una parada)
+            </span>
         </div>
-        <p v-if="!readonly" class="text-xs text-slate-400">
+        <p v-if="!readonly && drawBetween" class="text-xs text-slate-400">
+            Haz clic en el mapa para dibujar la ruta de A a B: cada clic agrega un punto de paso (no es una parada). Arrastra un punto para moverlo, clic derecho para quitarlo.
+        </p>
+        <p v-else-if="!readonly && !editPoints" class="text-xs text-slate-400">
+            Haz clic en una parada del mapa (círculo gris) para agregarla a la ruta. La ruta se traza con los tramos registrados.
+        </p>
+        <p v-else-if="!readonly" class="text-xs text-slate-400">
             Haz clic en una parada del mapa (círculo gris) para agregarla a la ruta. Arrastra un punto para moverlo, clic derecho para quitarlo y clic sobre la línea para insertar uno nuevo.
         </p>
         <p v-if="notice" class="text-xs text-amber-700" role="status">{{ notice }}</p>
+        <p v-if="!readonly && selectedId != null && highlightIds?.length === 0" class="text-xs text-amber-700" role="status">
+            «{{ selectedName }}» no tiene tramos registrados con otras paradas.
+        </p>
         <p v-if="readonly && points.length" class="text-sm text-slate-500">{{ distanceKm.toFixed(2) }} km</p>
     </div>
 </template>
+
+<!-- Sin scoped: los marcadores se crean a mano y Mapbox los coloca fuera del componente. -->
+<style>
+@keyframes stop-glow {
+    from { box-shadow: 0 0 0 2px #fff, 0 0 6px 3px var(--glow); }
+    to { box-shadow: 0 0 0 2px #fff, 0 0 18px 10px var(--glow); }
+}
+@keyframes stop-glow-pin {
+    from { filter: drop-shadow(0 0 3px var(--glow)); }
+    to { filter: drop-shadow(0 0 6px var(--glow)) drop-shadow(0 0 6px var(--glow)); }
+}
+.stop-pin > svg { display: block; overflow: visible; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35)); }
+.stop-glow:not(.stop-pin) { animation: stop-glow 0.9s ease-in-out infinite alternate; }
+.stop-pin.stop-glow > svg { animation: stop-glow-pin 0.9s ease-in-out infinite alternate; }
+.stop-selected:not(.stop-pin) { outline: 2px solid #0f172a; outline-offset: 2px; }
+.stop-pin.stop-selected > svg > path:first-child { stroke: #0f172a; stroke-width: 3; }
+@media (prefers-reduced-motion: reduce) {
+    .stop-glow:not(.stop-pin) { animation: none; box-shadow: 0 0 0 2px #fff, 0 0 12px 6px var(--glow) !important; }
+    .stop-pin.stop-glow > svg { animation: none; filter: drop-shadow(0 0 6px var(--glow)); }
+}
+</style>

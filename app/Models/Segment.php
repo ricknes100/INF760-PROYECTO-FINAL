@@ -10,6 +10,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** Tramo: camino registrado de la parada de origen a la de destino. */
 class Segment extends Model
 {
+    /** Puntos de paso (que NO son paradas) que necesita un tramo para guardarse. */
+    public const MIN_WAYPOINTS = 3;
+
     protected $fillable = ['name', 'origin_stop_id', 'destination_stop_id', 'distance_km', 'is_default', 'available'];
 
     protected $casts = [
